@@ -2,14 +2,14 @@
   "schema": 1,
   "app": "LiquidTouch",
   "version": "2.0.0-alpha.1",
-  "revision": 3,
-  "build": "2026-12-03-alpha.1.r3",
+  "revision": 4,
+  "build": "2026-12-03-alpha.1.r4",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.1-r3.json",
-  "sha256": "e6814d71b3c82f6be7b87456caafc931591d73b98a42a43c96c45096ddbf887e",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.1-r4.json",
+  "sha256": "4cfcf7a77348cf5c494fb5de483e2a4a0a711359f35de0731e4b850509438561",
   "summary": [
-    "Selectors open directly to their options. Existing Close buttons sit below the options."
+    "Tapping the card for a playing album or playlist restarts it at its first playable song."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
