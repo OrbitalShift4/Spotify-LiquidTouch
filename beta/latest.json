@@ -1,13 +1,12 @@
 {
   "schema": 1,
   "app": "LiquidTouch",
-  "version": "1.9.10",
-  "bundleURL": "./LiquidTouch-Update-v1.9.10.json",
-  "sha256": "b761c7d58ec3ca0160fc60183f668c19751c2900077edace2d616a20eee1dabf",
+  "version": "1.9.11",
+  "bundleURL": "./LiquidTouch-Update-v1.9.11.json",
+  "sha256": "1bd27faaa586c9d89ddfc36fbf80ad887c43d19906553ecb704968472cf6e667",
   "summary": [
-    "Show the running LiquidTouch version in Updates.",
-    "Recover saved settings, update URL and cached updates on startup with the beta loader.",
-    "Fix typing and focus in Search, Quick Search and listening history.",
-    "Make native prompts accessible, limit Recently played to playlists, albums and artists, and add Go to artist."
+    "Restore songs in Search and Quick Search when Spotify returns partial results.",
+    "Recently played only records Play on a playlist, album, or artist. Track selections leave it alone.",
+    "Includes the running version display and the earlier beta fixes."
   ]
 }
