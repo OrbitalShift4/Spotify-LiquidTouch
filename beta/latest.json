@@ -1,16 +1,17 @@
 {
   "schema": 1,
   "app": "LiquidTouch",
-  "version": "1.9.13",
+  "version": "2.0.0-alpha.1",
   "revision": 1,
-  "build": "2026-12-03-updater.2",
+  "build": "2026-12-03-alpha.1.r1",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v1.9.13-r1.json",
-  "sha256": "4da06f82df8f4fdc8d57894a33bfc031bda2cc6cb93fccc16bd0d9f7f1ed246a",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.1-r1.json",
+  "sha256": "fb19e88038a4906b57f3f205f2e041caba713264b10242678f670f7b6d6eda9c",
   "summary": [
-    "A smaller Release channel menu opens next to its Settings control.",
-    "Both channels show a short description and a checkmark on the selected option."
+    "Settings and Listening history use one touch and keyboard friendly picker.",
+    "Recently played shows eight cards by default and keeps saved items when the display limit changes.",
+    "Keyboard focus rings are optional. Diagnostics can measure an idle baseline and export a bounded local report."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
