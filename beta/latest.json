@@ -1,12 +1,21 @@
 {
   "schema": 1,
   "app": "LiquidTouch",
-  "version": "1.9.12",
-  "bundleURL": "./LiquidTouch-Update-v1.9.12.json",
-  "sha256": "9938a30bbd864643b044aa41c2b87bf17387e825e1249d4fcc8c2d1d0c6745c7",
+  "version": "1.9.13",
+  "build": "2026-12-03-updater.1",
+  "minimumProtocol": 2,
+  "minimumLoader": "1.9.13",
+  "bundleURL": "./LiquidTouch-Update-v1.9.13.json",
+  "sha256": "96283639bcc3a366e6a963e5fb76eed0fc3d61ab0f5a0faff529dbde0f9072f9",
   "summary": [
-    "Remove the duplicate Spotify Recents shelf from LiquidTouch Home.",
-    "Save Recently played on this device with an adjustable limit (six cards by default).",
-    "Keep the press animation on cards and remove the outline flash."
-  ]
+    "Preview updater transition. Install the new loader once before checking for prereleases.",
+    "Choose Stable or Preview in Updates. Custom feed settings are under Advanced.",
+    "Update verification covers the full runtime and keeps a previous working build for recovery."
+  ],
+  "transition": {
+    "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
+    "loaderSHA256": "0ad137c02f45badc717bf6f29b14309063fb9ee470a470fb840d0f5bb9aa093d",
+    "installerURL": "./Install-LiquidTouch-Preview-v1.9.13.ps1",
+    "installerSHA256": "eae6e88b18a8da8c47a2cad5dd785e738bdeed8665be31dbe635b7357617f6e3"
+  }
 }
