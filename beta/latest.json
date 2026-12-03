@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "app": "LiquidTouch",
+  "version": "1.9.9",
+  "bundleURL": "./LiquidTouch-Update-v1.9.9.json",
+  "sha256": "96661c8a1b512e8aa2584bf0b1c3ebe6eebb377330e8e325f9ee18273edac4a1",
+  "summary": [
+    "Recover saved settings, update URL and cached updates on startup with the beta loader.",
+    "Fix typing and focus in Search, Quick Search and listening history.",
+    "Make native prompts accessible, limit Recently played to playlists, albums and artists, and add Go to artist."
+  ]
+}
