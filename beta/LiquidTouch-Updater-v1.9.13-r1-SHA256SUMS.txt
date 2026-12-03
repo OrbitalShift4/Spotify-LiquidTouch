@@ -1,0 +1,2 @@
+5a6fba9c745f670be0a22fefa1bf325201e4e1465b15be2ec8544f39a736bd20  latest.json
+4da06f82df8f4fdc8d57894a33bfc031bda2cc6cb93fccc16bd0d9f7f1ed246a  LiquidTouch-Update-v1.9.13-r1.json

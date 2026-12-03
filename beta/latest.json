@@ -2,15 +2,15 @@
   "schema": 1,
   "app": "LiquidTouch",
   "version": "1.9.13",
-  "build": "2026-12-03-updater.1",
+  "revision": 1,
+  "build": "2026-12-03-updater.2",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v1.9.13.json",
-  "sha256": "96283639bcc3a366e6a963e5fb76eed0fc3d61ab0f5a0faff529dbde0f9072f9",
+  "bundleURL": "./LiquidTouch-Update-v1.9.13-r1.json",
+  "sha256": "4da06f82df8f4fdc8d57894a33bfc031bda2cc6cb93fccc16bd0d9f7f1ed246a",
   "summary": [
-    "Preview updater transition. Install the new loader once before checking for prereleases.",
-    "Choose Stable or Preview in Updates. Custom feed settings are under Advanced.",
-    "Update verification covers the full runtime and keeps a previous working build for recovery."
+    "A smaller Release channel menu opens next to its Settings control.",
+    "Both channels show a short description and a checkmark on the selected option."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
