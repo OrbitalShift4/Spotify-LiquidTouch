@@ -2,15 +2,14 @@
   "schema": 1,
   "app": "LiquidTouch",
   "version": "2.0.0-alpha.1",
-  "revision": 2,
-  "build": "2026-12-03-alpha.1.r2",
+  "revision": 3,
+  "build": "2026-12-03-alpha.1.r3",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.1-r2.json",
-  "sha256": "b3b7b62a65b079d684b47ff081b114d8e522b37b0f1d0409e44bd43ba5c023fc",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.1-r3.json",
+  "sha256": "e6814d71b3c82f6be7b87456caafc931591d73b98a42a43c96c45096ddbf887e",
   "summary": [
-    "Now Playing keeps the lyrics panel open while the next recording’s lyrics load, including during rapid skips.",
-    "Spotify Connect confirms the active device and retries through the available transfer APIs when needed."
+    "Selectors open directly to their options. Existing Close buttons sit below the options."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
