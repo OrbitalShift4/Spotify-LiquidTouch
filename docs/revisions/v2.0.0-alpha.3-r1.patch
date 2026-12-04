@@ -1,0 +1,1439 @@
+--- a/LiquidTouch/source/liquid-touch-app.js
++++ b/LiquidTouch/source/liquid-touch-app.js
+@@ -1,10 +1,10 @@
+-// LiquidTouch 2.0.0-alpha.2 — MIT. Application source for the bundled runtime.
++// LiquidTouch 2.0.0-alpha.3 — MIT. Application source for the bundled runtime.
+ // Spotify keeps ownership of browsing, audio, authentication, and DRM.
+ (() => {
+   "use strict";
+ 
+-  const VERSION = "2.0.0-alpha.2";
+-  const BUILD = "2026-12-04-alpha.2.r2";
++  const VERSION = "2.0.0-alpha.3";
++  const BUILD = "2026-12-04-alpha.3.r1";
+   const LIVE_REPLACEMENT=Boolean(window.LiquidTouch?.version && (window.LiquidTouch.version!==VERSION || window.LiquidTouch.diagnostics?.()?.build!==BUILD));
+   try { window.LiquidTouch?.destroy?.(); } catch (error) { console.warn("[LiquidTouch] Previous instance cleanup:", error); }
+   const STORE = "liquid-touch.preferences.v1";
+@@ -50,6 +50,9 @@
+     historySongLimit:{title:'Saved song limit',options:HISTORY_LIMITS.map(value=>({value,label:value?value.toLocaleString()+' plays':'Unlimited'}))},
+     updateChannel:{title:'Release channel',options:CHANNELS,showClose:false},
+     appearancePreset:{title:'Appearance preset'},
++    sleepMode:{title:'Pause playback',options:[
++      {value:'duration',label:'After a duration'},{value:'track',label:'At the end of this song'}
++    ]},
+     backupMode:{title:'Import mode',options:[
+       {value:'merge',label:'Merge',description:'Keep items from this profile and add the backup'},
+       {value:'replace',label:'Replace',description:'Use the backup for the selected categories'}
+@@ -113,6 +116,13 @@
+   const BACKUP_CATEGORIES={settings:'Settings and Home layout',presets:'Custom presets',history:'Listening history',lyrics:'Lyric timing corrections'};
+   // Keep release routing, interface activation and history deletion policy local.
+   const BACKUP_SETTINGS=Object.keys(DEFAULTS).filter(key=>!['enabled','updateChecks','updateFeed','historySongLimit','lyricsPolicy','gesturePolicy'].includes(key));
++  const QUICK_CONTROLS=[
++    ['playback','Playback'],['shuffle','Shuffle'],['repeat','Repeat'],['volume','Volume'],['devices','Playback device'],
++    ['lyrics','Lyrics'],['preset','Appearance preset'],['memory','Low-RAM mode'],['motion','Reduce Motion'],
++    ['dim','Interface dimming'],['resume','Resume listening'],['sleep','Sleep timer']
++  ];
++  const CHECKPOINT_INTERVAL=12000;
++  const END_OF_SONG_LEAD=300;
+   const paths = {
+     home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
+     search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
+@@ -211,6 +221,61 @@
+     const value = item.data && (item.data.uri || item.data.name || item.data.metadata) ? item.data : item;
+     const m = value.metadata || {};
+     return value.uri || value.name || m.title ? value : null;
++  }
++  function playbackIdentity(state) {
++    const item=trackFromState(state),metadata=item?.metadata || {};
++    const readID=value=>typeof value==='string' && value.length<=500 ? value : '';
++    return {
++      uri:item?.uri || '', linked:metadata.linked_from_uri || '',
++      context:state?.context?.uri || state?.context_uri || metadata.context_uri || '',
++      uid:readID(item?.uid || state?.index?.uid),
++      index:Number.isInteger(state?.index?.itemIndex) && state.index.itemIndex>=0 &&
++        (!state.index.pageIndex || state.index.pageURI) ? state.index.itemIndex : null,
++      page:readID(state?.index?.pageURI),
++      iteration:readID(state?.playbackId || state?.playback_id),
++      session:readID(state?.sessionId || state?.session_id),
++      device:readID(state?.device?.id || state?.device?.deviceId || state?.deviceId || state?.device_id)
++    };
++  }
++  function sameOccurrence(current,saved) {
++    if(!saved.uri || current.uri!==saved.uri && current.linked!==saved.uri ||
++       current.context!==saved.context)return false;
++    if(saved.uid)return current.uid===saved.uid;
++    return saved.index!==null && current.index===saved.index && current.page===saved.page;
++  }
++  function sameSleepSong(current,saved) {
++    if(saved.iteration)return current.iteration===saved.iteration && current.uri===saved.uri;
++    return sameOccurrence(current,saved);
++  }
++  const queueTrack=row=>row?.contextTrack || row?.track || row;
++  const queueUID=row=>cleanText(queueTrack(row)?.uid || row?.uid,500);
++  const queueRowKey=row=>JSON.stringify([queueTrack(row)?.uri || '',queueUID(row),row?.provider || '',queueTrack(row)?.metadata?.is_queued || '']);
++  const isUserQueued=row=>{
++    const value=queueTrack(row)?.metadata?.is_queued;
++    return value==='true' || value===true || value===undefined && row?.provider==='queue';
++  };
++  function readControls(raw) {
++    const saved=read(()=>JSON.parse(raw),null);
++    const keys=QUICK_CONTROLS.map(([key])=>key);
++    const recognized=values=>Array.isArray(values) ? values.filter(key=>keys.includes(key)) : [];
++    return {
++      order:[...new Set([...recognized(saved?.order),...keys])],
++      hidden:[...new Set(recognized(saved?.hidden))],
++      dim:clamp(Math.round(number(saved?.dim)/5)*5,0,70)
++    };
++  }
++  function readCheckpoint(raw) {
++    const saved=read(()=>JSON.parse(raw),null);
++    const context=uriInfo(saved?.context),track=uriInfo(saved?.uri);
++    if(!['album','playlist','collection'].includes(context?.type) ||
++       !['track','episode'].includes(track?.type) ||
++       !Number.isInteger(saved.position) || saved.position<5000 ||
++       !Number.isInteger(saved.duration) || saved.position>=saved.duration ||
++       !Number.isFinite(saved.at) || saved.at<=0)return null;
++    const uid=cleanText(saved.uid,500),page=cleanText(saved.page,500);
++    const index=Number.isInteger(saved.index) && saved.index>=0 ? saved.index : null;
++    if(!uid && index===null)return null;
++    return {uri:track.uri,context:context.uri,uid,index,page,position:saved.position,duration:saved.duration,at:saved.at,title:cleanText(saved.title,250) || 'Saved song'};
+   }
+   function colorRGB(value) {
+     if (typeof value !== "string") return null;
+@@ -473,6 +538,11 @@
+       this.prefs = loadPreferences(storedPreferences);
+       readUpdatePreferences(this.prefs,savedChannel);
+       this.personalization=readPersonalization(profile.readLocal(this.storageKey(PERSONALIZATION)));
++      this.quickControls=readControls(profile.readLocal(this.storageKey('quick-controls')));
++      this.resumeCheckpoint=readCheckpoint(profile.readLocal(this.storageKey('playback-checkpoint')));
++      this.lastCheckpointAt=0;
++      this.checkpointStartedAt=this.resumeCheckpoint ? Date.now() : 0;
++      this.sleepMode='duration';
+       this.backupMode='merge';
+       this.backupReadToken=0;
+       this.abort = new AbortController();
+@@ -726,6 +796,7 @@
+             ${button("keyboard", "Show or hide search keyboard", "keyboard", 'aria-expanded="false" aria-controls="lt-keyboard"')}
+             <button type="submit" aria-label="Submit search"><span class="lt-icon">${icon("enter")}</span></button>
+           </form>
++          ${button("quickControls", "Quick Controls", "devices")}
+           ${button("settings", "LiquidTouch settings", "settings")}
+         </header>
+         <main id="lt-browse" class="lt-browse lt-glass" aria-label="Music browser" hidden></main>
+@@ -762,6 +833,7 @@
+         <header class="lt-np-header lt-glass" id="lt-np-header">
+           ${button("closePlayer", "Close Now Playing", "down", "autofocus")}
+           <div class="lt-context" aria-hidden="true"></div>
++          ${button("quickControls", "Quick Controls", "devices")}
+           ${button("playerSettings", "LiquidTouch settings", "settings")}
+         </header>
+         <div class="lt-np-layout">
+@@ -1492,7 +1564,7 @@
+       this.listen(window,'pointerdown',e=>{
+         this.settingsGestureToken=(this.settingsGestureToken || 0)+1;this.settingsGestureRunning=false;
+         this.gestureConsumedUntil=0;this.suppressOpenUntil=0;this.clearGestureMotion(false);this.activeGesture=null;
+-        if(!this.enabled || this.nativeModal || e.pointerType==='mouse' || e.isPrimary===false || e.target.closest('input,select,textarea,[contenteditable="true"],.lt-caption-buttons,.lt-keyboard,.lt-search-preview'))return;
++        if(!this.enabled || this.nativeModal || e.pointerType==='mouse' || e.isPrimary===false || e.target.closest('input,select,textarea,[contenteditable="true"],.lt-caption-buttons,.lt-keyboard,.lt-search-preview,[data-queue-grip]'))return;
+         const dialog=this.choiceDialog.open ? this.choiceDialog : this.utility.open ? this.utility : this.releaseDialog.open ? this.releaseDialog : this.settings.open ? this.settings : this.historyPage.open ? this.historyPage : null;
+         const scroll=e.target.closest('#lt-lyrics-lines,.lt-lyrics-panel,.lt-utility-content,.lt-history-list,.lt-release-content,.lt-settings-content,.lt-np-layout,#lt-choice-options');
+         const edge=e.clientX<=Math.min(120,Math.max(64,innerWidth*.12)),sheetPull=Boolean(e.target.closest('.lt-sheet-header,.lt-np-header,.lt-choice-actions')) || Boolean(scroll && scroll.scrollTop<=1);
+@@ -1861,7 +1933,7 @@
+       if(this.lyricQueueFlight || Date.now()-(this.lyricQueueAt || 0)<(this.prefs.lowMemory ? 15000 : 10000))return;
+       this.lyricQueueAt=Date.now();
+       const flight=this.withTimeout(this.spotifyRequest('get','/v1/me/player/queue'),1800).then(result=>{
+-        if(this.destroyed || uri!==this.lastURI || !this.prefs.lyrics || !this.enabled)return;
++        if(this.destroyed || this.lyricQueueFlight!==flight || uri!==this.lastURI || !this.prefs.lyrics || !this.enabled)return;
+         const current=result?.currently_playing?.uri;
+         if(current && current!==uri)return;
+         this.beginLyricPrefetch(this.queuedLyricInfo(result?.queue?.[0]));
+@@ -2894,6 +2966,316 @@
+       Object.assign(this.utility.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto',margin:'0'});
+       this.utility.querySelector('.lt-utility-stage').style.transformOrigin=`${clamp((anchor?.left || x)-x,0,r.width)}px ${clamp((anchor?.top || y)-y,0,r.height)}px`;
+     }
++    saveQuickControls(next) {
++      if(!profile.writeLocal(this.storageKey('quick-controls'),JSON.stringify(next)))throw new Error('Quick Controls could not save on this device.');
++      this.quickControls=next;
++      this.paintDimming();
++    }
++    paintDimming(value=this.quickControls.dim) {
++      document.body.dataset.ltDim=String(value>0);
++      document.body.style.setProperty('--lt-app-dim',String(value/100));
++    }
++    quickAction(action,label,glyph) {
++      const control=this.utilityButton(label,'',glyph);
++      delete control.dataset.utilityCommand;
++      control.dataset.action=action;control.setAttribute('aria-label',label);
++      control.lastElementChild.dataset.quickLabel='';
++      return control;
++    }
++    quickRange(id,label,min,max,value,isVolume) {
++      const row=node('div','lt-quick-control-range');
++      const input=node('input','lt-range');
++      input.type='range';input.id=id;input.step=5;input.min=min;input.max=max;input.value=value;
++      input.setAttribute('aria-label',label);input.setAttribute('aria-valuetext',value+' percent');
++      const output=node('output','',value+'%');output.id=id+'-value';output.htmlFor=id;
++      const title=node('label','',label);title.htmlFor=id;
++      this.paintRange(input);
++      if(isVolume)row.append(this.quickAction('toggleMute','Mute','speaker'));
++      row.append(title,input,output);
++      return row;
++    }
++    renderQuickControls(body,state) {
++      const grid=node('div','lt-quick-controls-grid');
++      const playback=()=>{const row=node('div','lt-quick-transport');row.setAttribute('aria-label','Playback');
++        row.innerHTML=button('back','Previous track','previous')+button('togglePlay','Play','play')+button('next','Next track','next');return row;};
++      const controls={
++        playback,shuffle:()=>this.quickAction('toggleShuffle','Shuffle','shuffle'),
++        repeat:()=>this.quickAction('toggleRepeat','Repeat','repeat'),
++        volume:()=>this.quickRange('lt-quick-volume','Volume',0,100,Math.round(number(read(()=>this.player.getVolume(),0))*100),true),
++        devices:()=>this.quickAction('devices','Playback device','devices'),
++        lyrics:()=>this.quickAction('toggleLyrics','Lyrics','queue'),
++        preset:()=>{const row=node('div','lt-setting lt-quick-preset');
++          row.innerHTML='<label for="lt-quick-preset">Appearance preset</label>'+choiceTrigger('appearancePreset','lt-quick-preset');return row;},
++        memory:()=>this.quickAction('quickMemory','Low-RAM mode','spark'),
++        motion:()=>this.quickAction('quickMotion','Reduce Motion','spark'),
++        dim:()=>this.quickRange('lt-quick-dim','Interface dimming',0,70,this.quickControls.dim,false),
++        resume:()=>this.quickAction('resumeListening','Resume listening','history'),
++        sleep:()=>{const control=this.quickAction('sleepTimer','Sleep timer','history');
++          const remaining=node('small','');remaining.id='lt-quick-sleep';control.append(remaining);return control;}
++      };
++      for(const key of this.quickControls.order){
++        if(this.quickControls.hidden.includes(key))continue;
++        const control=controls[key]();control.dataset.quickControl=key;grid.append(control);
++      }
++      body.append(grid,this.quickAction('editQuickControls','Edit controls','settings'));
++      state.buttons=new Map([...grid.querySelectorAll('button[data-action]')].map(control=>[control.dataset.action,control]));
++      this.paintChoiceTrigger(this.$('lt-quick-preset'));
++      this.lastPlayerSignature=null;
++      this.paintQuickPreferences();
++    }
++    renderControlEditor(body) {
++      const controls=this.quickControls;
++      controls.order.forEach((key,index)=>{
++        const title=QUICK_CONTROLS.find(([id])=>id===key)[1],hidden=controls.hidden.includes(key),row=node('div','lt-personalization-row');
++        row.append(node('strong','lt-utility-copy',title));
++        const actions=node('div','lt-personalization-row-actions');
++        for(const [command,label,disabled] of [['up','Up',index===0],['down','Down',index===controls.order.length-1],['hide',hidden ? 'Show' : 'Hide',false]]){
++          const control=node('button','lt-pill',label);control.type='button';control.dataset.utilityCommand='quick.'+command;
++          control.dataset.itemId=key;control.disabled=disabled;control.setAttribute('aria-label',label+' '+title);
++          actions.append(control);
++        }
++        row.append(actions);body.append(row);
++      });
++    }
++    editControls(command,target) {
++      const key=target.dataset.itemId,order=this.quickControls.order.slice();
++      if(!order.includes(key))return;
++      let hidden=this.quickControls.hidden;
++      if(command==='hide')hidden=hidden.includes(key) ? hidden.filter(id=>id!==key) : [...hidden,key];
++      if(command!=='hide'){
++        const index=order.indexOf(key),destination=index+(command==='up' ? -1 : 1);
++        if(destination<0 || destination>=order.length)return;
++        [order[index],order[destination]]=[order[destination],order[index]];
++      }
++      this.saveQuickControls({...this.quickControls,order,hidden});
++      const scroll=this.utility.querySelector('.lt-utility-content'),top=scroll.scrollTop;
++      this.utilityBusy=false;this.renderUtility();scroll.scrollTop=top;
++      const focus=[...this.utility.querySelectorAll('button[data-item-id]')].find(control=>control.dataset.itemId===key && control.dataset.utilityCommand==='quick.'+command);
++      if(focus && !focus.disabled)focus.focus({preventScroll:true});
++    }
++    paintQuickPreferences() {
++      const buttons=this.utilityState?.buttons;
++      if(!buttons)return;
++      for(const [key,value] of [['quickMotion',this.prefs.reduceMotion],['quickMemory',this.prefs.lowMemory],['toggleLyrics',this.lyricsVisible()]]){
++        buttons.get(key)?.setAttribute('aria-pressed',String(value));
++      }
++      const resume=buttons.get('resumeListening');
++      if(resume)resume.disabled=!this.resumeCheckpoint;
++    }
++    bindQuickInputs() {
++      const paint=(input,value)=>{input.setAttribute('aria-valuetext',value+' percent');this.$(input.id+'-value').value=value+'%';this.paintRange(input);};
++      this.listen(this.utility,'input',event=>{
++        const input=event.target;
++        if(input.id==='lt-quick-volume'){this.editing.add('quickVolume');paint(input,Number(input.value));}
++        if(input.id==='lt-quick-dim'){paint(input,Number(input.value));this.paintDimming(Number(input.value));}
++      });
++      this.listen(this.utility,'change',event=>{
++        const input=event.target;
++        if(input.id==='lt-quick-volume'){
++          this.editing.delete('quickVolume');void this.callPlayer('setVolume',Number(input.value)/100);
++        }
++        if(input.id==='lt-quick-dim')try{
++          this.saveQuickControls({...this.quickControls,dim:Number(input.value)});
++        }catch(error){this.paintDimming();input.value=this.quickControls.dim;paint(input,this.quickControls.dim);this.notify(error.message);}
++      });
++      const abandon=event=>{
++        if(event.target.id==='lt-quick-volume'){this.editing.delete('quickVolume');this.lastPlayerSignature=null;this.render();}
++        if(event.target.id==='lt-quick-dim'){event.target.value=this.quickControls.dim;paint(event.target,this.quickControls.dim);this.paintDimming();}
++      };
++      this.listen(this.utility,'pointercancel',abandon);
++      this.listen(this.utility,'blur',abandon,{capture:true});
++    }
++    checkpointPlayback(data,progress,title,force=false) {
++      const now=Date.now();
++      if(this.resumeInProgress || !this.enabled || accountOf(this.S)!==this.accountNamespace)return;
++      if(!force && (now-this.lastCheckpointAt<CHECKPOINT_INTERVAL || this.resumeCheckpoint && now-this.checkpointStartedAt<CHECKPOINT_INTERVAL))return;
++      if(force && this.resumeCheckpoint && now-this.checkpointStartedAt<CHECKPOINT_INTERVAL)return;
++      const identity=playbackIdentity(data),previous=this.resumeCheckpoint;
++      if(previous && sameOccurrence(identity,previous) && Math.abs(previous.position-progress)<1000)return;
++      const saved=readCheckpoint(JSON.stringify({...identity,title,at:now,position:Math.round(progress),duration:Math.round(this.duration)}));
++      if(!saved || saved.duration-saved.position<1200)return;
++      this.lastCheckpointAt=now;
++      if(profile.writeLocal(this.storageKey('playback-checkpoint'),JSON.stringify(saved))){
++        this.resumeCheckpoint=saved;this.paintQuickPreferences();
++      }
++    }
++    flushPlaybackCheckpoint() {
++      this.checkpointPlayback(this.getPlayerState(),number(read(()=>this.player.getProgress(),0)),this.$('lt-np-title')?.textContent,true);
++    }
++    async activePlaybackDevice() {
++      const devices=await this.readDevices();
++      const active=devices.filter(device=>device.is_active);
++      if(active.length!==1 || active[0].is_restricted)throw new Error('Spotify could not confirm the active playback device.');
++      return active[0];
++    }
++    renderResumePrompt(body,state,token) {
++      const saved=state.entry;
++      body.append(node('p','lt-note','Resume at '+time(saved.position)+' in the saved '+uriInfo(saved.context).type+'.'));
++      const apply=this.utilityButton('Confirm resume','resume.confirm','play');
++      apply.disabled=true;body.append(apply);
++      void this.activePlaybackDevice().then(device=>{
++        if(!this.utilityCurrent(token))return;
++        state.device=device;
++        body.insertBefore(node('p','lt-note','Playback will start on '+device.name+'.'),apply);
++        apply.disabled=false;
++      }).catch(error=>{if(this.utilityCurrent(token))this.$('lt-utility-status').textContent=error.message;});
++    }
++    async resumePlayback(state,token) {
++      const saved=state.entry,device=state.device;
++      const command=this.trackPlayToken=(this.trackPlayToken || 0)+1;
++      const valid=()=>this.utilityCurrent(token) && this.trackPlayToken===command && accountOf(this.S)===this.accountNamespace;
++      this.resumeInProgress=true;
++      try{
++        if(!device || (await this.activePlaybackDevice()).id!==device.id || !valid())throw new Error('The active device changed. Reopen Resume listening and confirm the device.');
++        const current=playbackIdentity(this.getPlayerState());
++        if(current.device && ![device.id,device.restId].includes(current.device))throw new Error('Spotify reported a different active device.');
++        if(!sameOccurrence(current,saved)){
++          if(!saved.uid){
++            if(saved.page || !['album','playlist'].includes(uriInfo(saved.context)?.type))throw new Error('Spotify could not safely identify the saved occurrence.');
++            await this.withTimeout(this.spotifyRequest('put','/v1/me/player/play',{
++              context_uri:saved.context,offset:{position:saved.index}
++            }),2500);
++          }else await this.startNativeContext(saved.context,saved,false);
++        }else if(!read(()=>this.player.isPlaying(),false))await this.withTimeout(Promise.resolve(this.player.play()),2000);
++        const confirmed=await this.confirmContextPlayback(saved,saved.context,command,{strict:true,valid,timeout:2500});
++        if(!confirmed)throw new Error('Spotify could not confirm the saved song and occurrence. Open its album or playlist and choose the song.');
++        const selected=playbackIdentity(this.getPlayerState());
++        if((await this.activePlaybackDevice()).id!==device.id || !valid())throw new Error('Playback changed before the saved position could be restored.');
++        const next=playbackIdentity(this.getPlayerState());
++        if(!sameOccurrence(next,saved) || selected.session && selected.session!==next.session || selected.iteration && selected.iteration!==next.iteration ||
++           next.device && ![device.id,device.restId].includes(next.device)){
++          throw new Error('Playback changed before the saved position could be restored.');
++        }
++        const restrictions=this.getPlayerState()?.restrictions || {};
++        const duration=number(read(()=>this.player.getDuration(),0));
++        if(duration<=saved.position || restrictions.canSeek===false || restrictions.disallow_seeking_reasons?.length){
++          throw new Error('Spotify could not seek to the saved position.');
++        }
++        this.lastUserSeek=Date.now();
++        if(!await this.callPlayer('seek',saved.position))throw new Error('Spotify declined the seek.');
++      }finally{this.resumeInProgress=false;}
++    }
++    renderSleepTimer(body) {
++      if(this.timerSleep){
++        const countdown=node('p','lt-note');countdown.id='lt-sleep-countdown';body.append(countdown);
++      }
++      if(!this.timerSleep || this.timerSleep.mode==='duration'){
++        if(!this.timerSleep){
++          const row=node('div','lt-setting');
++          row.innerHTML='<label for="lt-sleep-mode">Pause playback</label>'+choiceTrigger('sleepMode','lt-sleep-mode');
++          body.append(row);this.paintChoiceTrigger(this.$('lt-sleep-mode'));
++        }
++        if(this.timerSleep || this.sleepMode==='duration'){
++          const label=node('label','lt-sleep-minutes',this.timerSleep ? 'Add minutes' : 'Timer minutes');
++          label.htmlFor='lt-sleep-minutes';
++          const input=node('input','lt-setting-text');input.id='lt-sleep-minutes';input.type='number';
++          input.min='1';input.max='1440';input.step='1';input.value=this.timerSleep ? '5' : String(this.sleepMinutes || 30);
++          body.append(label,input);
++        }
++        body.append(this.utilityButton(this.timerSleep ? 'Extend timer' : 'Start timer',this.timerSleep ? 'sleep.extend' : 'sleep.start','check'));
++      }
++      if(this.timerSleep)body.append(this.utilityButton('Cancel timer','sleep.cancel','close'));
++      this.paintSleepCountdown();
++    }
++    async changeSleepTimer(command,token) {
++      if(command==='cancel'){this.clearSleepTimer('Sleep timer cancelled.');return;}
++      const mode=command==='extend' ? 'duration' : this.sleepMode;
++      const minutes=Number(this.$('lt-sleep-minutes')?.value);
++      if(mode==='duration' && (!Number.isInteger(minutes) || minutes<1 || minutes>1440))throw new Error('Enter a whole number from 1 to 1440 minutes.');
++      if(command==='extend'){
++        if(!this.timerSleep || this.timerSleep.firing || this.timerSleep.deadline<=Date.now())throw new Error('The timer has already expired.');
++        if(this.timerSleep.deadline+minutes*60000>Date.now()+86400000)throw new Error('Keep the remaining timer within 24 hours.');
++        this.timerSleep.deadline+=minutes*60000;
++      }else{
++        const before=playbackIdentity(this.getPlayerState());
++        if(!before.session || !before.uri)throw new Error('Start playback on an identifiable Spotify session before setting a timer.');
++        const device=await this.activePlaybackDevice();
++        if(!this.utilityCurrent(token))return;
++        const current=playbackIdentity(this.getPlayerState());
++        if(current.session!==before.session || current.device && current.device!==device.id && current.device!==device.restId){
++          throw new Error('The playback session changed. Set the timer again.');
++        }
++        if(mode==='track' && (!sameSleepSong(current,before) || !this.duration ||
++           !(before.iteration || before.uid)))throw new Error('Spotify could not identify the current song occurrence.');
++        this.sleepMinutes=minutes || this.sleepMinutes;
++        this.timerSleep={mode,identity:current,device,verifiedDevice:device,verifiedAt:Date.now(),
++          deadline:mode==='duration' ? Date.now()+minutes*60000 : null,lastProgress:number(read(()=>this.player.getProgress(),0))};
++      }
++      this.utilityBusy=false;this.renderUtility();this.checkSleepTimer();
++    }
++    paintSleepCountdown(progress=number(read(()=>this.player.getProgress(),0))) {
++      const timer=this.timerSleep;
++      const output=this.$('lt-sleep-countdown'),shortcut=this.$('lt-quick-sleep');
++      if(!output && !shortcut)return;
++      const remaining=timer ? timer.mode==='duration' ? timer.deadline-Date.now() : this.duration-progress : 0;
++      const text=timer ? time(Math.ceil(Math.max(0,remaining)/1000)*1000)+' remaining' : '';
++      if(output && output.textContent!==text)output.textContent=text;
++      if(shortcut && shortcut.textContent!==text)shortcut.textContent=text;
++    }
++    clearSleepTimer(message='') {
++      const timer=this.timerSleep;
++      if(!timer)return;
++      clearTimeout(this.sleepWake);this.timerSleep=null;
++      if(!this.destroyed && this.utility.open && this.utilityState?.kind==='sleep'){
++        this.utilityBusy=false;this.renderUtility();this.$('lt-utility-status').textContent=message;
++      }else if(message && !this.destroyed && this.enabled)this.notify(message);
++      this.paintSleepCountdown();
++    }
++    checkSleepTimer(data=this.getPlayerState(),progress=number(read(()=>this.player.getProgress(),0))) {
++      const timer=this.timerSleep;
++      if(!timer || timer.firing)return;
++      const current=playbackIdentity(data);
++      if(!this.enabled || accountOf(this.S)!==this.accountNamespace ||
++         current.session!==timer.identity.session || current.device && ![timer.device.id,timer.device.restId].includes(current.device)){
++        this.clearSleepTimer('Sleep timer stopped because the playback session changed.');return;
++      }
++      const playing=Boolean(read(()=>this.player.isPlaying(),false));
++      let wait=timer.deadline-Date.now();
++      if(timer.mode==='track'){
++        const rewound=timer.lastProgress>=this.duration-END_OF_SONG_LEAD*3 && progress<2000 && Date.now()-(this.lastUserSeek || 0)>2000;
++        if(!sameSleepSong(current,timer.identity) || rewound){
++          this.clearSleepTimer('Sleep timer stopped because the song occurrence changed.');return;
++        }
++        timer.lastProgress=progress;
++        wait=playing ? this.duration-progress-END_OF_SONG_LEAD : Infinity;
++        if(wait>0 && wait<5000 && !timer.verifying && Date.now()-timer.verifiedAt>1600){
++          timer.verifying=true;
++          void this.activePlaybackDevice().then(device=>{
++            if(this.timerSleep!==timer)return;
++            if(device.id!==timer.device.id)this.clearSleepTimer('Sleep timer stopped because the active device changed.');
++            else{timer.verifiedAt=Date.now();timer.verifiedDevice=device;}
++          }).catch(()=>{}).finally(()=>{timer.verifying=false;});
++        }
++      }
++      this.paintSleepCountdown(progress);
++      clearTimeout(this.sleepWake);
++      if(wait<=0){
++        timer.firing=true;void this.expireSleepTimer(timer);
++      }else if(Number.isFinite(wait)){
++        this.sleepWake=setTimeout(()=>this.checkSleepTimer(),Math.min(2000,Math.max(40,wait)));
++      }
++    }
++    async expireSleepTimer(timer) {
++      let message='Sleep timer ended.';
++      try{
++        // At track end, use a device reading refreshed during the countdown.
++        // Awaiting a network round trip with milliseconds left can miss the song.
++        const device=timer.mode==='track' && timer.verifiedAt && Date.now()-timer.verifiedAt<3000
++          ? timer.verifiedDevice : await this.activePlaybackDevice();
++        if(this.destroyed || this.timerSleep!==timer)return;
++        const current=playbackIdentity(this.getPlayerState());
++        if(device.id!==timer.device.id || current.session!==timer.identity.session ||
++           current.device && ![device.id,device.restId].includes(current.device) ||
++           timer.mode==='track' && !sameSleepSong(current,timer.identity)){
++          message='Sleep timer stopped because playback changed.';
++        }else if(timer.mode==='track' && this.duration-number(read(()=>this.player.getProgress(),0))>END_OF_SONG_LEAD){
++          timer.firing=false;this.checkSleepTimer();return;
++        }else if(read(()=>this.player.isPlaying(),false) && !await this.callPlayer('pause')){
++          message='Spotify could not pause playback when the timer ended.';
++        }
++      }catch{message='Sleep timer ended before Spotify could confirm the active device.';}
++      if(this.timerSleep===timer)this.clearSleepTimer(message);
++    }
+     openUtility(kind,entry=null,push=false,anchor=null) {
+       this.utilityAnchor=anchor;
+       this.cancelHold();this.cancelPendingCardTap();
+@@ -2906,7 +3288,7 @@
+       this.utility.querySelector('[data-action="utilityBack"]').hidden=!this.utilityStack.length;
+       this.utility.dataset.kind=state.kind;
+       for(const key of ['left','top','right','bottom','margin','width'])this.utility.style.removeProperty(key);
+-      this.$('lt-utility-title').textContent=({context:'More options',queue:'Queue',devices:'Listen on',playlists:'Add to playlist',artists:'Go to artist',clearHistory:'Clear listening history?',homeLayout:'Edit Home',presets:'Custom presets',presetDetail:'Custom preset',presetName:'Save preset',presetDelete:'Delete preset?'}[state.kind]);
++      this.$('lt-utility-title').textContent=({context:'More options',queue:'Queue',devices:'Listen on',playlists:'Add to playlist',artists:'Go to artist',clearHistory:'Clear listening history?',homeLayout:'Edit Home',presets:'Custom presets',presetDetail:'Custom preset',presetName:'Save preset',presetDelete:'Delete preset?',controls:'Quick Controls',controlEdit:'Edit Quick Controls',resume:'Resume listening',sleep:'Sleep timer'}[state.kind]);
+       this.$('lt-utility-subtitle').textContent=state.entry ? state.entry.title || state.entry.name : state.kind==='devices' ? 'Choose where your music plays.' : '';
+       if(state.kind==='context'){
+         const entry=state.entry;
+@@ -2926,6 +3308,10 @@
+         body.append(node('p','lt-note','This removes saved listening history for this Spotify profile on this device. Your music, playlists, settings and search history are kept. This cannot be undone.'));
+         const clear=this.utilityButton('Clear saved history','confirmClear','close');clear.classList.add('lt-danger');body.append(clear,this.utilityButton('Keep history','cancelClear','back'));
+       }else if(state.kind==='homeLayout')this.renderHomeEditor(body);
++      else if(state.kind==='controls')this.renderQuickControls(body,state);
++      else if(state.kind==='controlEdit')this.renderControlEditor(body);
++      else if(state.kind==='sleep')this.renderSleepTimer(body);
++      else if(state.kind==='resume')this.renderResumePrompt(body,state,token);
+       else if(state.kind.startsWith('preset'))this.renderPresetLibrary(body,state);
+       else void this.loadUtility(token);
+       this.animateSurface(this.utility);
+@@ -3062,10 +3448,156 @@
+           if(!await this.confirmDeviceTransfer(device,token,readCurrent))continue;
+         }catch{continue;}
+         if(!wasPlaying && read(()=>this.player.isPlaying(),false) && typeof this.player.pause==='function')await this.player.pause();
++        if(this.timerSleep && this.timerSleep.device.id!==device.id)this.clearSleepTimer('Sleep timer stopped because the active device changed.');
+         return true;
+       }
+       if(this.utilityCurrent(token))throw new Error('Spotify could not confirm the device switch. Check that the device is online and try again.');
+       return false;
++    }
++    nativeQueueSnapshot() {
++      // This is the Spotify desktop client queue shape exposed by Spicetify.
++      // Other shapes can still display a queue through the existing read paths.
++      const origin=this.S.Platform?.PlayerAPI?._queue;
++      const queue=read(()=>origin._queue,null),client=read(()=>origin._client,null),exposed=read(()=>this.S.Queue,null);
++      if(typeof client?.setQueue!=='function' || !Array.isArray(queue?.nextTracks) || !Array.isArray(queue?.prevTracks) ||
++         typeof queue.queueRevision!=='string' || !queue.queueRevision || !Array.isArray(exposed?.nextTracks) ||
++         exposed.queueRevision!==queue.queueRevision)return null;
++      const order=queue.nextTracks.map(queueRowKey);
++      if(JSON.stringify(order)!==JSON.stringify(exposed.nextTracks.map(queueRowKey)))return null;
++      const current=queueTrack(exposed.track),player=playbackIdentity(this.getPlayerState());
++      if(!current?.uri || current.uri!==player.uri)return null;
++      const active=[current.uri,queueUID(exposed.track),player.uid,player.iteration,player.session,player.device].join('|');
++      const revision=queue.queueRevision,previous=JSON.stringify(queue.prevTracks.map(queueRowKey));
++      return {client,queue,exposed,order,active,revision,previous,signature:JSON.stringify([revision,active,previous,order])};
++    }
++    paintQueue(state,queue) {
++      const current=normalizeEntity(queueTrack(queue.track || queue.currently_playing)),rows=queue.nextTracks || queue.queue;
++      if(!Array.isArray(rows))throw new Error('Queue is unavailable in this Spotify session.');
++      const native=this.nativeQueueSnapshot();
++      state.native=native;
++      state.rows=rows.map((row,index)=>({entry:normalizeEntity(queueTrack(row)),raw:queueTrack(row),index,uid:queueUID(row)})).filter(row=>row.entry);
++      const body=this.$('lt-utility-body');body.replaceChildren();
++      if(current){body.append(node('h3','','Playing now'));this.appendUtilityEntity(body,current);}
++      body.append(node('h3','','Up next'));
++      const counts=new Map();
++      for(const row of rows){const uid=queueUID(row);counts.set(uid,(counts.get(uid) || 0)+1);}
++      const movable=index=>Boolean(native && isUserQueued(rows[index]) && queueUID(rows[index]) && counts.get(queueUID(rows[index]))===1 && normalizeEntity(queueTrack(rows[index])));
++      state.movable=rows.map((_,index)=>movable(index));
++      state.rows.forEach((row,index)=>{
++        const wrapper=node('div','lt-utility-row lt-queue-row');wrapper.dataset.queueIndex=row.index;
++        const eligible=state.movable[row.index];
++        const up=eligible && state.movable[row.index-1],down=eligible && state.movable[row.index+1];
++        const grip=node('span','lt-queue-grip','⠿');
++        if(up || down)grip.dataset.queueGrip='';
++        grip.setAttribute('aria-hidden','true');wrapper.append(grip);
++        this.appendUtilityEntity(wrapper,row.entry,'queuePlay',index);
++        for(const [direction,glyph,allowed] of [['up','⌃',up],['down','⌄',down]]){
++          const move=node('button','lt-queue-move',glyph);move.type='button';move.dataset.utilityCommand='queueMove';
++          move.dataset.index=String(index);move.dataset.direction=direction;move.disabled=!allowed || Boolean(this.queueMutation);
++          move.setAttribute('aria-label','Move '+row.entry.title+' '+direction);wrapper.append(move);
++        }
++        if(row.raw?.uid && (this.S.removeFromQueue || this.S.Platform?.PlayerAPI?.removeFromQueue)){
++          const remove=this.utilityButton('Remove','queueRemove','close');remove.dataset.index=String(index);
++          remove.setAttribute('aria-label','Remove '+row.entry.title+' from queue');wrapper.append(remove);
++        }
++        body.append(wrapper);
++      });
++      if(!state.rows.length)body.append(node('p','lt-empty','The queue is empty.'));
++      else if(!native)body.append(node('p','lt-note','This Spotify session does not expose verified queue reordering.'));
++      else if(!state.movable.some((value,index)=>value && state.movable[index+1])){
++        body.append(node('p','lt-note','Two or more adjacent, manually queued items are needed to reorder.'));
++      }
++      state.queueSignature=JSON.stringify([queueRowKey(queue.track || queue.currently_playing),rows.map(queueRowKey),native?.revision]);
++    }
++    refreshNativeQueue(force=false) {
++      const state=this.utilityState;
++      if(!this.utility.open || state?.kind!=='queue' || this.queueDrag || this.utilityBusy || this.queueMutation)return;
++      const queue=read(()=>this.S.Queue,null);
++      if(!Array.isArray(queue?.nextTracks))return;
++      const signature=JSON.stringify([queueRowKey(queue.track),queue.nextTracks.map(queueRowKey),this.nativeQueueSnapshot()?.revision]);
++      if(force || signature!==state.queueSignature)this.paintQueue(state,queue);
++    }
++    async serializeQueue(work) {
++      if(this.queueMutation)throw new Error('Wait for Spotify to finish the current queue change.');
++      const task=Promise.resolve().then(work);
++      this.queueMutation=task;
++      // A timed-out native call may still be running. Keep the write lock
++      // until it settles so another request cannot race the old revision.
++      void task.catch(()=>{}).then(()=>{
++        if(this.queueMutation===task)this.queueMutation=null;
++        if(!this.destroyed){this.refreshNativeQueue(true);this.queueLyricsChanged();}
++      });
++      return this.withTimeout(task,6500);
++    }
++    queueLyricsChanged() {
++      this.lyricQueueAt=0;this.lyricQueueFlight=null;
++      this.prefetchNextLyrics();
++    }
++    async moveQueueItem(state,from,to,signature,token) {
++      let message='';
++      try{
++        if(!state.movable[from] || !state.movable[to] || from===to ||
++           !state.movable.slice(Math.min(from,to),Math.max(from,to)+1).every(Boolean))return;
++        await this.serializeQueue(async()=>{
++          const fresh=this.nativeQueueSnapshot();
++          if(!this.utilityCurrent(token) || !fresh || fresh.signature!==signature)throw new Error('Spotify changed the queue. Try the move again.');
++          const permutation=fresh.queue.nextTracks.slice();
++          const [source]=permutation.splice(from,1);permutation.splice(to,0,source);
++          const expected=JSON.stringify(permutation.map(queueRowKey));
++          const result=await fresh.client.setQueue({nextTracks:permutation,prevTracks:fresh.queue.prevTracks,queueRevision:fresh.revision});
++          if(result===false || result?.error || result?.status>=400)throw new Error('Spotify declined the queue move.');
++          const deadline=Date.now()+2600;
++          while(!this.destroyed && Date.now()<deadline){
++            const current=this.nativeQueueSnapshot();
++            if(current && current.active!==fresh.active)break;
++            if(current && current.revision!==fresh.revision){
++              if(JSON.stringify(current.order)===expected && current.previous===fresh.previous)return;
++              break;
++            }
++            await new Promise(resolve=>setTimeout(resolve,90));
++          }
++          throw new Error('Spotify did not confirm the requested order. Showing Spotify’s current queue.');
++        });
++        message='Queue order confirmed.';
++      }catch(error){message=error.message;}
++      if(this.utilityCurrent(token)){
++        const queue=read(()=>this.S.Queue,null);
++        if(Array.isArray(queue?.nextTracks))this.paintQueue(state,queue);
++        this.$('lt-utility-status').textContent=message;
++      }
++    }
++    bindQueueDrag() {
++      const finish=event=>{
++        const drag=this.queueDrag;
++        if(!drag || drag.id!==event.pointerId)return;
++        const destination=document.elementFromPoint(event.clientX,event.clientY)?.closest('.lt-queue-row');
++        this.clearQueueDrag();
++        if(event.type==='pointerup' && drag.moved && this.utilityCurrent(drag.token) && destination?.closest('#lt-utility')===this.utility){
++          void this.moveQueueItem(drag.state,drag.from,Number(destination.dataset.queueIndex),drag.signature,drag.token);
++        }else this.refreshNativeQueue();
++      };
++      this.listen(this.utility,'pointerdown',event=>{
++        const grip=event.target.closest('[data-queue-grip]'),state=this.utilityState;
++        if(!grip || event.button!==0 || event.isPrimary===false || this.utilityBusy || this.queueMutation || !state?.native)return;
++        const row=grip.closest('.lt-queue-row');
++        this.queueDrag={id:event.pointerId,start:event.clientY,state,from:Number(row.dataset.queueIndex),signature:state.native.signature,token:this.utilityToken};
++        grip.setPointerCapture?.(event.pointerId);
++        event.preventDefault();
++      });
++      this.listen(window,'pointermove',event=>{
++        const drag=this.queueDrag;
++        if(!drag || drag.id!==event.pointerId || !drag.moved && Math.abs(event.clientY-drag.start)<8)return;
++        drag.moved=true;
++        this.utility.querySelector('.lt-queue-drop')?.classList.remove('lt-queue-drop');
++        const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.lt-queue-row');
++        if(target && drag.state.movable[Number(target.dataset.queueIndex)])target.classList.add('lt-queue-drop');
++      },{capture:true});
++      this.listen(window,'pointerup',finish,{capture:true});
++      this.listen(window,'pointercancel',finish,{capture:true});
++      this.listen(window,'blur',()=>this.clearQueueDrag());
++    }
++    clearQueueDrag() {
++      this.queueDrag=null;this.utility.querySelector('.lt-queue-drop')?.classList.remove('lt-queue-drop');
+     }
+     async loadUtility(token) {
+       const state=this.utilityState,body=this.$('lt-utility-body');this.$('lt-utility-status').textContent='Loading…';
+@@ -3073,16 +3605,7 @@
+         if(state.kind==='queue'){
+           const raw=read(()=>this.S.Queue,null),queue=Array.isArray(raw?.nextTracks) ? raw : await this.spotifyRequest('get','/v1/me/player/queue');
+           if(!this.utilityCurrent(token))return;
+-          const current=normalizeEntity(queue.track?.contextTrack || queue.track || queue.currently_playing),rows=queue.nextTracks || queue.queue;
+-          if(!Array.isArray(rows))throw new Error('Queue is unavailable in this Spotify session.');
+-          state.rows=rows.map(row=>({entry:normalizeEntity(row.contextTrack || row.track || row),raw:row.contextTrack || row.track || row})).filter(row=>row.entry);
+-          if(current){body.append(node('h3','','Playing now'));this.appendUtilityEntity(body,current);}
+-          body.append(node('h3','','Up next'));
+-          state.rows.forEach((row,index)=>{
+-            const wrapper=node('div','lt-utility-row');this.appendUtilityEntity(wrapper,row.entry,'queuePlay',index);
+-            if(row.raw.uid && (this.S.removeFromQueue || this.S.Platform?.PlayerAPI?.removeFromQueue)){const remove=this.utilityButton('Remove','queueRemove','close');remove.dataset.index=String(index);remove.setAttribute('aria-label','Remove '+row.entry.title+' from queue');wrapper.append(remove);}body.append(wrapper);
+-          });
+-          if(!state.rows.length)body.append(node('p','lt-empty','Your queue is empty. Hold a song card to add music.'));
++          this.paintQueue(state,queue);
+         }else if(state.kind==='devices'){
+           await this.refreshDeviceList(token,true);return;
+         }else if(state.kind==='playlists'){
+@@ -3158,6 +3681,18 @@
+       this.$('lt-utility-status').textContent='Working…';
+       try {
+         let message='Done.';
++        if(command.startsWith('quick.')){this.editControls(command.slice('quick.'.length),target);return;}
++        if(command.startsWith('sleep.')){await this.changeSleepTimer(command.slice('sleep.'.length),token);return;}
++        if(command==='resume.confirm'){
++          await this.resumePlayback(state,token);
++          if(this.utilityCurrent(token)){this.closeDialog(this.utility);this.notify('Playback resumed.');}
++          return;
++        }
++        if(command==='queueMove'){
++          const row=state.rows[Number(target.dataset.index)];
++          if(row && state.native)await this.moveQueueItem(state,row.index,row.index+(target.dataset.direction==='up' ? -1 : 1),state.native.signature,token);
++          return;
++        }
+         if(command.startsWith('preset.')){
+           await this.presetCommand(command.slice('preset.'.length),target);
+           if(this.utilityCurrent(token))this.$('lt-utility-status').textContent=command==='preset.export' ? 'Preset export prepared.' : '';
+@@ -3182,9 +3717,11 @@
+           await this.player.playUri(uri);message='Radio started.';
+         }else if(command==='addQueue'){
+           const uris=await this.entityTrackURIs(entry);
+-          if(typeof this.S.addToQueue==='function')await this.S.addToQueue(uris.map(uri=>({uri})));
+-          else if(typeof this.S.Platform?.PlayerAPI?.addToQueue==='function')await this.S.Platform.PlayerAPI.addToQueue(uris.map(uri=>({uri})));
+-          else for(const uri of uris)await this.spotifyRequest('post','/v1/me/player/queue?uri='+encodeURIComponent(uri));
++          await this.serializeQueue(async()=>{
++            if(typeof this.S.addToQueue==='function')await this.S.addToQueue(uris.map(uri=>({uri})));
++            else if(typeof this.S.Platform?.PlayerAPI?.addToQueue==='function')await this.S.Platform.PlayerAPI.addToQueue(uris.map(uri=>({uri})));
++            else for(const uri of uris)await this.spotifyRequest('post','/v1/me/player/queue?uri='+encodeURIComponent(uri));
++          });
+           message=`Added ${uris.length===1 ? 'song' : uris.length+' songs'} to queue.`;
+         }else if(command==='save' || command==='unsave'){
+           const method=command==='save' ? 'put' : 'del',path=entry.type==='artist' ? '/v1/me/following?type=artist&ids='+encodeURIComponent(entry.uri.split(':')[2]) : '/v1/me/library?uris='+encodeURIComponent(entry.uri);
+@@ -3203,10 +3740,10 @@
+             this.$('lt-utility-status').textContent='Playback transferred to '+cleanText(device.name)+'.';
+           }
+           return;
+-        }else if(command==='queuePlay')await this.player.playUri(state.rows[Number(target.dataset.index)].entry.uri);
++        }else if(command==='queuePlay')await this.callPlayer('playUri',state.rows[Number(target.dataset.index)].entry.uri);
+         else if(command==='queueRemove'){
+           const raw=state.rows[Number(target.dataset.index)]?.raw;if(!raw?.uid)throw new Error('This queue item cannot be removed.');
+-          if(this.S.removeFromQueue)await this.S.removeFromQueue([raw]);else await this.S.Platform.PlayerAPI.removeFromQueue([raw]);
++          await this.serializeQueue(()=>this.S.removeFromQueue ? this.S.removeFromQueue([raw]) : this.S.Platform.PlayerAPI.removeFromQueue([raw]));
+           if(this.utilityCurrent(token)){this.utilityBusy=false;this.renderUtility();}return;
+         }else if(command==='playlistAdd'){
+           const info=uriInfo(target.dataset.uri);if(info?.type!=='playlist')throw new Error('Invalid playlist.');
+@@ -3503,6 +4040,8 @@
+       this.listen(window,'click',e=>{if(e.isTrusted && Date.now()<this.runtimeSwapUntil){this.runtimeSwapUntil=0;e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+       this.bindHoldMenus();
+       this.bindChoice();
++      this.bindQuickInputs();
++      this.bindQueueDrag();
+       for (const root of [this.shell, this.nowPlaying, this.settings, this.historyPage, this.releaseDialog, this.utility]) {
+         this.bindFastTap(root);
+         this.listen(root, "click", e => {
+@@ -3559,6 +4098,8 @@
+         }
+       });
+       this.listen(this.releaseDialog,'click',e=>{if(e.target.closest('a[data-action="fullReleaseNotes"]')){e.preventDefault();void this.action('fullReleaseNotes');}});
++      this.listen(window,'pagehide',()=>this.flushPlaybackCheckpoint());
++      this.listen(document,'visibilitychange',()=>{if(document.hidden)this.flushPlaybackCheckpoint();});
+       this.listen(this.settings, "input", e => {
+         if (["textScale", "uiScale", "playerTextScale", "playerLyricsScale", "playerControlScale", "cardTapDelay", "keyboardHeight", "artworkSize", "glassOpacity", "rounding", "quickSearchBlur","motionSpeed",...MOTION_CONTROLS.map(([key])=>key),...GESTURE_CONTROLS.map(([key])=>key),...OPACITY_PANELS.map(([key])=>key)].includes(e.target.dataset.pref)) this.changeScale(e.target.dataset.pref, Number(e.target.value));
+       });
+@@ -3797,6 +4338,7 @@
+       const d = document.body.dataset;
+       d.ltPalette = this.prefs.palette;
+       d.ltSurfaceStyle = this.personalization.surfaceStyle;
++      this.paintDimming();
+       d.ltBlackBackground = String(this.prefs.blackBackground);
+       d.ltSize = this.prefs.size;
+       d.ltLite = String(this.prefs.lite);
+@@ -3831,6 +4373,7 @@
+       for(const key of ["welcome","welcomeSubtitle"])this.$(`lt-${key}`).value=this.prefs[key];
+       this.paintUpdateSettings();
+       this.paintChoiceTriggers();
++      this.paintQuickPreferences();
+       this.$('lt-clockFormat').disabled=!this.prefs.homeClock;
+       this.refreshHomeClock();
+       for (const key of ["textScale", "uiScale", "playerTextScale", "playerLyricsScale", "playerControlScale", "cardTapDelay", "keyboardHeight", "artworkSize", "rounding", "quickSearchBlur"]) {
+@@ -4003,7 +4546,7 @@
+       }
+     }
+     enable(enabled, persist = true) {
+-      if(!enabled){this.cancelPendingCardTap();this.cancelLyricPrefetch();}
++      if(!enabled){this.cancelPendingCardTap();this.cancelLyricPrefetch();this.clearSleepTimer();}
+       if (enabled) {
+         this.refreshNative();
+         const themed = getComputedStyle(document.documentElement).getPropertyValue("--lt-header").trim();
+@@ -4227,14 +4770,14 @@
+       if(!trigger)return;
+       const key=trigger.dataset.choiceKey,spec=CHOICES[key];
+       const options=key==='appearancePreset' ? this.presetOptions() : spec.options;
+-      const value=key==='appearancePreset' ? this.personalization.activePreset : key==='backupMode' ? this.backupMode : this.prefs[key];
++      const value=key==='appearancePreset' ? this.personalization.activePreset : key==='backupMode' ? this.backupMode : key==='sleepMode' ? this.sleepMode : this.prefs[key];
+       const option=options.find(row=>row.value===value && (key!=='appearancePreset' || this.matchesAppearance(row)));
+       const label=option?.label || 'Custom';
+       trigger.querySelector('[data-choice-display]').textContent=label;
+       trigger.setAttribute('aria-label',spec.title+': '+label);
+     }
+     paintChoiceTriggers(){
+-      for(const root of [this.settings,this.historyPage]){
++      for(const root of [this.settings,this.historyPage,this.utility]){
+         for(const trigger of root.querySelectorAll('[data-choice-key]'))this.paintChoiceTrigger(trigger);
+       }
+     }
+@@ -4254,6 +4797,10 @@
+           this.backupMode=value;this.$('lt-backup-confirm-replace').checked=false;
+           this.paintChoiceTrigger(trigger);this.paintBackupPreview();
+         });
++        return;
++      }
++      if(key==='sleepMode'){
++        this.openChoice(trigger,spec,this.sleepMode,value=>{this.sleepMode=value;this.renderUtility();});
+         return;
+       }
+       this.openChoice(trigger,spec,this.prefs[key],value=>{
+@@ -4514,7 +5061,7 @@
+     closeDialog(dialog, immediate=false) {
+       if(dialog.contains(this.$('lt-keyboard')))this.showKeyboard(false);
+       this.cancelHold();
+-      if(dialog===this.utility){this.utilityToken++;this.utilityBusy=false;this.utilityStack=[];}
++      if(dialog===this.utility){this.utilityToken++;this.utilityBusy=false;this.utilityStack=[];this.clearQueueDrag();this.editing.delete('quickVolume');this.paintDimming();}
+       if(dialog===this.choiceDialog){this.closeChoice();return;}
+       if(this.choiceDialog?.open && this.choiceState?.trigger.closest('dialog')===dialog)this.closeChoice();
+       if(dialog===this.settings){this.settingsGestureToken=(this.settingsGestureToken || 0)+1;this.settingsGestureRunning=false;this.clearGestureMotion(false);}
+@@ -4573,6 +5120,12 @@
+           case "playHistory": this.historyLimit=this.prefs.lowMemory ? 40 : 100;this.closeDialog(this.settings);this.renderHistory();this.openDialog(this.historyPage);break;
+           case "closeUtility": this.closeDialog(this.utility);break;
+           case "utilityBack": this.utilityBack();break;
++          case "quickControls": this.openUtility('controls');break;
++          case "editQuickControls": this.openUtility('controlEdit',null,true);break;
++          case "quickMemory": this.prefs.lowMemory=!this.prefs.lowMemory;this.save();this.applyPreferences();break;
++          case "quickMotion": this.prefs.reduceMotion=!this.prefs.reduceMotion;this.save();this.applyPreferences();break;
++          case "resumeListening": if(this.resumeCheckpoint)this.openUtility('resume',this.resumeCheckpoint,true);break;
++          case "sleepTimer": this.openUtility('sleep',null,true);break;
+           case "clearHistory": this.openUtility('clearHistory');break;
+           case "managePresets": this.openUtility('presets');break;
+           case "editHome": this.openUtility('homeLayout');break;
+@@ -4603,7 +5156,7 @@
+           case "moreHomeShelves": this.homeShelfLimit=(this.homeShelfLimit || 3)+3;this.gridVersion=(this.gridVersion || 0)+1;this.renderBrowse();break;
+           case "resetGestures": for(const [key] of GESTURE_CONTROLS)this.prefs[key]=DEFAULTS[key];this.save();this.applyMotionPreferences();break;
+           case "resetOpacity": for(const [key] of OPACITY_PANELS)this.prefs[key]=null;this.save();this.applyGlassPreferences();break;
+-          case "toggleLyrics": this.toggleLyrics();break;
++          case "toggleLyrics": this.toggleLyrics();this.paintQuickPreferences();break;
+           case "nowPlaying": if (Date.now() > this.suppressOpenUntil) this.showPlayer(); break;
+           case "closePlayer": this.requestPlayerClose(); break;
+           case "settings": case "playerSettings": if(this.playerOpening)this.closeDialog(this.nowPlaying);this.openDialog(this.settings); break;
+@@ -4621,7 +5174,7 @@
+           case "hideKeyboard": {const input=this.keyboardTarget;this.showKeyboard(false);input?.blur();break;}
+           case "queue": this.openUtility("queue"); break;
+           case "windowMinimize": case "windowMaximize": case "windowClose": await this.windowAction(action); break;
+-          case "devices": this.openUtility("devices"); break;
++          case "devices": this.openUtility("devices",null,this.utility.open && this.utilityState?.kind==='controls'); break;
+           case "desktop": this.enable(false); break;
+           default: await this.callPlayer(action);
+         }
+@@ -4630,21 +5183,31 @@
+         this.notify("Spotify could not complete that action. Try again in its desktop interface.");
+       }
+     }
+-    async confirmContextPlayback(track,contextURI,token,{timeout=1200,fromStart=false}={}){
++    async confirmContextPlayback(track,contextURI,token,{timeout=1200,fromStart=false,strict=false,valid=()=>true}={}){
+       const until=Date.now()+timeout;
+       do{
+-        if(this.destroyed || token!==this.trackPlayToken)return false;
++        if(this.destroyed || token!==this.trackPlayToken || !valid())return false;
+         const state=this.getPlayerState(),item=trackFromState(state),metadata=item?.metadata || {};
+         const uri=item?.uri,context=state?.context?.uri || state?.context_uri || metadata.context_uri;
+         const sameTrack=uri===track.uri || metadata.linked_from_uri===track.uri;
+         const sameContext=!context || context===contextURI;
+         const uid=item?.uid || state?.index?.uid;
+-        if(sameTrack && sameContext && (!track.uid || !uid || uid===track.uid) && read(()=>this.player.isPlaying(),!(state?.isPaused ?? state?.is_paused ?? true))){
++        const selected=strict ? sameOccurrence(playbackIdentity(state),track) : sameTrack && sameContext && (!track.uid || !uid || uid===track.uid);
++        if(selected && read(()=>this.player.isPlaying(),!(state?.isPaused ?? state?.is_paused ?? true))){
+           if(!fromStart || number(read(()=>this.player.getProgress(),Infinity),Infinity)<2000)return true;
+         }
+         await new Promise(resolve=>setTimeout(resolve,80));
+       }while(Date.now()<until);
+       return false;
++    }
++    async startNativeContext(contextURI,track,fromBeginning=true) {
++      const options={skipTo:{uri:track.uri,...track.uid ? {uid:track.uid} : {}}};
++      if(fromBeginning)options.seekTo=0;
++      const api=this.S.Platform?.PlayerAPI || this.player.origin;
++      const request=()=>typeof this.player.playUri==='function' ? this.player.playUri(contextURI,{},options) :
++        typeof api?.play==='function' ? api.play({uri:contextURI},{},options) : Promise.reject(new Error('Native context playback unavailable'));
++      const result=await this.withTimeout(Promise.resolve().then(request),2500);
++      if(result===false || result?.error || result?.status>=400)throw new Error('Native player declined the request.');
+     }
+     async playDetailTrack(entry,track,restartToken){
+       const fromStart=restartToken!==undefined;
+@@ -4661,11 +5224,7 @@
+           // Match Spicetify's own Bookmark extension: context URI is the target;
+           // skipTo uses uri/uid, not trackUri/trackIndex. Keep the row UID so
+           // duplicate recordings select the tapped occurrence in a playlist.
+-          const options={skipTo:{uri:track.uri,...track.uid ? {uid:track.uid} : {}},seekTo:0};
+-          const api=this.S.Platform?.PlayerAPI || this.player.origin;
+-          const request=()=>typeof this.player.playUri==='function' ? this.player.playUri(contextURI,{},options) : typeof api?.play==='function' ? api.play({uri:contextURI},{},options) : Promise.reject(new Error('Native context playback unavailable'));
+-          const result=await this.withTimeout(Promise.resolve().then(request),2500);
+-          if(result?.error || result?.status>=400)throw new Error('Native player declined the request');
++          await this.startNativeContext(contextURI,track);
+           started=await this.confirmContextPlayback(track,contextURI,token,{fromStart});
+           if(!started)record('native-unconfirmed','The native request did not select the requested track/context.');
+         }catch(error){record('native-failed',error);}
+@@ -4696,6 +5255,8 @@
+     }
+     async callPlayer(method, value, context) {
+       try {
++        if(method==='next' || method==='back')this.trackPlayToken=(this.trackPlayToken || 0)+1;
++        if(this.timerSleep?.mode==='track' && ['next','back','playUri'].includes(method))this.clearSleepTimer('Sleep timer cancelled because you changed songs.');
+         if(method==='next' || method==='back')this.nextTrackMotion=method==='next' ? 1 : -1;
+         if (typeof this.player[method] !== "function") throw new Error(`Player.${method} is unavailable`);
+         await this.player[method](...(value === undefined ? [] : context===undefined ? [value] : [value,context]));
+@@ -4715,9 +5276,13 @@
+     paintButtons(action, { glyph, label, pressed, disabled } = {}) {
+       this.playerButtons ||= new Map();
+       if(!this.playerButtons.has(action))this.playerButtons.set(action,[this.shell,this.nowPlaying].flatMap(root=>[...root.querySelectorAll(`button[data-action="${action}"]`)]));
+-      for (const b of this.playerButtons.get(action)) {
++      const quick=this.utility.open && this.utilityState?.kind==='controls' ? this.utilityState.buttons.get(action) : null;
++      const buttons=quick ? [...this.playerButtons.get(action),quick] : this.playerButtons.get(action);
++      for (const b of buttons) {
+         if (glyph && b.dataset.icon !== glyph) { b.querySelector(".lt-icon").innerHTML = icon(glyph); b.dataset.icon = glyph; }
+         if (label && b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
++        const visible=label && b===quick && b.querySelector('[data-quick-label]');
++        if(visible && visible.textContent!==label)visible.textContent=label;
+         if (pressed !== undefined && b.getAttribute("aria-pressed")!==String(pressed)) b.setAttribute("aria-pressed", String(pressed));
+         if (disabled !== undefined && b.disabled!==disabled) b.disabled = disabled;
+       }
+@@ -4777,6 +5342,9 @@
+       const duration = number(read(() => this.player.getDuration(), item?.duration?.milliseconds || data?.duration || m.duration || 0));
+       this.duration = Math.max(0, duration);
+       const progress = clamp(number(read(() => this.player.getProgress(), 0)), 0, this.duration);
++      this.checkpointPlayback(data,progress,title);
++      this.checkSleepTimer(data,progress);
++      this.refreshNativeQueue();
+       const playing = Boolean(read(() => this.player.isPlaying(), data ? !(data.isPaused ?? data.is_paused ?? true) : false));
+       const r = data?.restrictions || {};
+       const denied = (capability, legacy) => r[capability] === false || (Array.isArray(r[legacy]) && r[legacy].length > 0);
+@@ -4812,6 +5380,17 @@
+       if(this.lyricsSeekDisabled!==this.seek.disabled){this.lyricsSeekDisabled=this.seek.disabled;this.updateTimingControls();}
+       this.paintPlaybackProgress(progress);
+       this.volume.disabled = typeof volume !== "number" || !Number.isFinite(volume);
++      const quickVolume=this.utility.open && this.$('lt-quick-volume');
++      if(quickVolume){
++        quickVolume.disabled=this.volume.disabled;
++        if(!this.editing.has('quickVolume')){
++          const percent=Math.round(clamp(number(volume,0),0,1)*100);
++          quickVolume.value=String(percent);
++          this.$('lt-quick-volume-value').value=quickVolume.disabled ? 'Unavailable' : percent+'%';
++          quickVolume.setAttribute('aria-valuetext',quickVolume.disabled ? 'Unavailable' : percent+' percent');
++          this.paintRange(quickVolume);
++        }
++      }
+       if (!this.editing.has("volume")) {
+         this.volume.value = String(Math.round(clamp(number(volume, .5), 0, 1) * 100));
+         this.paintRange(this.volume);
+@@ -4819,6 +5398,7 @@
+         this.volume.setAttribute("aria-valuetext", `${this.volume.value} percent`);
+       }
+       this.confirmTrackPeek(uri);
++      this.paintQuickPreferences();
+       if (image !== this.lastImage) {
+         this.lastImage = image;
+         for (const id of (this.prefs.lowMemory ? ["lt-art", "lt-mini-art"] : ["lt-art", "lt-mini-art", "lt-player-background"])) {
+@@ -5034,6 +5614,7 @@
+       this.cancelPendingCardTap();this.cancelPlayerPresentation?.();
+       this.destroyed = true;
+       this.enabled = false;
++      clearTimeout(this.sleepWake);this.timerSleep=null;this.queueDrag=null;
+       this.activeGesture=null;this.stopMotion();clearTimeout(this.windowMotionTimer);
+       this.fastPointerClicks.clear();
+       void this.historyWrites.finally(()=>this.historyDB?.close());
+--- a/LiquidTouch/Themes/LiquidTouch/runtime.css
++++ b/LiquidTouch/Themes/LiquidTouch/runtime.css
+@@ -1723,3 +1723,52 @@
+ body[data-lt-surface-style="performance"] #lt-settings .lt-settings-category {
+   border-color:var(--lt-style-divider);border-radius:var(--lt-radius);
+ }
++
++/* Quick Controls shares the utility sheet, picker, and tap targets. */
++.lt-quick-controls-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
++.lt-quick-transport,.lt-quick-control-range,.lt-quick-preset { grid-column:1 / -1; }
++.lt-quick-transport {
++  display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:8px;
++}
++#lt-utility .lt-quick-transport button { min-height:var(--lt-touch);border-radius:12px;background:#ffffff12; }
++#lt-utility .lt-quick-control-range {
++  display:grid;grid-template-columns:auto minmax(30px,1fr) auto;
++  align-items:center;gap:8px;min-height:var(--lt-touch);padding:6px 12px;
++  border:1px solid #ffffff24;border-radius:12px;
++}
++#lt-utility .lt-quick-control-range:has(button) label { grid-column:2 / -1; }
++#lt-utility .lt-quick-control-range:has(button) button {
++  grid-row:span 2;min-width:44px;min-height:44px;width:48px;padding:0;justify-content:center;
++}
++#lt-utility .lt-quick-control-range button [data-quick-label] { display:none; }
++#lt-utility .lt-quick-control-range input { min-width:0;width:100%; }
++.lt-quick-control-range output { font-variant-numeric:tabular-nums; }
++#lt-utility :is(.lt-quick-control-range label,.lt-sleep-minutes) { font-size:calc(14px * var(--lt-text-scale)); }
++#lt-utility .lt-choice-trigger {
++  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;
++  border:1px solid #ffffff30;border-radius:max(10px,calc(var(--lt-radius) * .5));background:#ffffff0b;
++  text-align:left;
++}
++#lt-utility .lt-choice-trigger svg { width:16px;height:16px;flex:none; }
++#lt-utility .lt-utility-option[aria-pressed="true"] { color:var(--lt-accent);background:#ffffff18; }
++#lt-utility #lt-sleep-countdown { font-variant-numeric:tabular-nums;font-size:calc(18px * var(--lt-text-scale)); }
++#lt-utility .lt-queue-row { display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:4px; }
++.lt-queue-grip { display:grid;place-items:center;min-width:34px;min-height:44px;font-size:24px;color:var(--lt-muted);visibility:hidden; }
++.lt-queue-grip[data-queue-grip] { visibility:visible;cursor:grab;touch-action:none;user-select:none; }
++.lt-queue-drop { outline:2px solid var(--lt-accent);outline-offset:1px;border-radius:10px; }
++#lt-utility .lt-queue-move { min-width:44px;min-height:44px;border-radius:10px;background:#ffffff10;font-size:20px; }
++#lt-utility .lt-queue-row > [data-utility-command="queueRemove"] { min-width:44px;padding:6px;justify-content:center; }
++#lt-utility .lt-queue-row > [data-utility-command="queueRemove"] .lt-icon + span { display:none; }
++#lt-utility .lt-queue-move:disabled { opacity:.35; }
++.lt-queue-row .lt-utility-entity { min-width:0;overflow:hidden; }
++@media (max-width:600px) {
++  .lt-quick-controls-grid { grid-template-columns:minmax(0,1fr); }
++  #lt-utility .lt-queue-row .lt-utility-entity img { display:none; }
++  #lt-utility .lt-queue-row > [data-utility-command="queuePlay"] { padding-inline:6px; }
++  .lt-queue-grip { min-width:26px; }
++}
++body.lt-active[data-lt-dim="true"] #lt-shell::after,
++body.lt-active[data-lt-dim="true"] .lt-dialog::after {
++  content:"";position:absolute;inset:0;height:auto;border-radius:inherit;background:rgba(0,0,0,var(--lt-app-dim));
++  pointer-events:none;z-index:300;
++}
+--- a/LiquidTouch/updates/release.json
++++ b/LiquidTouch/updates/release.json
+@@ -1,13 +1,14 @@
+ {
+-  "version": "2.0.0-alpha.2",
+-  "build": "2026-12-04-alpha.2.r2",
+-  "revision": 2,
++  "version": "2.0.0-alpha.3",
++  "revision": 1,
++  "build": "2026-12-04-alpha.3.r1",
+   "released": "2026-12-04",
+   "minimumLoader": "1.9.13",
+   "minimumProtocol": 2,
+   "summary": [
+-    "The five appearance presets now look distinct across Home, Now Playing and Settings.",
+-    "Custom presets and profile backups keep the new surface styles."
++    "Quick Controls brings playback, device and appearance settings into one customizable panel.",
++    "Manually resume the saved playlist or album occurrence and position.",
++    "Set a sleep timer or reorder manually queued tracks on compatible Spotify desktop sessions."
+   ],
+-  "notes": "# LiquidTouch 2.0.0-alpha.2 revision 2\n\n- Liquid Glass keeps its rounded, translucent look. Minimal uses warm, flat surfaces and quiet dividers. OLED uses black panels and monochrome controls.\n- Immersion adds violet lighting and larger artwork. Performance uses flat slate panels, square edges and cyan controls.\n- Existing appearance preferences carry forward. Select a preset to apply its updated look. Custom presets and profile backups remember the surface style.\n\n## Alpha 2 features\n\n- Save, rename, duplicate, export or delete custom presets. Presets respect Low-RAM, Reduce Motion and accessibility preferences.\n- Use Edit Home to move or hide shelves, restore the default layout and manage pinned albums, artists and playlists.\n- Export selected profile data as JSON. Review the categories before merging or replacing data.\n\nOpen Settings → Updates and select Preview to install. The v1.9.13 updater bridge is required.\n"
++  "notes": "# LiquidTouch 2.0.0-alpha.3\n\n- Open Quick Controls from the toolbar or Now Playing. Move or hide controls and adjust in-app dimming in 5% steps.\n- Open Resume listening and confirm the playback device to resume a saved song and position.\n- Set a custom sleep timer or pause near the end of the current song. Timers belong to the active Spotify session.\n- Move adjacent manually queued tracks using the drag grip or the Up and Down buttons when Spotify exposes a verified native queue. The current track and context tracks stay in place.\n\nInstall through Settings → Updates → Preview with the v1.9.13 updater bridge.\n"
+ }
+--- a/LiquidTouch/VERSION.txt
++++ b/LiquidTouch/VERSION.txt
+@@ -1 +1 @@
+-2.0.0-alpha.2
++2.0.0-alpha.3
+--- a/LiquidTouch/BUILD.txt
++++ b/LiquidTouch/BUILD.txt
+@@ -1 +1 @@
+-2026-12-04-alpha.2.r2
++2026-12-04-alpha.3.r1
+--- a/alpha-updates-qa.cjs
++++ b/alpha-updates-qa.cjs
+@@ -11,7 +11,7 @@
+ const release=JSON.parse(fs.readFileSync(path.join(root,'updates/release.json')));
+ const {version,build,revision}=release,approvedBuild='2026-12-03-updater.2';
+ const testedBuild='2026-12-03-alpha.1.r4',testedVersion='2.0.0-alpha.1';
+-const priorRevisionBuild='2026-12-04-alpha.2.r1';
++const priorRevisionBuild='2026-12-04-alpha.2.r2',priorVersion='2.0.0-alpha.2';
+ const preferences='liquid-touch.preferences.v1';
+ const recents='liquid-touch.home-context-plays.v1:demo';
+ const activation='liquid-touch.runtime.activation.v2';
+@@ -21,13 +21,13 @@
+ const bridge=JSON.parse(bridgeBytes);
+ const previousBytes=fs.readFileSync(path.join(__dirname,'../updater-menu/publish/LiquidTouch-Update-v1.9.13-r1.json'));
+ const testedBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha1-r4/publish/LiquidTouch-Update-v2.0.0-alpha.1-r4.json'));
+-const priorRevisionBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha2/publish/LiquidTouch-Update-v2.0.0-alpha.2-r1.json'));
++const priorRevisionBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha2-r2/publish/LiquidTouch-Update-v2.0.0-alpha.2-r2.json'));
+ const stableBytes=fs.readFileSync(path.join(__dirname,'../december-update/base/releases/LiquidTouch-Update-v1.9.6.json'));
+ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+ const preview=fs.readFileSync(path.join(root,'LiquidTouch-Preview.html'));
+ const legacy=fs.readFileSync(path.join(__dirname,'../updater-bridge/LiquidTouch/LiquidTouch-Preview.html'));
+ const testedPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha1-r4/LiquidTouch/LiquidTouch-Preview.html'));
+-const priorRevisionPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha2/LiquidTouch/LiquidTouch-Preview.html'));
++const priorRevisionPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha2-r2/LiquidTouch/LiquidTouch-Preview.html'));
+ const server=http.createServer((req,res)=>{
+   res.setHeader('Content-Type','text/html');
+   res.end(req.url==='/legacy' ? legacy : req.url==='/tested' ? testedPreview : req.url==='/prior-revision' ? priorRevisionPreview : preview);
+@@ -95,7 +95,7 @@
+   page.on('pageerror',error=>errors.push(error.message));
+   page.setDefaultTimeout(6500);
+   await page.goto(origin+at);
+-  await mounted(page,at==='/legacy'?'1.9.13':at==='/tested'?testedVersion:version,initialBuild);
++  await mounted(page,at==='/legacy'?'1.9.13':at==='/tested'?testedVersion:at==='/prior-revision'?priorVersion:version,initialBuild);
+   return {page,service,async close(){assert.deepEqual(errors,[]);await context.close();}};
+ }
+ async function mounted(page,expected,build){
+@@ -149,7 +149,7 @@
+       assert.equal(sem.parseVersion('2.0.0-alpha.01'),null);
+       assert.equal(sem.channelFor(sem.previewFeed),'preview');
+     });
+-    await scenario('Approved Alpha 1 r4 updates to staged Alpha 2 and restores r4 with data intact',async()=>{
++    await scenario('Approved Alpha 1 r4 updates to staged Alpha 3 and restores r4 with data intact',async()=>{
+       assert.equal(hash(testedBytes),'4cfcf7a77348cf5c494fb5de483e2a4a0a711359f35de0731e4b850509438561');
+       const h=await start({at:'/tested',prefs:{updateFeed:sem.previewFeed,palette:'ocean',artworkSize:115,glassOpacity:70}}),p=h.page;
+       await p.waitForFunction(()=>LiquidTouch.diagnostics().historyStorage==='saved');
+@@ -175,8 +175,8 @@
+       assert.deepEqual((await readLocal(p,recents)).map(row=>row.uri),savedItems.map(row=>row.uri));
+       await h.close();
+     });
+-    await scenario('Exact Alpha 2 r1 upgrades and rolls back with custom presets, history and Preview selection',async()=>{
+-      assert.equal(hash(priorRevisionBytes),'bec08fb80464337b46c5311ffa972c1e230aff19477990cff24c2196da828761');
++    await scenario('Approved Alpha 2 r2 upgrades to Alpha 3 and rolls back with custom presets, history and Preview selection',async()=>{
++      assert.equal(hash(priorRevisionBytes),'1423240582930002eee198a01b258955e9c59cb210f275c4af09fe84b99667a6');
+       const h=await start({at:'/prior-revision',prefs:{updateFeed:sem.previewFeed,palette:'ocean',artworkSize:115,glassOpacity:70}}),p=h.page;
+       await p.waitForFunction(()=>LiquidTouch.diagnostics().historyStorage==='saved');
+       const before=await history(p);
+@@ -202,7 +202,7 @@
+       assert.equal(await p.evaluate(()=>LiquidTouch.diagnostics().preferences.glassOpacity),70);
+       await updates(p);await action(p,'restoreRuntime').click();await markSeen(p,priorRevisionBuild);
+       await releaseAction(p,'confirmUpdate').click();
+-      await mounted(p,version,priorRevisionBuild);
++      await mounted(p,priorVersion,priorRevisionBuild);
+       assert.deepEqual(await readLocal(p,personalKey),beforeCustom);
+       assert.equal(await p.locator('#lt-appearancePreset').textContent(),'Saved r1 appearance');
+       assert.ok(await history(p)>=before);
+--- /dev/null
++++ b/playback-controls-qa.cjs
+@@ -0,0 +1,349 @@
++'use strict';
++const assert=require('node:assert/strict');
++const fs=require('node:fs');
++const http=require('node:http');
++const path=require('node:path');
++const {chromium}=require('playwright');
++
++const root=path.join(__dirname,'LiquidTouch');
++const build=fs.readFileSync(path.join(root,'BUILD.txt'),'utf8').trim();
++const original=fs.readFileSync(path.join(root,'LiquidTouch-Preview.html'),'utf8');
++const checkpoint='liquid-touch.playback-checkpoint.v1:demo';
++const controls='liquid-touch.quick-controls.v1:demo';
++let origin,passed=0;
++
++function extendHost(){
++  const S=Spicetify,p=S.Player,log=__ltMock.log;
++  const savedGet=Object.getOwnPropertyDescriptor(p.origin,'_state').get;
++  const f={uid:'playlist-occurrence-1',occurrence:1,device:'desktop',session:'session-1',native:false,mode:'ok',rev:1};
++  const state=()=>{
++    const original=savedGet.call(p.origin);
++    return original && {...original,sessionId:f.session,playbackId:'playback-'+f.occurrence,
++      device:{id:f.device,name:f.device==='desktop'?'This computer':'Living room',isLocal:f.device==='desktop'},
++      index:{itemIndex:1},item:{...original.item,uid:f.uid}};
++  };
++  Object.defineProperty(p.origin,'_state',{get:state});
++  S.Platform.ConnectAPI={
++    async getDevices(){return [{id:'desktop',name:'This computer',isLocal:true},{id:'speaker',name:'Living room'}];},
++    async getActiveDevice(){return {id:f.device,name:f.device==='desktop'?'This computer':'Living room',isLocal:f.device==='desktop'};},
++    async transferPlayback(id){f.device=id==='local_device'?'desktop':id;__ltMock.emit('onplaypause');}
++  };
++  const play=p.playUri.bind(p);
++  p.playUri=(uri,context,options)=>{
++    if(f.rejectPlay){log.push(['rejectedPlay',uri,options]);return Promise.resolve();}
++    f.uid=f.ignoreUID ? 'wrong-copy' : options?.skipTo?.uid || 'explicit-'+f.occurrence;
++    f.occurrence++;
++    return play(uri,context,options);
++  };
++  const next=p.next.bind(p);
++  p.next=()=>{f.uid='skipped-'+f.occurrence;f.occurrence++;next();};
++  const queueRow=(uid,track,queued=true)=>({contextTrack:{uid,uri:'spotify:track:demo'+track,
++    metadata:{title:'Fixture '+uid,artist_name:'Fixture artist',is_queued:String(queued)}},
++  provider:queued?'queue':'context',removed:[],blocked:[]});
++  let tracks=[queueRow('a',1),queueRow('b',1),queueRow('c',2),queueRow('context',3,false)];
++  let previous=[queueRow('played',5,false)];
++  const queue=()=>({queueRevision:String(f.rev),track:{uri:state()?.item.uri,uid:f.uid},nextTracks:tracks,prevTracks:previous});
++  const native={
++    get _queue(){return queue();},
++    _client:{async setQueue(value){
++      log.push(['nativeQueueWrite',value.queueRevision,value.nextTracks.map(row=>row.contextTrack.uid)]);
++      if(value.queueRevision!==String(f.rev) || value.prevTracks!==previous)throw new Error('Stale queue revision or past tracks');
++      if(f.mode==='reject')throw new Error('Spotify refused the move');
++      if(f.mode==='noop')return;
++      if(value.nextTracks.length!==tracks.length || value.nextTracks.some(row=>!tracks.includes(row)))throw new Error('Queue entries were rebuilt');
++      tracks=value.nextTracks;f.rev++;
++    }}
++  };
++  S.Platform.PlayerAPI={get _queue(){return f.native ? native : null;},getState:state};
++  Object.defineProperty(S,'Queue',{get:queue,configurable:true});
++  S.removeFromQueue=async rows=>{log.push(['removeFromQueue',rows]);const selected=rows.map(row=>row.uid);tracks=tracks.filter(row=>!selected.includes(row.contextTrack.uid));f.rev++;};
++  f.order=()=>tracks.map(row=>row.contextTrack.uid);
++  f.changeQueue=()=>{tracks=[tracks[1],tracks[0],...tracks.slice(2)];f.rev++;};
++  f.track=(n,uid,context,position)=>{f.uid=uid;f.occurrence++;__ltMock.choose(n,context);__ltMock.setPosition(position);};
++  window.__ltPlayback=f;
++}
++
++const marker='</script><script>// Shared by the installed loader';
++assert.ok(original.includes(marker),'The Spotify fixture must run before the Alpha 3 host adapter.');
++const html=original.replace(marker,'</script><script>('+extendHost.toString()+')()</script><script>// Shared by the installed loader');
++const server=http.createServer((request,response)=>{response.setHeader('Content-Type','text/html');response.end(html);});
++const panel=page=>page.locator('#lt-utility');
++const utility=(page,verb)=>panel(page).locator('[data-utility-command="'+verb+'"]');
++const action=(page,verb)=>panel(page).locator('[data-action="'+verb+'"]');
++const raw=(page,key)=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
++const state=page=>page.evaluate(()=>LiquidTouch.diagnostics().preferences);
++const log=page=>page.evaluate(()=>__ltMock.log);
++const count=(events,verb)=>events.filter(row=>row[0]===verb).length;
++const queueOrder=page=>page.evaluate(()=>__ltPlayback.order());
++const isPlaying=page=>page.evaluate(()=>Spicetify.Player.isPlaying());
++
++async function openQuick(page){
++  await page.locator('#lt-shell [data-action="quickControls"]').tap();
++  await panel(page).locator('#lt-utility-title').getByText('Quick Controls').waitFor();
++}
++async function closeUtility(page){
++  await action(page,'closeUtility').tap();await panel(page).waitFor({state:'hidden'});
++}
++async function openQueue(page){
++  await page.locator('#lt-mini-open').tap();
++  await page.locator('#lt-now-playing [data-action="queue"]').tap();
++  await panel(page).locator('.lt-queue-row').first().waitFor();
++}
++async function choice(page,id,value){
++  await page.locator('#'+id).tap();
++  await page.locator('#lt-choice [data-choice-value="'+value+'"]').tap();
++  await page.locator('#lt-choice').waitFor({state:'hidden'});
++}
++async function range(page,id,value){
++  await page.locator('#'+id).evaluate((input,value)=>{
++    input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));
++    input.dispatchEvent(new Event('change',{bubbles:true}));
++  },String(value));
++}
++async function settle(page,text){
++  await page.waitForFunction(text=>document.getElementById('lt-utility-status').textContent.includes(text),text);
++}
++async function sleep(page,mode='duration'){
++  await openQuick(page);await action(page,'sleepTimer').tap();
++  if(mode==='track')await choice(page,'lt-sleep-mode','track');
++  else await page.locator('#lt-sleep-minutes').fill('1');
++  await utility(page,'sleep.start').tap();await page.locator('#lt-sleep-countdown').waitFor();
++}
++async function startContext(browser,{clock=false,prefs={},viewport={width:920,height:700}}={}){
++  const context=await browser.newContext({hasTouch:true,viewport});
++  await context.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
++  await context.addInitScript(({build,prefs})=>{
++    localStorage.setItem('liquid-touch.seen-release',build);
++    if(!localStorage.getItem('liquid-touch.preferences.v1'))localStorage.setItem('liquid-touch.preferences.v1',JSON.stringify(prefs));
++  },{build,prefs:{keyboard:false,reduceMotion:true,updateChecks:false,lyricsFallback:false,lyricsTextFallback:false,...prefs}});
++  const page=await context.newPage(),errors=[];
++  page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(10000);
++  if(clock)await page.clock.install();
++  await page.goto(origin);
++  await page.waitForFunction(expected=>window.LiquidTouch?.diagnostics().phase==='mounted' && LiquidTouch.diagnostics().build===expected,build);
++  return {page,async close(){assert.deepEqual(errors,[]);await context.close();}};
++}
++async function test(name,fn){
++  if(process.env.LT_TEST_MATCH && !new RegExp(process.env.LT_TEST_MATCH,'i').test(name))return;
++  await fn();passed++;console.log('PASS '+name);
++}
++async function drag(page,from,to,change){
++  const grip=await panel(page).locator('[data-queue-index="'+from+'"] [data-queue-grip]').boundingBox();
++  const dest=await panel(page).locator('[data-queue-index="'+to+'"]').boundingBox();
++  assert.ok(grip && dest);
++  const x=grip.x+grip.width/2,y=grip.y+grip.height/2,y2=dest.y+dest.height/2;
++  const cdp=await page.context().newCDPSession(page);
++  try{
++    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
++    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y2}]});
++    if(change)await page.evaluate(()=>__ltPlayback.changeQueue());
++    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
++  }finally{await cdp.detach();}
++}
++
++(async()=>{
++  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
++  origin='http://127.0.0.1:'+server.address().port;
++  const browser=await chromium.launch({executablePath:process.env.LT_CHROME,args:['--no-sandbox','--disable-dev-shm-usage']});
++  try{
++    await test('M3-001 Quick Controls follows actual Spotify state and issues playback controls',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await openQuick(p);
++      assert.equal(await action(p,'togglePlay').getAttribute('aria-label'),'Pause');
++      await action(p,'togglePlay').tap();
++      assert.equal(await isPlaying(p),false);
++      await action(p,'toggleShuffle').tap();await action(p,'toggleRepeat').tap();await action(p,'toggleMute').tap();
++      assert.deepEqual(await p.evaluate(()=>[Spicetify.Player.getShuffle(),Spicetify.Player.getRepeat(),Spicetify.Player.getMute()]),[true,1,true]);
++      await range(p,'lt-quick-volume',75);
++      assert.equal(await p.evaluate(()=>Spicetify.Player.getVolume()),.75);
++      await p.evaluate(()=>{Spicetify.Player.play();Spicetify.Player.setRepeat(2);Spicetify.Player.toggleShuffle();Spicetify.Player.toggleMute();Spicetify.Player.setVolume(.47);});
++      await p.waitForFunction(()=>document.getElementById('lt-quick-volume-value')?.value==='47%');
++      assert.equal(await action(p,'togglePlay').getAttribute('aria-label'),'Pause');
++      assert.equal(await action(p,'toggleShuffle').getAttribute('aria-pressed'),'false');
++      assert.equal(await action(p,'toggleRepeat').getAttribute('aria-label'),'Repeat one');
++      assert.equal(await action(p,'toggleMute').getAttribute('aria-pressed'),'false');
++      await h.close();
++    });
++    await test('M3-002/003 Device, lyrics, presets, performance preferences and layout are usable from Quick Controls',async()=>{
++      const h=await startContext(browser,{viewport:{width:600,height:600}}),p=h.page;
++      await openQuick(p);
++      await action(p,'devices').tap();await panel(p).getByText('This computer',{exact:true}).waitFor();
++      await utility(p,'transfer').filter({hasText:'Living room'}).tap();
++      await settle(p,'Playback transferred to Living room');
++      assert.equal(await p.evaluate(()=>__ltPlayback.device),'speaker');
++      await action(p,'utilityBack').tap();
++      const lyricsBefore=await action(p,'toggleLyrics').getAttribute('aria-pressed');
++      await action(p,'toggleLyrics').tap();
++      assert.notEqual(await action(p,'toggleLyrics').getAttribute('aria-pressed'),lyricsBefore);
++      await choice(p,'lt-quick-preset','oled');
++      assert.equal(await p.locator('body').getAttribute('data-lt-surface-style'),'oled');
++      await action(p,'quickMemory').tap();await action(p,'quickMotion').tap();
++      assert.equal((await state(p)).lowMemory,true);assert.equal((await state(p)).reduceMotion,false);
++      const hardwareBefore=(await log(p)).filter(row=>row[0]==='windowState');
++      await range(p,'lt-quick-dim',45);
++      assert.equal(await p.locator('body').getAttribute('data-lt-dim'),'true');
++      assert.deepEqual((await log(p)).filter(row=>row[0]==='windowState'),hardwareBefore);
++      await action(p,'editQuickControls').tap();
++      await utility(p,'quick.up').and(panel(p).locator('[data-item-id="shuffle"]')).tap();
++      await utility(p,'quick.hide').and(panel(p).locator('[data-item-id="repeat"]')).tap();
++      await action(p,'utilityBack').tap();
++      assert.deepEqual((await raw(p,controls)).order.slice(0,2),['shuffle','playback']);
++      assert.equal(await action(p,'toggleRepeat').count(),0);
++      await p.reload();
++      await p.waitForFunction(()=>window.LiquidTouch?.diagnostics().phase==='mounted');
++      await openQuick(p);
++      assert.equal(await panel(p).locator('[data-quick-control]').first().getAttribute('data-quick-control'),'shuffle');
++      assert.equal(await p.locator('#lt-quick-dim').inputValue(),'45');
++      assert.equal(await action(p,'toggleRepeat').count(),0);
++      await closeUtility(p);
++      const cdp=await p.context().newCDPSession(p);
++      try{
++        for(const [type,y] of [['touchStart',40],['touchMove',80],['touchMove',125],['touchMove',180],['touchEnd',180]]){
++          await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:200,y}]});
++        }
++      }finally{await cdp.detach();}
++      await p.locator('#lt-quick-search').waitFor();
++      await h.close();
++    });
++    await test('M3-004/005 Saved position resumes after restart and strict confirmation of the duplicated playlist UID',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>__ltPlayback.track(1,'second-copy','spotify:playlist:demo-2',49200));
++      await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')));
++      const saved=await raw(p,checkpoint);
++      assert.equal(saved.uid,'second-copy');assert.equal(saved.context,'spotify:playlist:demo-2');assert.equal(saved.position,49200);
++      await p.reload();await p.waitForFunction(()=>LiquidTouch?.diagnostics().phase==='mounted');
++      assert.equal(count(await log(p),'seek'),0);
++      await openQuick(p);await action(p,'resumeListening').tap();
++      await utility(p,'resume.confirm').tap();
++      await panel(p).waitFor({state:'hidden'});
++      const commands=await log(p),play=commands.find(row=>row[0]==='playUri');
++      assert.equal(play[1],saved.context);assert.equal(play.at(-1).skipTo.uid,'second-copy');
++      assert.deepEqual(commands.find(row=>row[0]==='seek'),['seek',saved.position]);
++      assert.ok(commands.findIndex(row=>row[0]==='playUri')<commands.findIndex(row=>row[0]==='seek'));
++      await h.close();
++    });
++    await test('M3-006 Remote resume asks for confirmation and an unavailable song never triggers a seek',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>__ltPlayback.track(1,'saved-copy','spotify:playlist:demo-2',50000));
++      await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')));
++      await p.evaluate(()=>{__ltPlayback.track(2,'current-copy','spotify:playlist:demo-0',10000);__ltPlayback.device='speaker';__ltPlayback.rejectPlay=true;});
++      await openQuick(p);await action(p,'resumeListening').tap();
++      await panel(p).getByText('Playback will start on Living room.').waitFor();
++      assert.equal(count(await log(p),'rejectedPlay'),0);
++      await utility(p,'resume.confirm').tap();
++      await settle(p,'could not confirm the saved song');
++      assert.equal(count(await log(p),'seek'),0);
++      await p.evaluate(()=>{__ltPlayback.rejectPlay=false;__ltPlayback.ignoreUID=true;});
++      await utility(p,'resume.confirm').tap();
++      await settle(p,'could not confirm the saved song');
++      assert.equal(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),'wrong-copy');
++      assert.equal(count(await log(p),'seek'),0);
++      await h.close();
++    });
++    await test('M3-007 Absolute duration, extension and cancellation survive delayed clocks',async()=>{
++      const h=await startContext(browser,{clock:true}),p=h.page;
++      await sleep(p);
++      assert.match(await p.locator('#lt-sleep-countdown').textContent(),/1:00|0:59/);
++      await p.locator('#lt-sleep-minutes').fill('1');await utility(p,'sleep.extend').tap();
++      assert.match(await p.locator('#lt-sleep-countdown').textContent(),/2:00|1:59/);
++      await p.clock.fastForward(61000);
++      assert.equal(await isPlaying(p),true);
++      await utility(p,'sleep.cancel').tap();
++      await p.clock.fastForward(71000);
++      assert.equal(count(await log(p),'pause'),0);
++      await h.close();
++    });
++    await test('M3-008 Duration expiry pauses the original session after a simulated system sleep',async()=>{
++      const h=await startContext(browser,{clock:true}),p=h.page;
++      const original=await queueOrder(p);
++      await sleep(p);await p.clock.fastForward(70000);
++      await p.waitForFunction(()=>!Spicetify.Player.isPlaying());
++      assert.equal(count(await log(p),'pause'),1);
++      assert.deepEqual(await queueOrder(p),original);
++      await h.close();
++    });
++    await test('M3-009 End-of-song timer follows a seek and stays bound to one playing occurrence',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>Spicetify.Player.setRepeat(2));
++      await sleep(p,'track');
++      await p.evaluate(()=>__ltMock.setPosition(Spicetify.Player.getDuration()-240));
++      await p.waitForFunction(()=>!Spicetify.Player.isPlaying());
++      assert.equal(count(await log(p),'pause'),1);
++      await closeUtility(p);
++      await p.evaluate(()=>{__ltMock.setPosition(5000);Spicetify.Player.play();});
++      await sleep(p,'track');
++      await action(p,'utilityBack').tap();
++      await action(p,'next').tap();
++      assert.equal(await isPlaying(p),true);
++      assert.equal(await p.locator('#lt-quick-sleep').textContent(),'');
++      await action(p,'sleepTimer').tap();await utility(p,'sleep.start').tap();await p.locator('#lt-sleep-countdown').waitFor();
++      await p.evaluate(()=>{
++        const original=Spicetify.Player.origin._state;
++        __ltPlayback.track(Number(original.item.uri.at(-1)),original.item.uid,original.context.uri,0);
++      });
++      await settle(p,'song occurrence changed');
++      assert.equal(count(await log(p),'pause'),1);
++      await h.close();
++    });
++    await test('M3-010 A different device and session survive expiry and restart',async()=>{
++      const h=await startContext(browser,{clock:true}),p=h.page;
++      await sleep(p);
++      await p.evaluate(()=>{__ltPlayback.device='speaker';__ltPlayback.session='other-session';__ltMock.emit('songchange');});
++      await p.clock.fastForward(65000);
++      assert.equal(await isPlaying(p),true);assert.equal(count(await log(p),'pause'),0);
++      await closeUtility(p);
++      await sleep(p);
++      await p.reload();await p.waitForFunction(()=>LiquidTouch?.diagnostics().phase==='mounted');
++      await p.clock.fastForward(65000);
++      assert.equal(await isPlaying(p),true);assert.equal(count(await log(p),'pause'),0);
++      await h.close();
++    });
++    await test('M3-011/012/015 Native touch drag and buttons move exact UIDs and retarget lyrics',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>{__ltPlayback.native=true;__ltMock.emit('songchange');});
++      await openQueue(p);
++      await p.waitForFunction(()=>LiquidTouch.diagnostics().lyricsPrefetchURI==='spotify:track:demo1');
++      const current=await p.evaluate(()=>Spicetify.Player.data.item.uri);
++      await drag(p,2,0);await settle(p,'Queue order confirmed');
++      assert.deepEqual(await queueOrder(p),['c','a','b','context']);
++      await p.waitForFunction(()=>LiquidTouch.diagnostics().lyricsPrefetchURI==='spotify:track:demo2');
++      await utility(p,'queueMove').and(panel(p).locator('[data-index="2"][data-direction="up"]')).tap();
++      await p.waitForFunction(()=>__ltPlayback.order().join() === 'c,b,a,context');
++      assert.equal(await p.evaluate(()=>Spicetify.Player.data.item.uri),current);
++      assert.equal(count(await log(p),'nativeQueueWrite'),2);
++      assert.equal(count(await log(p),'playUri'),0);
++      await h.close();
++    });
++    await test('M3-013 Reject stale drag and reconcile an unconfirmed native mutation',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>{__ltPlayback.native=true;});
++      await openQueue(p);
++      await drag(p,2,0,true);await settle(p,'Spotify changed the queue');
++      assert.equal(count(await log(p),'nativeQueueWrite'),0);
++      assert.deepEqual(await queueOrder(p),['b','a','c','context']);
++      await p.evaluate(()=>{__ltPlayback.mode='noop';});
++      await utility(p,'queueMove').and(panel(p).locator('[data-index="2"][data-direction="up"]')).tap();
++      await settle(p,'Spotify did not confirm');
++      assert.deepEqual(await queueOrder(p),['b','a','c','context']);
++      assert.match(await panel(p).locator('.lt-queue-row').first().textContent(),/Fixture b/);
++      await p.evaluate(()=>{__ltPlayback.mode='reject';});
++      await utility(p,'queueMove').and(panel(p).locator('[data-index="2"][data-direction="up"]')).tap();
++      await settle(p,'Spotify refused the move');
++      assert.deepEqual(await queueOrder(p),['b','a','c','context']);
++      await h.close();
++    });
++    await test('M3-014 Unavailable native capability leaves Play and Remove usable',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await openQueue(p);
++      await panel(p).getByText('This Spotify session does not expose verified queue reordering.').waitFor();
++      assert.equal(await panel(p).locator('[data-queue-grip]').count(),0);
++      assert.equal(await utility(p,'queueMove').first().isDisabled(),true);
++      await utility(p,'queueRemove').first().tap();await p.waitForFunction(()=>__ltPlayback.order()[0]==='b');
++      await utility(p,'queuePlay').first().tap();
++      assert.equal(count(await log(p),'playUri'),1);
++      assert.equal(count(await log(p),'nativeQueueWrite'),0);
++      await h.close();
++    });
++    console.log(passed+' Alpha 3 playback control scenarios passed.');
++  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
++})().catch(error=>{console.error(error);process.exitCode=1;});

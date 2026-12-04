@@ -1,16 +1,17 @@
 {
   "schema": 1,
   "app": "LiquidTouch",
-  "version": "2.0.0-alpha.2",
-  "revision": 2,
-  "build": "2026-12-04-alpha.2.r2",
+  "version": "2.0.0-alpha.3",
+  "revision": 1,
+  "build": "2026-12-04-alpha.3.r1",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.2-r2.json",
-  "sha256": "1423240582930002eee198a01b258955e9c59cb210f275c4af09fe84b99667a6",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r1.json",
+  "sha256": "feb1baf34fa69ebf00b07d66fc77865271ce57688cd71fc7a0e3a429a62f6222",
   "summary": [
-    "The five appearance presets now look distinct across Home, Now Playing and Settings.",
-    "Custom presets and profile backups keep the new surface styles."
+    "Quick Controls brings playback, device and appearance settings into one customizable panel.",
+    "Manually resume the saved playlist or album occurrence and position.",
+    "Set a sleep timer or reorder manually queued tracks on compatible Spotify desktop sessions."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
