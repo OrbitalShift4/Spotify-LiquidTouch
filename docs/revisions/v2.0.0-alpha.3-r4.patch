@@ -1,0 +1,510 @@
+diff --git a/LiquidTouch/source/liquid-touch-app.js b/LiquidTouch/source/liquid-touch-app.js
+--- a/LiquidTouch/source/liquid-touch-app.js
++++ b/LiquidTouch/source/liquid-touch-app.js
+@@ -4,7 +4,7 @@
+   "use strict";
+ 
+   const VERSION = "2.0.0-alpha.3";
+-  const BUILD = "2026-12-04-alpha.3.r3";
++  const BUILD = "2026-12-04-alpha.3.r4";
+   const LIVE_REPLACEMENT=Boolean(window.LiquidTouch?.version && (window.LiquidTouch.version!==VERSION || window.LiquidTouch.diagnostics?.()?.build!==BUILD));
+   try { window.LiquidTouch?.destroy?.(); } catch (error) { console.warn("[LiquidTouch] Previous instance cleanup:", error); }
+   const STORE = "liquid-touch.preferences.v1";
+@@ -1561,7 +1561,7 @@
+         if(hero){hero.querySelector('h1').textContent=this.welcomeText();hero.querySelector('p').textContent=this.prefs.welcomeSubtitle;}
+       });
+       this.listen(document,'pointerdown',e=>{this.pointerEpoch=(this.pointerEpoch || 0)+1;this.pointerHeld=true;if(!e.target.closest(OWN))this.nativeNavAt=Date.now();},{capture:true});
+-      const released=()=>{const epoch=this.pointerEpoch;requestAnimationFrame(()=>{if(epoch!==this.pointerEpoch)return;this.pointerHeld=false;if(this.browseDeferred){this.browseDeferred=false;this.renderBrowse();}});};
++      const released=()=>{const epoch=this.pointerEpoch;requestAnimationFrame(()=>{if(epoch!==this.pointerEpoch)return;this.pointerHeld=false;if(this.browseDeferred){this.browseDeferred=false;this.renderBrowse();}this.refreshNativeQueue();});};
+       this.listen(window,'pointerup',released,{capture:true});this.listen(window,'pointercancel',released,{capture:true});this.listen(window,'blur',()=>{const epoch=this.pointerEpoch;this.later(()=>{if(epoch===this.pointerEpoch && !document.hasFocus())released();},600);});
+       for(const type of ['touchstart'])this.listen(document,type,()=>{this.fastClickBlock=null;if(!this.pointerHeld){this.pointerEpoch=(this.pointerEpoch || 0)+1;this.pointerHeld=true;}},{capture:true,passive:true});
+       this.listen(window,'touchend',released,{capture:true,passive:true});this.listen(window,'touchcancel',released,{capture:true,passive:true});
+@@ -3299,7 +3299,11 @@
+       this.renderUtility();this.openDialog(this.utility);this.positionUtility();
+     }
+     renderUtility() {
+-      const state=this.utilityState,token=++this.utilityToken,body=this.$('lt-utility-body');body.replaceChildren();this.$('lt-utility-status').textContent='';
++      const state=this.utilityState,token=++this.utilityToken,body=this.$('lt-utility-body');
++      const status=this.$('lt-utility-status'),content=body.parentElement;
++      if(state.kind==='queue')content.before(status);
++      else content.prepend(status);
++      body.replaceChildren();status.textContent='';
+       this.utility.querySelector('[data-action="utilityBack"]').hidden=!this.utilityStack.length;
+       this.utility.dataset.kind=state.kind;
+       for(const key of ['left','top','right','bottom','margin','width'])this.utility.style.removeProperty(key);
+@@ -3475,6 +3479,9 @@
+     readQueue() {
+       for(const api of this.queuePlayerAPIs()){
+         const current=read(()=>api._queue.getInternalQueue(),null);
++        if(Array.isArray(current?.nextTracks) && Array.isArray(current.prevTracks)){
++          return {api,track:current.track,nextTracks:current.nextTracks,prevTracks:current.prevTracks,queueRevision:current.queueRevision};
++        }
+         if(Array.isArray(current?.next_items) && Array.isArray(current.previous_items)){
+           return {api,track:current.current_track,nextTracks:current.next_items,prevTracks:current.previous_items,queueRevision:current.revision};
+         }
+@@ -3572,7 +3579,7 @@
+     }
+     refreshNativeQueue(force=false) {
+       const state=this.utilityState;
+-      if(!this.utility.open || state?.kind!=='queue' || this.queueDrag || this.utilityBusy || this.queueMutation)return;
++      if(this.destroyed || !this.utility.open || state?.kind!=='queue' || this.pointerHeld || this.queueDrag || this.utilityBusy || this.queueMutation)return;
+       const queue=this.readQueue();
+       if(!Array.isArray(queue?.nextTracks))return;
+       const signature=JSON.stringify([queueViewKey(queue,queue.nextTracks),this.nativeQueueSnapshot(queue)?.signature]);
+@@ -3602,8 +3609,10 @@
+           throw new Error('Spotify changed the queue. Choose the item again.');
+         }
+         const item=rows[row.index],target=queueReference(item);
+-        const api=[...this.queuePlayerAPIs()].find(player=>typeof player?.skipToNext==='function' && player.skipToNext.length>0);
+-        const targeted=api && target.uid && rows.filter(item=>queueUID(item)===target.uid).length===1;
++        const api=typeof queue.api?.skipToNext==='function' ? queue.api :
++          [...this.queuePlayerAPIs()].find(player=>typeof player?.skipToNext==='function' && player.skipToNext.length>0);
++        const targeted=api && (target.uid ? rows.filter(item=>queueUID(item)===target.uid).length===1 :
++          api===queue.api && rows.filter(item=>queueTrack(item)?.uri===target.uri).length===1);
+         if(!target.uri || hiddenQueueRow(item) || !targeted && (row.index!==0 || typeof this.player.next!=='function')){
+           throw new Error('Spotify cannot select this queue item here. Use Spotify’s queue to play it.');
+         }
+diff --git a/LiquidTouch/Themes/LiquidTouch/runtime.css b/LiquidTouch/Themes/LiquidTouch/runtime.css
+--- a/LiquidTouch/Themes/LiquidTouch/runtime.css
++++ b/LiquidTouch/Themes/LiquidTouch/runtime.css
+@@ -1402,6 +1402,7 @@
+ .lt-utility-content { flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 20px 20px; }
+ #lt-utility-status { color:var(--lt-muted);font-size:calc(14px * var(--lt-text-scale)); }
+ #lt-utility-status:empty { display:none; }
++#lt-utility[data-kind="queue"] #lt-utility-status { flex:0 0 auto;margin:0 20px 10px; }
+ #lt-utility-subtitle { overflow-wrap:anywhere; }
+ #lt-utility-body { display:flex;flex-direction:column;gap:8px; }
+ #lt-utility-body h3 { font-size:calc(17px * var(--lt-text-scale));margin:12px 0 4px; }
+diff --git a/LiquidTouch/BUILD.txt b/LiquidTouch/BUILD.txt
+--- a/LiquidTouch/BUILD.txt
++++ b/LiquidTouch/BUILD.txt
+@@ -1 +1 @@
+-2026-12-04-alpha.3.r3
++2026-12-04-alpha.3.r4
+diff --git a/LiquidTouch/updates/release.json b/LiquidTouch/updates/release.json
+--- a/LiquidTouch/updates/release.json
++++ b/LiquidTouch/updates/release.json
+@@ -1,14 +1,14 @@
+ {
+   "version": "2.0.0-alpha.3",
+-  "revision": 3,
+-  "build": "2026-12-04-alpha.3.r3",
++  "revision": 4,
++  "build": "2026-12-04-alpha.3.r4",
+   "released": "2026-12-04",
+   "minimumLoader": "1.9.13",
+   "minimumProtocol": 2,
+   "summary": [
+-    "Queue drag and Move support Spotify’s native reorder command and confirm the resulting order.",
+-    "Selecting a queue row plays the existing occurrence in its queue, preserving the playback context.",
+-    "Lyrics prefetch follows the confirmed first upcoming song."
++    "Queue drag and Move use the revisioned queue exposed by Spotify desktop.",
++    "Queue playback uses Spotify’s existing occurrences and stays in the current context.",
++    "Queue taps survive background refreshes and feedback stays visible while scrolling."
+   ],
+-  "notes": "# LiquidTouch 2.0.0-alpha.3 revision 3\n\n- Queue drag and Move use Spotify’s native reorder command on clients exposing it. LiquidTouch checks the resulting order by occurrence.\n- Tapping a queue row selects its occurrence in the existing Spotify queue. The remaining tracks follow Spotify’s queue order, and your Repeat setting is retained.\n- Lyrics prefetch follows the confirmed next song.\n\nQueue reordering requires a verified native queue and adjacent manually queued entries with unique IDs.\n\nInstall through Settings → Updates → Preview with the v1.9.13 updater bridge.\n"
++  "notes": "# LiquidTouch 2.0.0-alpha.3 revision 4\n\n- Queue drag and Move use the verified Spotify desktop queue and check the resulting order.\n- Tapping a queue row selects its existing occurrence and preserves the playback context and Repeat setting.\n- Queue rows stay in place during a press, and action feedback stays visible as the list scrolls.\n\nQueue reordering requires a verified native queue and adjacent manually queued entries with unique IDs.\n\nInstall through Settings → Updates → Preview with the v1.9.13 updater bridge.\n"
+ }
+diff --git a/playback-controls-qa.cjs b/playback-controls-qa.cjs
+--- a/playback-controls-qa.cjs
++++ b/playback-controls-qa.cjs
+@@ -6,7 +6,7 @@
+ const {chromium}=require('playwright');
+ 
+ const baseline=process.argv.includes('--baseline');
+-const root=path.join(__dirname,baseline ? '../lt-alpha3-r2/LiquidTouch' : 'LiquidTouch');
++const root=path.join(__dirname,baseline ? '../lt-alpha3-r3/LiquidTouch' : 'LiquidTouch');
+ const build=fs.readFileSync(path.join(root,'BUILD.txt'),'utf8').trim();
+ const original=fs.readFileSync(path.join(root,'LiquidTouch-Preview.html'),'utf8');
+ const checkpoint='liquid-touch.playback-checkpoint.v1:demo';
+@@ -62,9 +62,19 @@
+   };
+   const flat=row=>({...row.contextTrack,provider:row.provider});
+   const current=()=>({uri:state()?.item.uri,uid:f.uid});
+-  const desktop={
++  const web={
+     get _state(){return {current:current(),queued:tracks.filter(row=>row.provider==='queue').map(flat),nextUp:tracks.filter(row=>row.provider!=='queue').map(flat)};},
+     getInternalQueue(){return {revision:BigInt(f.rev),current_track:current(),next_items:tracks.map(flat),previous_items:previous.map(flat)};}
++  };
++  const desktop={
++    get _queue(){return this.getInternalQueue();},
++    getInternalQueue(){
++      return {queueRevision:BigInt(f.rev),track:{contextTrack:current(),provider:'context',removed:[],blocked:[]},nextTracks:tracks,prevTracks:previous};
++    },
++    _client:{async setQueue(){
++      log.push(['rawDesktopWrite']);
++      throw new Error('Expected the native desktop reorder command');
++    }}
+   };
+   const match=(row,ref)=>row.contextTrack.uri===ref?.uri && row.contextTrack.uid===ref.uid;
+   async function reorderQueue(items,position){
+@@ -81,7 +91,7 @@
+   }
+   async function skipToNext(target){
+     log.push(['nativeSkip',target]);
+-    const index=target ? tracks.findIndex(row=>match(row,target)) : 0;
++    const index=target ? tracks.findIndex(row=>row.contextTrack.uri===target.uri && (!target.uid || row.contextTrack.uid===target.uid)) : 0;
+     if(index<0 || !tracks[index] || f.skipNoop)return;
+     const selected=tracks[index];
+     tracks=tracks.slice(index+1);
+@@ -90,12 +100,13 @@
+     f.occurrence++;
+     __ltMock.choose(Number(selected.contextTrack.uri.match(/demo(\d+)/)[1]));
+   }
+-  const activeQueue=()=>f.clientQueue ? desktop : f.native ? native : null;
++  const activeQueue=()=>f.desktopQueue ? desktop : f.clientQueue ? web : f.native ? native : null;
+   Object.defineProperty(p.origin,'_queue',{get:activeQueue,configurable:true});
+   Object.defineProperty(p.origin,'reorderQueue',{get(){return f.clientQueue && !f.noReorder ? reorderQueue : undefined;}});
+   p.origin.skipToNext=skipToNext;
+   S.Platform.PlayerAPI={get _queue(){return f.originOnly ? undefined : activeQueue();},getState:state};
+   Object.defineProperty(S,'Queue',{get(){
++    if(f.desktopQueue && !f.rawQueueExport)return undefined;
+     const available=p.origin._queue?._state ?? p.origin._queue?._queue ?? queue();
+     if(!f.projected)return available;
+     return {...available,nextTracks:available.nextTracks.map(row=>({contextTrack:{
+@@ -113,6 +124,20 @@
+   };
+   f.order=()=>tracks.map(row=>row.contextTrack.uid);
+   f.useClientQueue=()=>{f.clientQueue=true;};
++  f.useDesktopQueue=rawQueueExport=>{
++    f.clientQueue=true;f.desktopQueue=true;f.rawQueueExport=rawQueueExport;
++    // Desktop protobuf snapshots can retain prior entries without a context track.
++    previous.push({provider:'context',removed:['age_restriction_filtered'],blocked:[]});
++  };
++  f.unkeyQueueRow=index=>{
++    const row=tracks[index];
++    tracks[index]={...row,contextTrack:{...row.contextTrack,uid:''}};
++    f.rev++;
++  };
++  f.addUpcomingRows=()=>{
++    for(let i=0;i<12;i++)tracks.push(queueRow('extra-'+i,i%6,false));
++    f.rev++;
++  };
+   f.prependUnkeyedCopy=()=>{tracks=[queueRow('',1),...tracks];f.rev++;};
+   f.changeQueue=()=>{tracks=[tracks[1],tracks[0],...tracks.slice(2)];f.rev++;};
+   f.track=(n,uid,context,position)=>{f.uid=uid;f.occurrence++;__ltMock.choose(n,context);__ltMock.setPosition(position);};
+@@ -214,6 +239,25 @@
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   }finally{await cdp.detach();}
+ }
++async function tapDuringRefresh(page,index){
++  const button=utility(page,'queuePlay').nth(index);
++  await button.scrollIntoViewIfNeeded();
++  const bounds=await button.boundingBox();
++  assert.ok(bounds);
++  await button.evaluate(element=>{window.__pressedQueueRow=element;});
++  const cdp=await page.context().newCDPSession(page);
++  try{
++    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2}]});
++    const remainsAttached=await page.evaluate(async()=>{
++      __ltPlayback.changeQueue();
++      __ltMock.emit('onplaypause');
++      await new Promise(requestAnimationFrame);
++      return __pressedQueueRow.isConnected;
++    });
++    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
++    return remainsAttached;
++  }finally{await cdp.detach();}
++}
+ 
+ (async()=>{
+   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+@@ -221,21 +265,35 @@
+   const browser=await chromium.launch({executablePath:process.env.LT_CHROME,args:['--no-sandbox','--disable-dev-shm-usage']});
+   try{
+     if(baseline){
++      for(const rawExport of [true,false]){
++        const h=await startContext(browser),p=h.page;
++        await p.evaluate(rawExport=>__ltPlayback.useDesktopQueue(rawExport),rawExport);
++        await openQueue(p);
++        await panel(p).getByText('This Spotify session does not expose verified queue reordering.').waitFor();
++        assert.equal(await panel(p).locator('[data-queue-grip]').count(),0);
++        assert.equal(await utility(p,'queueMove').first().isDisabled(),true);
++        assert.equal(count(await log(p),'desktopReorder'),0);
++        if(!rawExport){
++          await utility(p,'queuePlay').nth(1).tap();
++          await settle(p,'Spotify cannot select this queue item');
++          assert.equal(count(await log(p),'nativeSkip'),0);
++          assert.deepEqual(await queueOrder(p),['a','b','c','context']);
++          await utility(p,'queuePlay').first().tap();
++          await panel(p).waitFor({state:'hidden'});
++          assert.equal(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),'a');
++        }
++        assert.equal(count(await log(p),'playUri'),0);
++        await h.close();
++      }
++      console.log('REPRODUCED Alpha 3 r3: Desktop queue reordering is disabled and the queue view without an occurrence-aware export can play only its first item.');
+       const h=await startContext(browser),p=h.page;
+       await p.evaluate(()=>__ltPlayback.useClientQueue());
+       await openQueue(p);
+-      await panel(p).getByText('This Spotify session does not expose verified queue reordering.').waitFor();
+-      assert.equal(await panel(p).locator('[data-queue-grip]').count(),0);
+-      assert.equal(await utility(p,'queueMove').first().isDisabled(),true);
+-      await utility(p,'queuePlay').nth(1).tap();
+-      await p.waitForFunction(()=>Spicetify.Player.origin._state.context.uri==='spotify:track:demo1');
+-      assert.equal(count(await log(p),'desktopReorder'),0);
+-      assert.equal(count(await log(p),'nativeSkip'),0);
+-      assert.equal(count(await log(p),'playUri'),1);
+-      assert.notEqual(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),'b');
+-      assert.deepEqual(await queueOrder(p),['a','b','c','context']);
+-      await h.close();
+-      console.log('REPRODUCED Alpha 3 r2: native reorder is disabled and selecting a queue row starts a song URI outside the existing context.');
++      assert.equal(await tapDuringRefresh(p,1),false);
++      const dispatched=(await log(p)).filter(row=>row[0]==='nativeSkip');
++      assert.deepEqual(dispatched,[['nativeSkip',{uri:'spotify:track:demo1',uid:'a'}]]);
++      await h.close();
++      console.log('REPRODUCED Alpha 3 r3: a refresh detached the pressed queue row and the simulated tap selected its replacement.');
+       return;
+     }
+     await test('M3-001 Quick Controls follows actual Spotify state and issues playback controls',async()=>{
+@@ -483,6 +541,72 @@
+       assert.deepEqual(await queueOrder(p),['context']);
+       await h.close();
+     });
++    await test('M3-011 Windows desktop queue reorders with the native method and retains the raw previous entries',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>__ltPlayback.useDesktopQueue(true));
++      await openQueue(p);
++      const initial=await p.evaluate(()=>Spicetify.Player.origin._queue.getInternalQueue().prevTracks);
++      const playing=await p.evaluate(()=>Spicetify.Player.origin._state.item.uid);
++      await drag(p,2,0);await settle(p,'Queue order confirmed');
++      assert.deepEqual(await queueOrder(p),['c','a','b','context']);
++      await p.waitForFunction(()=>LiquidTouch.diagnostics().lyricsPrefetchURI==='spotify:track:demo2');
++      await utility(p,'queueMove').and(panel(p).locator('[data-index="2"][data-direction="up"]')).tap();
++      await settle(p,'Queue order confirmed');
++      assert.deepEqual(await queueOrder(p),['c','b','a','context']);
++      await utility(p,'queueMove').and(panel(p).locator('[data-index="1"][data-direction="down"]')).tap();
++      await settle(p,'Queue order confirmed');
++      assert.deepEqual(await queueOrder(p),['c','a','b','context']);
++      assert.deepEqual(await p.evaluate(()=>Spicetify.Player.origin._queue.getInternalQueue().prevTracks),initial);
++      assert.equal(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),playing);
++      assert.equal(count(await log(p),'desktopReorder'),3);
++      assert.equal(count(await log(p),'rawDesktopWrite'),0);
++      assert.equal(count(await log(p),'nativeSkip'),0);
++      await h.close();
++    });
++    await test('M3-011/012 Desktop playback uses the source occurrence when Spicetify Queue cannot expose it',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>__ltPlayback.useDesktopQueue(false));
++      await openQueue(p);
++      const context=await p.evaluate(()=>Spicetify.Player.origin._state.context.uri);
++      await utility(p,'queuePlay').nth(1).tap();
++      await panel(p).waitFor({state:'hidden'});
++      assert.deepEqual(await p.evaluate(()=>[Spicetify.Player.origin._state.item.uid,Spicetify.Player.origin._state.context.uri]),['b',context]);
++      assert.deepEqual((await log(p)).filter(r=>r[0]==='nativeSkip'),[['nativeSkip',{uri:'spotify:track:demo1',uid:'b'}]]);
++      assert.deepEqual(await queueOrder(p),['c','context']);
++      await p.evaluate(()=>Spicetify.Player.next());
++      assert.equal(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),'c');
++      assert.equal(count(await log(p),'playUri'),0);
++      assert.equal(count(await log(p),'nativeQueueWrite'),0);
++      await h.close();
++    });
++    await test('M3-011 Desktop playback accepts a uniquely identifiable URI and rejects an ambiguous later occurrence',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>{__ltPlayback.useDesktopQueue(false);__ltPlayback.unkeyQueueRow(1);__ltPlayback.unkeyQueueRow(2);});
++      await openQueue(p);
++      await utility(p,'queuePlay').nth(1).tap();
++      await settle(p,'Spotify cannot select this queue item');
++      assert.equal(count(await log(p),'nativeSkip'),0);
++      await utility(p,'queuePlay').nth(2).tap();
++      await panel(p).waitFor({state:'hidden'});
++      assert.deepEqual((await log(p)).filter(r=>r[0]==='nativeSkip'),[['nativeSkip',{uri:'spotify:track:demo2',uid:''}]]);
++      assert.deepEqual(await queueOrder(p),['context']);
++      assert.equal(count(await log(p),'playUri'),0);
++      await h.close();
++    });
++    await test('M3-011 Queue refresh retains a pressed row and stale-action feedback stays outside the scroller',async()=>{
++      const h=await startContext(browser,{viewport:{width:650,height:510}}),p=h.page;
++      await p.evaluate(()=>{__ltPlayback.useDesktopQueue(true);__ltPlayback.addUpcomingRows();});
++      await openQueue(p);
++      assert.equal(await tapDuringRefresh(p,10),true);
++      await settle(p,'Spotify changed the queue');
++      assert.equal(count(await log(p),'nativeSkip'),0);
++      assert.equal(await p.locator('#lt-utility-status').evaluate(el=>el.closest('.lt-utility-content')===null),true);
++      await panel(p).locator('.lt-queue-row').first().getByText('Fixture b').waitFor();
++      await utility(p,'queuePlay').first().tap();
++      await panel(p).waitFor({state:'hidden'});
++      assert.equal(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),'b');
++      await h.close();
++    });
+     await test('M3-011 A stale queue row or unconfirmed skip never falls back to standalone playback',async()=>{
+       const h=await startContext(browser),p=h.page;
+       await p.evaluate(()=>__ltPlayback.useClientQueue());
+diff --git a/alpha-updates-qa.cjs b/alpha-updates-qa.cjs
+--- a/alpha-updates-qa.cjs
++++ b/alpha-updates-qa.cjs
+@@ -13,6 +13,7 @@
+ const testedBuild='2026-12-03-alpha.1.r4',testedVersion='2.0.0-alpha.1';
+ const priorRevisionBuild='2026-12-04-alpha.3.r1',priorVersion='2.0.0-alpha.3';
+ const testedRevisionBuild='2026-12-04-alpha.3.r2';
++const currentPreviewBuild='2026-12-04-alpha.3.r3';
+ const approvedAlpha2Build='2026-12-04-alpha.2.r2',approvedAlpha2Version='2.0.0-alpha.2';
+ const preferences='liquid-touch.preferences.v1';
+ const recents='liquid-touch.home-context-plays.v1:demo';
+@@ -25,6 +26,7 @@
+ const testedBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha1-r4/publish/LiquidTouch-Update-v2.0.0-alpha.1-r4.json'));
+ const priorRevisionBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha3/publish/LiquidTouch-Update-v2.0.0-alpha.3-r1.json'));
+ const testedRevisionBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha3-r2/publish/LiquidTouch-Update-v2.0.0-alpha.3-r2.json'));
++const currentPreviewBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha3-r3/publish/LiquidTouch-Update-v2.0.0-alpha.3-r3.json'));
+ const stableBytes=fs.readFileSync(path.join(__dirname,'../december-update/base/releases/LiquidTouch-Update-v1.9.6.json'));
+ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+ const preview=fs.readFileSync(path.join(root,'LiquidTouch-Preview.html'));
+@@ -32,12 +34,14 @@
+ const testedPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha1-r4/LiquidTouch/LiquidTouch-Preview.html'));
+ const priorRevisionPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha3/LiquidTouch/LiquidTouch-Preview.html'));
+ const testedRevisionPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha3-r2/LiquidTouch/LiquidTouch-Preview.html'));
++const currentPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha3-r3/LiquidTouch/LiquidTouch-Preview.html'));
+ const approvedAlpha2Preview=fs.readFileSync(path.join(__dirname,'../lt-alpha2-r2/LiquidTouch/LiquidTouch-Preview.html'));
+ const bases={
+   '/legacy':{html:legacy,build:approvedBuild,version:'1.9.13'},
+   '/tested':{html:testedPreview,build:testedBuild,version:testedVersion},
+   '/prior-revision':{html:priorRevisionPreview,build:priorRevisionBuild,version:priorVersion},
+   '/tested-revision':{html:testedRevisionPreview,build:testedRevisionBuild,version:priorVersion},
++  '/current-preview':{html:currentPreview,build:currentPreviewBuild,version:priorVersion},
+   '/approved-alpha2':{html:approvedAlpha2Preview,build:approvedAlpha2Build,version:approvedAlpha2Version}
+ };
+ const server=http.createServer((req,res)=>{
+@@ -188,10 +192,12 @@
+       await h.close();
+     });
+     for(const [label,at] of [
+-      ['Exact tested Alpha 3 r2','/tested-revision'],
++      ['Exact tested Alpha 3 r3','/current-preview'],
++      ['Alpha 3 r2','/tested-revision'],
+       ['Alpha 3 r1','/prior-revision'],
+       ['Approved Alpha 2 r2','/approved-alpha2']
+-    ])await scenario(label+' upgrades to Alpha 3 r3 and rolls back with custom presets, history and Preview selection',async()=>{
++    ])await scenario(label+' upgrades to Alpha 3 r4 and rolls back with custom presets, history and Preview selection',async()=>{
++      if(at==='/current-preview')assert.equal(hash(currentPreviewBytes),'500b377c72a39014fab7723972d64a48a96742657277ebcf0ef12b158f42725a');
+       if(at==='/tested-revision')assert.equal(hash(testedRevisionBytes),'415d079815f39513a08ee892ea7852f64bd5b0a1ad37cb9e94659b5bebcc8f8b');
+       if(at==='/prior-revision')assert.equal(hash(priorRevisionBytes),'feb1baf34fa69ebf00b07d66fc77865271ce57688cd71fc7a0e3a429a62f6222');
+       const original=bases[at];
+diff --git a/stage-alpha3.cjs b/stage-alpha3.cjs
+--- a/stage-alpha3.cjs
++++ b/stage-alpha3.cjs
+@@ -9,9 +9,9 @@
+ const dist=path.join(__dirname,'publish');
+ const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
+ const manifest=JSON.parse(fs.readFileSync(path.join(source,'updates/latest.example.json')));
+-const previous=JSON.parse(fs.readFileSync(path.join(__dirname,'../lt-alpha3-r2/publish/latest.json')));
+-assert.deepEqual([manifest.version,manifest.revision,manifest.build],['2.0.0-alpha.3',3,'2026-12-04-alpha.3.r3']);
+-assert.deepEqual([previous.version,previous.revision,previous.build],['2.0.0-alpha.3',2,'2026-12-04-alpha.3.r2']);
++const previous=JSON.parse(fs.readFileSync(path.join(__dirname,'../lt-alpha3-r3/publish/latest.json')));
++assert.deepEqual([manifest.version,manifest.revision,manifest.build],['2.0.0-alpha.3',4,'2026-12-04-alpha.3.r4']);
++assert.deepEqual([previous.version,previous.revision,previous.build],['2.0.0-alpha.3',3,'2026-12-04-alpha.3.r3']);
+ assert.deepEqual([manifest.minimumLoader,manifest.minimumProtocol],[previous.minimumLoader,previous.minimumProtocol]);
+ manifest.transition=previous.transition;
+ 
+@@ -22,14 +22,17 @@
+ assert.equal(hash(payload),manifest.sha256);
+ assert.equal(hash(bundle.javascript+'\0'+bundle.css),bundle.integrity);
+ new vm.Script(bundle.javascript,{filename:artifact});
+-assert.match(fs.readFileSync(path.join(__dirname,'queue-r2-reproduction.log'),'utf8'),
+-  /^REPRODUCED Alpha 3 r2: native reorder is disabled and selecting a queue row starts a song URI outside the existing context\.$/m);
++const reproduction=fs.readFileSync(path.join(__dirname,'queue-r3-reproduction.log'),'utf8');
++assert.match(reproduction,
++  /^REPRODUCED Alpha 3 r3: Desktop queue reordering is disabled and the queue view without an occurrence-aware export can play only its first item\.$/m);
++assert.match(reproduction,
++  /^REPRODUCED Alpha 3 r3: a refresh detached the pressed queue row and the simulated tap selected its replacement\.$/m);
+ 
+ for(const [name,pattern] of [
+-  ['playback',/^17 Alpha 3 playback control scenarios passed\.$/m],
++  ['playback',/^21 Alpha 3 playback control scenarios passed\.$/m],
+   ['personalization',/^9 Alpha 2 personalization and backup scenarios passed\.$/m],
+-  ['preset-visual',/^PASS M2-001 2026-12-04-alpha\.3\.r3 on Home and Now Playing with Low-RAM on and off\.$/m],
+-  ['updates',/^12 updater bridge scenarios passed\.$/m],
++  ['preset-visual',/^PASS M2-001 2026-12-04-alpha\.3\.r4 on Home and Now Playing with Low-RAM on and off\.$/m],
++  ['updates',/^13 updater bridge scenarios passed\.$/m],
+   ['foundation',/^6 Alpha foundation scenarios passed\.$/m],
+   ['track',/^13 track-tap Chromium suites passed\./m],
+   ['cumulative',/^9 beta regression scenarios passed\.$/m],
+@@ -40,7 +43,7 @@
+ 
+ const baseline=fs.readFileSync(path.join(__dirname,'chromium-idle-baseline.json'));
+ assert.equal(JSON.parse(baseline).build,manifest.build);
+-const prefix='LiquidTouch-Alpha3-r3';
++const prefix='LiquidTouch-Alpha3-r4';
+ const report=fs.readFileSync(path.join(__dirname,'alpha3-validation.md.in'),'utf8')+
+   '\n## Integrity\n\n- Update package SHA-256 `'+manifest.sha256+'`\n- Runtime JS and CSS SHA-256 `'+bundle.integrity+'`\n';
+ const files={
+diff --git a/verify-preview.py b/verify-preview.py
+--- a/verify-preview.py
++++ b/verify-preview.py
+@@ -12,7 +12,7 @@
+ raw_root = 'https://raw.githubusercontent.com/OrbitalShift4/Spotify-LiquidTouch/'
+ preview_url = raw_root + 'beta/beta/latest.json'
+ stable_url = raw_root + 'main/latest.json'
+-expected = ('2.0.0-alpha.3', 3, '2026-12-04-alpha.3.r3')
++expected = ('2.0.0-alpha.3', 4, '2026-12-04-alpha.3.r4')
+ stable_head = '2abff12474aa53891a23f5d9ca2e4ab7efac936e'
+ stable_manifest_sha = '0fe422ef569cc5801de1f94be3f188bbc4868e2dc86c6e1c77c662af3797cc28'
+ stable_bundle_sha = 'ec3e6ca1ff46689a3c11fbfa4f0f19e58ec1ce07e91ac69fff8d801f52fe74c4'
+@@ -53,7 +53,7 @@
+ ).splitlines())
+ assert heads == {'refs/heads/beta': commit, 'refs/heads/main': stable_head}
+ 
+-checksum_name = 'LiquidTouch-Alpha3-r3-SHA256SUMS.txt'
++checksum_name = 'LiquidTouch-Alpha3-r4-SHA256SUMS.txt'
+ checksums = download(urljoin(preview_url, checksum_name))
+ assert checksums == (dist / checksum_name).read_bytes()
+ assets = {}
+@@ -73,7 +73,7 @@
+ assert digest((package['javascript'] + '\0' + package['css']).encode()) == package['integrity']
+ print('Runtime integrity ' + package['integrity'])
+ 
+-patch_path = 'docs/revisions/v2.0.0-alpha.3-r3.patch'
++patch_path = 'docs/revisions/v2.0.0-alpha.3-r4.patch'
+ patch = download(raw_root + commit + '/' + patch_path)
+ assert patch == (Path('release-branch') / patch_path).read_bytes()
+ print(digest(patch) + '  ' + patch_path)
+diff --git a/alpha3-validation.md.in b/alpha3-validation.md.in
+--- a/alpha3-validation.md.in
++++ b/alpha3-validation.md.in
+@@ -1,21 +1,21 @@
+-# LiquidTouch 2.0.0-alpha.3 revision 3
++# LiquidTouch 2.0.0-alpha.3 revision 4
+ 
+-Preview build `2026-12-04-alpha.3.r3` follows `2026-12-04-alpha.3.r2` and uses the v1.9.13 updater bridge.
++Preview build `2026-12-04-alpha.3.r4` follows `2026-12-04-alpha.3.r3` and uses the v1.9.13 updater bridge.
+ 
+ ## Release notes
+ 
+-- Queue drag and Move use Spotify’s native reorder command on clients that expose it. LiquidTouch sends the source and destination occurrence IDs and verifies Spotify’s resulting order. The current song and context tracks stay in place.
+-- Selecting a queue row selects that existing occurrence in Spotify’s queue. Spotify continues through its native queue and preserves the selected Repeat setting. A session that exposes only Next can play the first upcoming item from this panel.
+-- Lyrics prefetch follows the confirmed next song.
++- Queue drag and Move use Spotify desktop’s revisioned queue and native reorder method. LiquidTouch sends the source and destination occurrence IDs and verifies Spotify’s resulting order.
++- Queue row taps select a verified existing occurrence, preserving the playback context and Repeat setting. The app can use a track URI when the native queue identifies only one match. It asks the user to choose in Spotify if a later occurrence is ambiguous.
++- Queue refreshes wait for a press to finish. Results and errors appear above the scrolling list. Lyrics prefetch follows the confirmed next song.
+ 
+ ## Automated validation
+ 
+-The exact r2 runtime was exercised in a simulated Spotify host modeled on the current client. It disabled reordering and started a standalone track when a queue row was selected. The r3 retests cover native drag and Move, selecting the second copy of a duplicate, continuation through the queue, stale and unconfirmed commands, and the first-item fallback.
++The exact r3 build was exercised against a simulated host modeled on the queue interfaces inspected in Spotify Windows 1.3.12 and Linux 1.3.4. The fixture reproduced disabled reordering, first-item-only playback with a display view lacking occurrence IDs, and a refresh detaching a pressed button. The r4 cases cover native drag and Move, later items and duplicates, ambiguous rows, queue refresh during touch, and feedback visibility.
+ 
+ | Automated suite | Scenarios passed |
+ | --- | ---: |
+-| Alpha 3 Quick Controls, resume, sleep and native queue | 17 |
+-| Release channels, runtime integrity, exact upgrades and rollback | 12 |
++| Alpha 3 Quick Controls, resume, sleep and native queue | 21 |
++| Release channels, runtime integrity, exact upgrades and rollback | 13 |
+ | Alpha 2 presets, Home and backup | 10 |
+ | Alpha 1 selectors, accessibility, Recents and diagnostics | 6 |
+ | Context playback, album and playlist replay and duplicates | 13 |
+@@ -23,14 +23,15 @@
+ | Lyrics prefetch, rapid skips, timing and Low-RAM | 13 |
+ | Spotify Connect, queue Play and Remove, shuffle and repeat | 4 |
+ | Search fallback, held Backspace and artwork drag | 12 |
+-| **Total** | **96** |
++| **Total** | **101** |
+ 
+ The Spotify host, touch events and sleep clock were simulated. Desktop Spotify, physical touchscreen and live lyric provider checks remain manual. The updater suite covers CH-01 through CH-13 and CH-15. CH-14 compares the live feeds after publication.
+ 
+ ## M3-011 manual retest
+ 
+-1. In **Settings → Updates → Preview**, check for updates and install build `2026-12-04-alpha.3.r3`.
++1. In **Settings → Updates → Preview**, check for updates and install build `2026-12-04-alpha.3.r4`.
+ 2. Play a playlist with Repeat off. Manually queue three different songs. Move one by dragging its grip, then test Move up and Move down. Verify the order in Spotify’s native Queue and check that the current song stays fixed.
+ 3. Put songs A, B, A, C in the manually queued section. Tap the second A from LiquidTouch. Verify that it plays in the existing context, then let it finish or press Next. Check that C plays and the native queue shows only its normal remaining items.
++4. Scroll down in a longer queue and tap a later song. If Spotify changes the queue while you press, check for feedback above the list and verify the revised order before retrying.
+ 
+ Queue reorder requires a verified native queue with at least two adjacent, manually added entries with unique occurrence IDs.

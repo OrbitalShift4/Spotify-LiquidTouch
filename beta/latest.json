@@ -2,16 +2,16 @@
   "schema": 1,
   "app": "LiquidTouch",
   "version": "2.0.0-alpha.3",
-  "revision": 3,
-  "build": "2026-12-04-alpha.3.r3",
+  "revision": 4,
+  "build": "2026-12-04-alpha.3.r4",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r3.json",
-  "sha256": "500b377c72a39014fab7723972d64a48a96742657277ebcf0ef12b158f42725a",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r4.json",
+  "sha256": "7abfa1efb8b38b17dd29e4c1bab5e68bdd8a73008a48b543884a2028de98af64",
   "summary": [
-    "Queue drag and Move support Spotify’s native reorder command and confirm the resulting order.",
-    "Selecting a queue row plays the existing occurrence in its queue, preserving the playback context.",
-    "Lyrics prefetch follows the confirmed first upcoming song."
+    "Queue drag and Move use the revisioned queue exposed by Spotify desktop.",
+    "Queue playback uses Spotify’s existing occurrences and stays in the current context.",
+    "Queue taps survive background refreshes and feedback stays visible while scrolling."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
