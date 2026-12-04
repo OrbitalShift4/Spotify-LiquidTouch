@@ -2,15 +2,15 @@
   "schema": 1,
   "app": "LiquidTouch",
   "version": "2.0.0-alpha.3",
-  "revision": 2,
-  "build": "2026-12-04-alpha.3.r2",
+  "revision": 3,
+  "build": "2026-12-04-alpha.3.r3",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r2.json",
-  "sha256": "415d079815f39513a08ee892ea7852f64bd5b0a1ad37cb9e94659b5bebcc8f8b",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r3.json",
+  "sha256": "500b377c72a39014fab7723972d64a48a96742657277ebcf0ef12b158f42725a",
   "summary": [
-    "Queue drag and Move buttons recognize the queue state exposed by current Spicetify runtimes.",
-    "Moves preserve duplicate song occurrences and verify Spotify’s resulting order.",
+    "Queue drag and Move support Spotify’s native reorder command and confirm the resulting order.",
+    "Selecting a queue row plays the existing occurrence in its queue, preserving the playback context.",
     "Lyrics prefetch follows the confirmed first upcoming song."
   ],
   "transition": {

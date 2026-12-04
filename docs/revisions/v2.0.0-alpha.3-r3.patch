@@ -1,0 +1,779 @@
+diff --git a/LiquidTouch/source/liquid-touch-app.js b/LiquidTouch/source/liquid-touch-app.js
+--- a/LiquidTouch/source/liquid-touch-app.js
++++ b/LiquidTouch/source/liquid-touch-app.js
+@@ -4,7 +4,7 @@
+   "use strict";
+ 
+   const VERSION = "2.0.0-alpha.3";
+-  const BUILD = "2026-12-04-alpha.3.r2";
++  const BUILD = "2026-12-04-alpha.3.r3";
+   const LIVE_REPLACEMENT=Boolean(window.LiquidTouch?.version && (window.LiquidTouch.version!==VERSION || window.LiquidTouch.diagnostics?.()?.build!==BUILD));
+   try { window.LiquidTouch?.destroy?.(); } catch (error) { console.warn("[LiquidTouch] Previous instance cleanup:", error); }
+   const STORE = "liquid-touch.preferences.v1";
+@@ -248,10 +248,23 @@
+     return sameOccurrence(current,saved);
+   }
+   const queueTrack=row=>row?.contextTrack || row?.track || row;
+-  const queueUID=row=>cleanText(queueTrack(row)?.uid || row?.uid,500);
++  const queueUID=row=>{
++    const uid=queueTrack(row)?.uid || row?.uid;
++    return typeof uid==='string' && uid.length<=500 ? uid : '';
++  };
+   const queueOccurrence=row=>[queueTrack(row)?.uri || '',queueUID(row)];
+   const queueOrder=rows=>JSON.stringify(rows.map(queueOccurrence));
++  const queueReference=row=>{
++    const [uri,uid]=queueOccurrence(row);
++    return {uri,uid};
++  };
++  const queueRevision=value=>{
++    if(typeof value==='string')return value;
++    return typeof value==='bigint' && value>=0n || Number.isSafeInteger(value) && value>=0 ? String(value) : '';
++  };
+   const queueRowKey=row=>JSON.stringify([queueTrack(row)?.uri || '',queueUID(row),row?.provider || '',queueTrack(row)?.metadata?.is_queued || '']);
++  const queueViewKey=(queue,rows)=>JSON.stringify([queueRowKey(queue.track || queue.currently_playing),queueRevision(queue.queueRevision),rows.map(queueRowKey)]);
++  const hiddenQueueRow=row=>Boolean(queueTrack(row)?.hidden_in_queue===true || queueTrack(row)?.metadata?.hidden==='true');
+   const isUserQueued=row=>{
+     const value=queueTrack(row)?.metadata?.is_queued;
+     return value==='true' || value===true || value===undefined && row?.provider==='queue';
+@@ -1168,7 +1181,7 @@
+       this.placeNavigation(Math.max(0,['home','search','library'].indexOf(document.body.dataset.ltPage)),animate);
+     }
+     adjacentTrack(method){
+-      const state=this.getPlayerState(),queue=read(()=>this.S.Queue,null),current=queue?.track?.uri || queue?.track?.contextTrack?.uri;
++      const state=this.getPlayerState(),queue=this.readQueue(),current=queueTrack(queue?.track)?.uri;
+       const valid=queue && (!current || current===this.lastURI),rows=method==='next' ? valid && queue.nextTracks || state?.nextItems || state?.next_tracks || [] : valid && queue.prevTracks || state?.prevItems || state?.prev_tracks || [];
+       const raw=method==='next' ? rows[0] : rows.at?.(-1),value=raw?.contextTrack || raw?.track || raw?.item?.data || raw?.item || raw?.data || raw;
+       const info=uriInfo(typeof value==='string' ? value : value?.uri);if(!info || !['track','episode'].includes(info.type))return null;
+@@ -1927,7 +1940,7 @@
+       }
+       const next=this.adjacentTrack('next');
+       if(next){this.beginLyricPrefetch(next.lyricMeta);return;}
+-      const queue=read(()=>this.S.Queue,null),state=this.getPlayerState(),current=queue?.track?.contextTrack?.uri || queue?.track?.uri;
++      const queue=this.readQueue(),state=this.getPlayerState(),current=queueTrack(queue?.track)?.uri;
+       // An exposed empty queue, ad or episode is authoritative; do not skip it.
+       if(Array.isArray(queue?.nextTracks) && (!current || current===uri) || Array.isArray(state?.nextItems) || Array.isArray(state?.next_tracks)){
+         if(this.lyricPrefetch?.from===uri)this.cancelLyricPrefetch();return;
+@@ -3456,45 +3469,75 @@
+       if(this.utilityCurrent(token))throw new Error('Spotify could not confirm the device switch. Check that the device is online and try again.');
+       return false;
+     }
+-    nativeQueueSnapshot(exposed=read(()=>this.S.Queue,null)) {
+-      if(!Array.isArray(exposed?.nextTracks) || typeof exposed.queueRevision!=='string' || !exposed.queueRevision)return null;
+-      const current=queueTrack(exposed.track),player=playbackIdentity(this.getPlayerState());
+-      if(!player.uri || current?.uri && current.uri!==player.uri && current.uri!==player.linked ||
+-         !current?.uri && !player.uid && !player.iteration)return null;
+-      const revision=exposed.queueRevision,order=queueOrder(exposed.nextTracks);
++    queuePlayerAPIs() {
++      return new Set([read(()=>this.player.origin,null),read(()=>this.S.Platform.PlayerAPI,null)]);
++    }
++    readQueue() {
++      for(const api of this.queuePlayerAPIs()){
++        const current=read(()=>api._queue.getInternalQueue(),null);
++        if(Array.isArray(current?.next_items) && Array.isArray(current.previous_items)){
++          return {api,track:current.current_track,nextTracks:current.next_items,prevTracks:current.previous_items,queueRevision:current.revision};
++        }
++      }
++      const queue=read(()=>this.S.Queue,null);
++      if(Array.isArray(queue?.nextTracks))return queue;
++      if(Array.isArray(queue?.queued) && Array.isArray(queue.nextUp)){
++        return {track:queue.current,nextTracks:[...queue.queued,...queue.nextUp]};
++      }
++      return null;
++    }
++    queuePlayer(queue) {
++      const player=playbackIdentity(this.getPlayerState()),current=queueTrack(queue?.track || queue?.currently_playing);
++      return player.uri && (!current?.uri || [player.uri,player.linked].includes(current.uri) || current.linked_from?.uri===player.uri) ? player : null;
++    }
++    nativeQueueSnapshot(exposed=this.readQueue()) {
++      const revision=queueRevision(exposed?.queueRevision);
++      if(!revision || !Array.isArray(exposed?.nextTracks))return null;
++      const player=this.queuePlayer(exposed);
++      if(!player || !queueTrack(exposed.track)?.uri && !player.uid && !player.iteration)return null;
++      const order=queueOrder(exposed.nextTracks);
++      const exposedPrevious=Array.isArray(exposed.prevTracks) ? queueOrder(exposed.prevTracks) : null;
+       const active=JSON.stringify([player.uri,player.context,player.uid,player.iteration,player.session,player.device,queueOccurrence(exposed.track)]);
+-      const services=new Set([read(()=>this.player.origin._queue,null),read(()=>this.S.Platform.PlayerAPI._queue,null)]);
+-      for(const service of services){
+-        const client=read(()=>service._client,null);
+-        if(typeof client?.setQueue!=='function')continue;
+-        // Read the same service that Spicetify uses for Queue and Remove.
+-        // The display projection may omit provider and transport metadata.
+-        const queue=[read(()=>service._state,null),read(()=>service._queue,null)].find(snapshot=>snapshot?.queueRevision===revision &&
+-          Array.isArray(snapshot.nextTracks) && Array.isArray(snapshot.prevTracks) && queueOrder(snapshot.nextTracks)===order);
+-        if(!queue)continue;
+-        const previous=queueOrder(queue.prevTracks);
+-        if(Array.isArray(exposed.prevTracks) && queueOrder(exposed.prevTracks)!==previous)continue;
+-        const curated=read(()=>service._queueState.queued,null);
+-        const userRows=new Set((Array.isArray(curated) ? curated : []).map(row=>JSON.stringify(queueOccurrence(row))));
+-        const counts=new Map();
+-        for(const row of queue.nextTracks){
+-          const uid=queueUID(row);counts.set(uid,(counts.get(uid) || 0)+1);
+-        }
+-        const movable=queue.nextTracks.map(row=>{
+-          const [uri,uid]=queueOccurrence(row);
+-          return Boolean(uid && counts.get(uid)===1 && ['track','episode'].includes(uriInfo(uri)?.type) &&
+-            (isUserQueued(row) || userRows.has(JSON.stringify([uri,uid]))));
+-        });
+-        return {client,queue,order,active,revision,previous,movable,signature:JSON.stringify([revision,active,previous,order,movable])};
+-      }
+-      return null;
++      const api=typeof exposed.api?.reorderQueue==='function' ? exposed.api : null;
++      let writer=api,queue=exposed,curated=[];
++      if(!api){
++        for(const playerAPI of this.queuePlayerAPIs()){
++          const service=read(()=>playerAPI._queue,null),client=read(()=>service._client,null);
++          if(typeof client?.setQueue!=='function')continue;
++          // The legacy writer takes the original transport records, including previous entries.
++          const snapshot=[read(()=>service._queue,null),read(()=>service._state,null)].find(candidate=>
++            queueRevision(candidate?.queueRevision)===revision && Array.isArray(candidate?.nextTracks) &&
++            Array.isArray(candidate.prevTracks) && [...candidate.nextTracks,...candidate.prevTracks].every(row=>row?.contextTrack?.uri) &&
++            queueOrder(candidate.nextTracks)===order && (exposedPrevious===null || queueOrder(candidate.prevTracks)===exposedPrevious));
++          if(!snapshot)continue;
++          writer=client;queue=snapshot;curated=read(()=>service._queueState.queued,null);
++          break;
++        }
++      }
++      if(!writer)return null;
++      const previous=queueOrder(queue.prevTracks);
++      const counts=new Map(),firstUnkeyed=new Map();
++      const userRows=new Set((Array.isArray(curated) ? curated : []).map(row=>JSON.stringify(queueOccurrence(row))));
++      queue.nextTracks.forEach((row,index)=>{
++        const [uri,uid]=queueOccurrence(row);
++        if(uid)counts.set(uid,(counts.get(uid) || 0)+1);
++        else if(!firstUnkeyed.has(uri))firstUnkeyed.set(uri,index);
++      });
++      const movable=queue.nextTracks.map((row,index)=>{
++        const [uri,uid]=queueOccurrence(row);
++        // The native command can fall back to URI for an entry without a UID.
++        return Boolean(uid && counts.get(uid)===1 && (!api || (firstUnkeyed.get(uri) ?? Infinity)>index) &&
++          !hiddenQueueRow(row) && ['track','episode'].includes(uriInfo(uri)?.type) &&
++          (isUserQueued(row) || userRows.has(JSON.stringify([uri,uid]))));
++      });
++      return {api,writer,queue,order,active,previous,movable,signature:JSON.stringify([revision,active,previous,order,movable])};
+     }
+     paintQueue(state,queue) {
+       const current=normalizeEntity(queueTrack(queue.track || queue.currently_playing)),rows=queue.nextTracks || queue.queue;
+       if(!Array.isArray(rows))throw new Error('Queue is unavailable in this Spotify session.');
+       const native=this.nativeQueueSnapshot(queue);
+       state.native=native;
+-      state.rows=rows.map((row,index)=>({entry:normalizeEntity(queueTrack(row)),raw:queueTrack(row),index,uid:queueUID(row)})).filter(row=>row.entry);
++      state.rows=rows.map((row,index)=>({entry:hiddenQueueRow(row) ? null : normalizeEntity(queueTrack(row)),raw:queueTrack(row),index})).filter(row=>row.entry);
+       const body=this.$('lt-utility-body');body.replaceChildren();
+       if(current){body.append(node('h3','','Playing now'));this.appendUtilityEntity(body,current);}
+       body.append(node('h3','','Up next'));
+@@ -3524,14 +3567,15 @@
+         body.append(node('p','lt-note','Two or more adjacent, manually queued items are needed to reorder.'));
+       }
+       body.append(this.utilityButton('Refresh','refresh','restore'));
+-      state.queueSignature=JSON.stringify([queueRowKey(queue.track || queue.currently_playing),rows.map(queueRowKey),native?.signature]);
++      state.queueView=queueViewKey(queue,rows);
++      state.queueSignature=JSON.stringify([state.queueView,native?.signature]);
+     }
+     refreshNativeQueue(force=false) {
+       const state=this.utilityState;
+       if(!this.utility.open || state?.kind!=='queue' || this.queueDrag || this.utilityBusy || this.queueMutation)return;
+-      const queue=read(()=>this.S.Queue,null);
++      const queue=this.readQueue();
+       if(!Array.isArray(queue?.nextTracks))return;
+-      const signature=JSON.stringify([queueRowKey(queue.track),queue.nextTracks.map(queueRowKey),this.nativeQueueSnapshot(queue)?.signature]);
++      const signature=JSON.stringify([queueViewKey(queue,queue.nextTracks),this.nativeQueueSnapshot(queue)?.signature]);
+       if(force || signature!==state.queueSignature)this.paintQueue(state,queue);
+     }
+     async serializeQueue(work) {
+@@ -3550,6 +3594,44 @@
+       this.lyricQueueAt=0;this.lyricQueueFlight=null;
+       this.prefetchNextLyrics();
+     }
++    async playQueuedItem(state,row,token) {
++      await this.serializeQueue(async()=>{
++        const queue=this.readQueue() || await this.withTimeout(this.spotifyRequest('get','/v1/me/player/queue'),1600);
++        const rows=queue?.nextTracks || queue?.queue,before=this.queuePlayer(queue);
++        if(!this.utilityCurrent(token) || !row || !before || !Array.isArray(rows) || state.queueView!==queueViewKey(queue,rows)){
++          throw new Error('Spotify changed the queue. Choose the item again.');
++        }
++        const item=rows[row.index],target=queueReference(item);
++        const api=[...this.queuePlayerAPIs()].find(player=>typeof player?.skipToNext==='function' && player.skipToNext.length>0);
++        const targeted=api && target.uid && rows.filter(item=>queueUID(item)===target.uid).length===1;
++        if(!target.uri || hiddenQueueRow(item) || !targeted && (row.index!==0 || typeof this.player.next!=='function')){
++          throw new Error('Spotify cannot select this queue item here. Use Spotify’s queue to play it.');
++        }
++        const sameTrack=before.uri===target.uri || before.linked===target.uri;
++        if(!targeted && sameTrack && !before.iteration && !before.uid && !target.uid){
++          throw new Error('Spotify cannot distinguish this occurrence. Use Spotify’s queue to play it.');
++        }
++        const command=this.trackPlayToken=(this.trackPlayToken || 0)+1;
++        if(this.timerSleep?.mode==='track')this.clearSleepTimer('Sleep timer cancelled because you changed songs.');
++        this.nextTrackMotion=1;
++        const result=await this.withTimeout(Promise.resolve(targeted ? api.skipToNext(target) : this.player.next()),2400);
++        if(result===false || result?.error || result?.status>=400)throw new Error('Spotify declined to play this queue item.');
++        const deadline=Date.now()+2200;
++        while(this.utilityCurrent(token) && this.trackPlayToken===command && Date.now()<deadline){
++          const player=playbackIdentity(this.getPlayerState());
++          if(before.device && player.device && before.device!==player.device ||
++             before.session && player.session && before.session!==player.session)break;
++          const queueCurrent=queueTrack(this.readQueue()?.track);
++          const uid=player.uid || (queueCurrent?.uri===player.uri ? queueUID(queueCurrent) : '');
++          const advanced=!sameTrack || uid && uid!==before.uid && uid!==queueUID(queue.track || queue.currently_playing) ||
++            player.iteration && player.iteration!==before.iteration;
++          if(advanced && (player.uri===target.uri || player.linked===target.uri) &&
++             (!target.uid || uid===target.uid) && read(()=>this.player.isPlaying(),false))return;
++          await new Promise(resolve=>setTimeout(resolve,90));
++        }
++        throw new Error('Spotify did not confirm the selected queue item. Check Spotify’s current queue.');
++      });
++    }
+     async moveQueueItem(state,from,to,signature,token) {
+       let message='';
+       try{
+@@ -3557,16 +3639,18 @@
+            !state.movable.slice(Math.min(from,to),Math.max(from,to)+1).every(Boolean))return;
+         await this.serializeQueue(async()=>{
+           const fresh=this.nativeQueueSnapshot();
+-          if(!this.utilityCurrent(token) || !fresh || fresh.client!==state.native?.client || fresh.signature!==signature)throw new Error('Spotify changed the queue. Try the move again.');
++          if(!this.utilityCurrent(token) || !fresh || fresh.writer!==state.native?.writer || fresh.signature!==signature)throw new Error('Spotify changed the queue. Try the move again.');
+           const permutation=fresh.queue.nextTracks.slice();
+           const [source]=permutation.splice(from,1);permutation.splice(to,0,source);
+           const expected=queueOrder(permutation);
+-          const result=await fresh.client.setQueue({nextTracks:permutation,prevTracks:fresh.queue.prevTracks,queueRevision:fresh.revision});
++          const result=fresh.api ?
++            await fresh.api.reorderQueue([queueReference(source)],{[from<to ? 'after' : 'before']:queueReference(fresh.queue.nextTracks[to])}) :
++            await fresh.writer.setQueue({nextTracks:permutation,prevTracks:fresh.queue.prevTracks,queueRevision:fresh.queue.queueRevision});
+           if(result===false || result?.error || result?.status>=400)throw new Error('Spotify declined the queue move.');
+           const deadline=Date.now()+2600;
+           while(!this.destroyed && Date.now()<deadline){
+             const current=this.nativeQueueSnapshot();
+-            if(current && (current.client!==fresh.client || current.active!==fresh.active || current.previous!==fresh.previous))break;
++            if(current && (current.writer!==fresh.writer || current.active!==fresh.active || current.previous!==fresh.previous))break;
+             if(current?.order===expected)return;
+             await new Promise(resolve=>setTimeout(resolve,90));
+           }
+@@ -3575,7 +3659,7 @@
+         message='Queue order confirmed.';
+       }catch(error){message=error.message;}
+       if(this.utilityCurrent(token)){
+-        const queue=read(()=>this.S.Queue,null);
++        const queue=this.readQueue();
+         if(Array.isArray(queue?.nextTracks))this.paintQueue(state,queue);
+         this.$('lt-utility-status').textContent=message;
+       }
+@@ -3617,7 +3701,7 @@
+       const state=this.utilityState,body=this.$('lt-utility-body');this.$('lt-utility-status').textContent='Loading…';
+       try {
+         if(state.kind==='queue'){
+-          const raw=read(()=>this.S.Queue,null),queue=Array.isArray(raw?.nextTracks) ? raw : await this.spotifyRequest('get','/v1/me/player/queue');
++          const queue=this.readQueue() || await this.spotifyRequest('get','/v1/me/player/queue');
+           if(!this.utilityCurrent(token))return;
+           this.paintQueue(state,queue);
+         }else if(state.kind==='devices'){
+@@ -3753,7 +3837,10 @@
+             this.$('lt-utility-status').textContent='Playback transferred to '+cleanText(device.name)+'.';
+           }
+           return;
+-        }else if(command==='queuePlay')await this.callPlayer('playUri',state.rows[Number(target.dataset.index)].entry.uri);
++        }else if(command==='queuePlay'){
++          await this.playQueuedItem(state,state.rows[Number(target.dataset.index)],token);
++          message='Playing selected queue item.';
++        }
+         else if(command==='queueRemove'){
+           const raw=state.rows[Number(target.dataset.index)]?.raw;if(!raw?.uid)throw new Error('This queue item cannot be removed.');
+           await this.serializeQueue(()=>this.S.removeFromQueue ? this.S.removeFromQueue([raw]) : this.S.Platform.PlayerAPI.removeFromQueue([raw]));
+diff --git a/LiquidTouch/preview/fixture.js b/LiquidTouch/preview/fixture.js
+--- a/LiquidTouch/preview/fixture.js
++++ b/LiquidTouch/preview/fixture.js
+@@ -19,7 +19,7 @@
+   const log = [];
+   let restrictions = {};
+   let empty = false;
+-  let wrapperMissing = false, overrideItem = null, currentContext = 'spotify:playlist:demo-0';
++  let wrapperMissing = false, overrideItem = null, currentContext = 'spotify:playlist:demo-0', queueOccurrence = '';
+   let windowState = 1, windowFailure = false;
+   const host = document.getElementById("fixture-content");
+   function emit(type) { for (const fn of listeners.get(type) || []) fn(); }
+@@ -30,10 +30,10 @@
+       metadata: { title: t.name, artist_name: t.artist, album_title: t.album,
+         image_xlarge_url: covers[t.art], "collection.in_collection": String(saved.has(i)) } };
+   }
+-  function currentItem(){return trackItem(index);}
++  function currentItem(){return {...trackItem(index),...queueOccurrence ? {uid:queueOccurrence} : {}};}
+   function demoEntity(uri){const i=Number(uri.match(/demo-?(\d+)/)?.[1] || 0)%tracks.length,t=tracks[i],type=uri.split(':')[1];return {uri,name:type==='artist' ? t.artist : t.album,images:[{url:covers[t.art]}],artists:[{name:t.artist}],description:window.LT_GALLERY ? 'Public music metadata in a simulated LiquidTouch library.' : 'Fictional music for the offline LiquidTouch preview.'};}
+   function demoRows(uri,offset=0,limit=50){const start=Number(uri.match(/demo-?(\d+)/)?.[1] || 0)%tracks.length;return {items:Array.from({length:tracks.length},(_,n)=>({track:trackItem((start+n)%tracks.length)})).slice(offset,offset+limit),totalCount:tracks.length};}
+-  function choose(i,context) { index = (i + tracks.length) % tracks.length; empty = false; overrideItem=null; if(context)currentContext=context; position = 0; playing = true; emit("songchange"); }
++  function choose(i,context,uid='') { index = (i + tracks.length) % tracks.length; empty = false; overrideItem=null; queueOccurrence=uid; if(context)currentContext=context; position = 0; playing = true; emit("songchange"); }
+   function state() {return empty ? null : {item:overrideItem || currentItem(),restrictions,duration:tracks[index].duration,isPaused:!playing,repeat,shuffle,context:{uri:currentContext}};}
+   function element(tag, className, text) { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; return node; }
+   function art(t, className) { const image = element("img", className); image.src = covers[t.art]; image.alt = ""; return image; }
+@@ -115,7 +115,17 @@
+   };
+   const Player = {
+     get data() { return wrapperMissing ? null : state(); },
+-    origin:{get _state(){return state();}},
++    origin:{get _state(){return state();},skipToNext(target){
++      if(!target)return Player.next();
++      const rows=Spicetify.Queue.nextTracks;
++      const hit=rows.findIndex(row=>row.uid===target.uid && row.uri===target.uri);
++      const track=target.uri.match(/demo(\d+)$/);
++      if(hit<0 || !track)return;
++      const consumed=new Set(rows.slice(0,hit+1).map(row=>row.uid));
++      queueExtra=queueExtra.filter(row=>!consumed.has(row.uid));
++      log.push(['skipToNext',target]);
++      choose(Number(track[1]),undefined,target.uid);
++    }},
+     addEventListener(type, fn) { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(fn); },
+     removeEventListener(type, fn) { listeners.get(type)?.delete(fn); },
+     getDuration() { return empty ? 0 : tracks[index].duration; },
+@@ -183,7 +193,9 @@
+   window.Spicetify.removeFromQueue=async rows=>{log.push(['removeFromQueue',rows]);for(const row of rows)removedQueue.add(row.uid);};
+   Object.defineProperty(window.Spicetify,'Queue',{configurable:true,get:()=>{
+     const provided=i=>{const n=(i+tracks.length)%tracks.length,t=tracks[n];return {uri:`spotify:track:demo${n}`,uid:'queue-'+n,metadata:{title:t.name,artist_name:t.artist,image_xlarge_url:covers[t.art]}};};
+-    return {track:provided(index),nextTracks:[...(window.LT_GALLERY ? Array.from({length:5},(_,i)=>provided(index+i+1)) : [provided(index+1)]),...queueExtra].filter(row=>!removedQueue.has(row.uid)),prevTracks:[provided(index-1)],queueRevision:String(index)};
++    const track=provided(index);
++    if(queueOccurrence)track.uid=queueOccurrence;
++    return {track,nextTracks:[...(window.LT_GALLERY ? Array.from({length:5},(_,i)=>provided(index+i+1)) : [provided(index+1)]),...queueExtra].filter(row=>!removedQueue.has(row.uid)),prevTracks:[provided(index-1)],queueRevision:String(index)};
+   }});
+   let searchDelay=0,fullscreen=false;
+   Object.defineProperty(document,'fullscreenElement',{configurable:true,get:()=>fullscreen ? document.documentElement : null});
+diff --git a/LiquidTouch/BUILD.txt b/LiquidTouch/BUILD.txt
+--- a/LiquidTouch/BUILD.txt
++++ b/LiquidTouch/BUILD.txt
+@@ -1 +1 @@
+-2026-12-04-alpha.3.r2
++2026-12-04-alpha.3.r3
+diff --git a/LiquidTouch/updates/release.json b/LiquidTouch/updates/release.json
+--- a/LiquidTouch/updates/release.json
++++ b/LiquidTouch/updates/release.json
+@@ -1,14 +1,14 @@
+ {
+   "version": "2.0.0-alpha.3",
+-  "revision": 2,
+-  "build": "2026-12-04-alpha.3.r2",
++  "revision": 3,
++  "build": "2026-12-04-alpha.3.r3",
+   "released": "2026-12-04",
+   "minimumLoader": "1.9.13",
+   "minimumProtocol": 2,
+   "summary": [
+-    "Queue drag and Move buttons recognize the queue state exposed by current Spicetify runtimes.",
+-    "Moves preserve duplicate song occurrences and verify Spotify’s resulting order.",
++    "Queue drag and Move support Spotify’s native reorder command and confirm the resulting order.",
++    "Selecting a queue row plays the existing occurrence in its queue, preserving the playback context.",
+     "Lyrics prefetch follows the confirmed first upcoming song."
+   ],
+-  "notes": "# LiquidTouch 2.0.0-alpha.3 revision 2\n\n- Fixed queue drag and Move up or down on the current Spicetify queue state path. LiquidTouch submits the existing entries to Spotify and verifies their resulting order by occurrence.\n- When the first upcoming song changes, lyrics prefetch follows it and discards obsolete results.\n\nThe drag grip and Move buttons require a verified native queue and adjacent manually queued entries with unique IDs.\n\nInstall through Settings → Updates → Preview with the v1.9.13 updater bridge.\n"
++  "notes": "# LiquidTouch 2.0.0-alpha.3 revision 3\n\n- Queue drag and Move use Spotify’s native reorder command on clients exposing it. LiquidTouch checks the resulting order by occurrence.\n- Tapping a queue row selects its occurrence in the existing Spotify queue. The remaining tracks follow Spotify’s queue order, and your Repeat setting is retained.\n- Lyrics prefetch follows the confirmed next song.\n\nQueue reordering requires a verified native queue and adjacent manually queued entries with unique IDs.\n\nInstall through Settings → Updates → Preview with the v1.9.13 updater bridge.\n"
+ }
+diff --git a/playback-controls-qa.cjs b/playback-controls-qa.cjs
+--- a/playback-controls-qa.cjs
++++ b/playback-controls-qa.cjs
+@@ -6,7 +6,7 @@
+ const {chromium}=require('playwright');
+ 
+ const baseline=process.argv.includes('--baseline');
+-const root=path.join(__dirname,baseline ? '../lt-alpha3/LiquidTouch' : 'LiquidTouch');
++const root=path.join(__dirname,baseline ? '../lt-alpha3-r2/LiquidTouch' : 'LiquidTouch');
+ const build=fs.readFileSync(path.join(root,'BUILD.txt'),'utf8').trim();
+ const original=fs.readFileSync(path.join(root,'LiquidTouch-Preview.html'),'utf8');
+ const checkpoint='liquid-touch.playback-checkpoint.v1:demo';
+@@ -37,7 +37,7 @@
+     return play(uri,context,options);
+   };
+   const next=p.next.bind(p);
+-  p.next=()=>{f.uid='skipped-'+f.occurrence;f.occurrence++;next();};
++  p.next=()=>{if(f.clientQueue && tracks.length)return skipToNext();f.uid='skipped-'+f.occurrence;f.occurrence++;next();};
+   const queueRow=(uid,track,queued=true)=>({contextTrack:{uid,uri:'spotify:track:demo'+track,
+     metadata:{title:'Fixture '+uid,artist_name:'Fixture artist',is_queued:String(queued)}},
+   provider:queued?'queue':'context',removed:[],blocked:[]});
+@@ -60,8 +60,40 @@
+       if(!f.sameRevision)f.rev++;
+     }}
+   };
+-  const activeQueue=()=>f.native ? native : null;
++  const flat=row=>({...row.contextTrack,provider:row.provider});
++  const current=()=>({uri:state()?.item.uri,uid:f.uid});
++  const desktop={
++    get _state(){return {current:current(),queued:tracks.filter(row=>row.provider==='queue').map(flat),nextUp:tracks.filter(row=>row.provider!=='queue').map(flat)};},
++    getInternalQueue(){return {revision:BigInt(f.rev),current_track:current(),next_items:tracks.map(flat),previous_items:previous.map(flat)};}
++  };
++  const match=(row,ref)=>row.contextTrack.uri===ref?.uri && row.contextTrack.uid===ref.uid;
++  async function reorderQueue(items,position){
++    const before=Boolean(position.before);
++    const source=tracks.find(row=>match(row,items[0]));
++    const anchor=tracks.find(row=>match(row,position.before || position.after));
++    log.push(['desktopReorder',items,position]);
++    if(f.mode==='reject')throw new Error('Spotify refused the move');
++    if(f.mode==='noop' || !source || !anchor || source===anchor)return;
++    const next=tracks.filter(row=>row!==source);
++    next.splice(next.indexOf(anchor)+(before?0:1),0,source);
++    tracks=next;
++    if(!f.sameRevision)f.rev++;
++  }
++  async function skipToNext(target){
++    log.push(['nativeSkip',target]);
++    const index=target ? tracks.findIndex(row=>match(row,target)) : 0;
++    if(index<0 || !tracks[index] || f.skipNoop)return;
++    const selected=tracks[index];
++    tracks=tracks.slice(index+1);
++    f.rev++;
++    f.uid=selected.contextTrack.uid;
++    f.occurrence++;
++    __ltMock.choose(Number(selected.contextTrack.uri.match(/demo(\d+)/)[1]));
++  }
++  const activeQueue=()=>f.clientQueue ? desktop : f.native ? native : null;
+   Object.defineProperty(p.origin,'_queue',{get:activeQueue,configurable:true});
++  Object.defineProperty(p.origin,'reorderQueue',{get(){return f.clientQueue && !f.noReorder ? reorderQueue : undefined;}});
++  p.origin.skipToNext=skipToNext;
+   S.Platform.PlayerAPI={get _queue(){return f.originOnly ? undefined : activeQueue();},getState:state};
+   Object.defineProperty(S,'Queue',{get(){
+     const available=p.origin._queue?._state ?? p.origin._queue?._queue ?? queue();
+@@ -80,12 +112,17 @@
+     });
+   };
+   f.order=()=>tracks.map(row=>row.contextTrack.uid);
++  f.useClientQueue=()=>{f.clientQueue=true;};
++  f.prependUnkeyedCopy=()=>{tracks=[queueRow('',1),...tracks];f.rev++;};
+   f.changeQueue=()=>{tracks=[tracks[1],tracks[0],...tracks.slice(2)];f.rev++;};
+   f.track=(n,uid,context,position)=>{f.uid=uid;f.occurrence++;__ltMock.choose(n,context);__ltMock.setPosition(position);};
+-  if(window.__ltDelayNextLyrics){
+-    const get=S.CosmosAsync.get.bind(S.CosmosAsync);
+-    f.lyricCalls=[];
+-    S.CosmosAsync.get=async url=>{
++  const get=S.CosmosAsync.get.bind(S.CosmosAsync);
++  f.lyricCalls=[];
++  S.CosmosAsync.get=async url=>{
++    if(f.clientQueue && url.endsWith('/v1/me/player/queue')){
++      return {currently_playing:current(),queue:tracks.map(row=>({uri:row.contextTrack.uri,name:row.contextTrack.metadata.title}))};
++    }
++    if(window.__ltDelayNextLyrics){
+       const track=url.match(/color-lyrics\/v2\/track\/([^?]+)/)?.[1];
+       if(track)f.lyricCalls.push(track);
+       if(track==='demo1' && !f.finishOldLyrics){
+@@ -93,9 +130,9 @@
+           f.finishOldLyrics=()=>resolve({lyrics:{syncType:'LINE_SYNCED',lines:[{startTimeMs:'0',words:'Obsolete prefetched line'}]}});
+         });
+       }
+-      return get(url);
+-    };
+-  }
++    }
++    return get(url);
++  };
+   window.__ltPlayback=f;
+ }
+ 
+@@ -185,20 +222,20 @@
+   try{
+     if(baseline){
+       const h=await startContext(browser),p=h.page;
+-      await p.evaluate(()=>__ltPlayback.useCurrentQueue());
++      await p.evaluate(()=>__ltPlayback.useClientQueue());
+       await openQueue(p);
+       await panel(p).getByText('This Spotify session does not expose verified queue reordering.').waitFor();
+       assert.equal(await panel(p).locator('[data-queue-grip]').count(),0);
+       assert.equal(await utility(p,'queueMove').first().isDisabled(),true);
+-      const before=await queueOrder(p);
+-      await p.waitForFunction(()=>LiquidTouch.diagnostics().lyricsPrefetchURI==='spotify:track:demo1');
+-      assert.equal(count(await log(p),'nativeQueueWrite'),0);
+-      assert.deepEqual(before,['a','b','c','context']);
+-      await utility(p,'queueRemove').first().tap();
+-      await p.waitForFunction(()=>__ltPlayback.order()[0]==='b');
+-      assert.equal(count(await log(p),'removeFromQueue'),1);
+-      await h.close();
+-      console.log('REPRODUCED Alpha 3 r1: current queue state disables drag and move buttons while Remove works.');
++      await utility(p,'queuePlay').nth(1).tap();
++      await p.waitForFunction(()=>Spicetify.Player.origin._state.context.uri==='spotify:track:demo1');
++      assert.equal(count(await log(p),'desktopReorder'),0);
++      assert.equal(count(await log(p),'nativeSkip'),0);
++      assert.equal(count(await log(p),'playUri'),1);
++      assert.notEqual(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),'b');
++      assert.deepEqual(await queueOrder(p),['a','b','c','context']);
++      await h.close();
++      console.log('REPRODUCED Alpha 3 r2: native reorder is disabled and selecting a queue row starts a song URI outside the existing context.');
+       return;
+     }
+     await test('M3-001 Quick Controls follows actual Spotify state and issues playback controls',async()=>{
+@@ -407,12 +444,70 @@
+       assert.equal(count(await log(p),'nativeQueueWrite'),1);
+       await h.close();
+     });
++    await test('M3-011 Native reorderQueue moves the designated occurrence and keeps the next lyrics current',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>__ltPlayback.useClientQueue());
++      await openQueue(p);
++      const original=await p.evaluate(()=>Spicetify.Player.origin._state.item.uid);
++      await drag(p,2,0);await settle(p,'Queue order confirmed');
++      await p.waitForFunction(()=>LiquidTouch.diagnostics().lyricsPrefetchURI==='spotify:track:demo2');
++      assert.deepEqual(await queueOrder(p),['c','a','b','context']);
++      await utility(p,'queueMove').and(panel(p).locator('[data-index="2"][data-direction="up"]')).tap();
++      await settle(p,'Queue order confirmed');
++      assert.deepEqual(await queueOrder(p),['c','b','a','context']);
++      assert.deepEqual((await log(p)).filter(r=>r[0]==='desktopReorder'),[
++        ['desktopReorder',[{uid:'c',uri:'spotify:track:demo2'}],{before:{uid:'a',uri:'spotify:track:demo1'}}],
++        ['desktopReorder',[{uid:'b',uri:'spotify:track:demo1'}],{before:{uid:'a',uri:'spotify:track:demo1'}}]
++      ]);
++      assert.equal(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),original);
++      assert.equal(count(await log(p),'nativeSkip'),0);
++      assert.equal(count(await log(p),'nativeQueueWrite'),0);
++      await p.evaluate(()=>{__ltPlayback.prependUnkeyedCopy();__ltMock.emit('onplaypause');});
++      await panel(p).getByText('Two or more adjacent, manually queued items are needed to reorder.').waitFor();
++      assert.equal(await panel(p).locator('[data-queue-grip]').count(),0);
++      await h.close();
++    });
++    await test('M3-011 Queue row playback selects one duplicate by UID and continues to the next song',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>__ltPlayback.useClientQueue());
++      const context=await p.evaluate(()=>Spicetify.Player.origin._state.context.uri);
++      await openQueue(p);
++      await utility(p,'queuePlay').nth(1).tap();
++      await panel(p).waitFor({state:'hidden'});
++      assert.deepEqual(await p.evaluate(()=>[Spicetify.Player.origin._state.item.uid,Spicetify.Player.origin._state.context.uri,Spicetify.Player.getRepeat()]),['b',context,0]);
++      assert.deepEqual(await queueOrder(p),['c','context']);
++      assert.deepEqual((await log(p)).filter(r=>r[0]==='nativeSkip'),[['nativeSkip',{uri:'spotify:track:demo1',uid:'b'}]]);
++      assert.equal(count(await log(p),'playUri'),0);
++      await p.evaluate(()=>Spicetify.Player.next());
++      assert.equal(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),'c');
++      assert.deepEqual(await queueOrder(p),['context']);
++      await h.close();
++    });
++    await test('M3-011 A stale queue row or unconfirmed skip never falls back to standalone playback',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>__ltPlayback.useClientQueue());
++      await openQueue(p);
++      await p.evaluate(()=>{
++        __ltPlayback.changeQueue();
++        document.querySelector('#lt-utility [data-utility-command="queuePlay"]').click();
++      });
++      await settle(p,'Spotify changed the queue');
++      assert.equal(count(await log(p),'nativeSkip'),0);
++      await p.evaluate(()=>{__ltPlayback.skipNoop=true;__ltMock.emit('onplaypause');});
++      await panel(p).locator('.lt-queue-row').first().getByText('Fixture b').waitFor();
++      await utility(p,'queuePlay').first().tap();
++      await settle(p,'Spotify did not confirm the selected queue item');
++      assert.deepEqual(await queueOrder(p),['b','a','c','context']);
++      assert.equal(count(await log(p),'nativeSkip'),1);
++      assert.equal(count(await log(p),'playUri'),0);
++      await h.close();
++    });
+     await test('M3-013 Reject stale drag and reconcile an unconfirmed native mutation',async()=>{
+       const h=await startContext(browser),p=h.page;
+-      await p.evaluate(()=>__ltPlayback.useCurrentQueue());
++      await p.evaluate(()=>__ltPlayback.useClientQueue());
+       await openQueue(p);
+       await drag(p,2,0,true);await settle(p,'Spotify changed the queue');
+-      assert.equal(count(await log(p),'nativeQueueWrite'),0);
++      assert.equal(count(await log(p),'desktopReorder'),0);
+       assert.deepEqual(await queueOrder(p),['b','a','c','context']);
+       await p.evaluate(()=>{__ltPlayback.mode='noop';});
+       await utility(p,'queueMove').and(panel(p).locator('[data-index="2"][data-direction="up"]')).tap();
+@@ -433,8 +528,29 @@
+       assert.equal(await utility(p,'queueMove').first().isDisabled(),true);
+       await utility(p,'queueRemove').first().tap();await p.waitForFunction(()=>__ltPlayback.order()[0]==='b');
+       await utility(p,'queuePlay').first().tap();
+-      assert.equal(count(await log(p),'playUri'),1);
++      assert.equal(count(await log(p),'nativeSkip'),1);
++      assert.equal(count(await log(p),'playUri'),0);
+       assert.equal(count(await log(p),'nativeQueueWrite'),0);
++      await h.close();
++    });
++    await test('M3-011/014 A session with only Next preserves the queue when a later item cannot be selected',async()=>{
++      const h=await startContext(browser),p=h.page;
++      await p.evaluate(()=>{
++        __ltPlayback.useClientQueue();
++        __ltPlayback.noReorder=true;
++        delete Spicetify.Player.origin.skipToNext;
++      });
++      await openQueue(p);
++      await utility(p,'queuePlay').nth(1).tap();
++      await settle(p,'Spotify cannot select this queue item');
++      assert.deepEqual(await queueOrder(p),['a','b','c','context']);
++      assert.equal(count(await log(p),'nativeSkip'),0);
++      await utility(p,'queuePlay').first().tap();
++      await panel(p).waitFor({state:'hidden'});
++      assert.equal(await p.evaluate(()=>Spicetify.Player.origin._state.item.uid),'a');
++      assert.deepEqual(await queueOrder(p),['b','c','context']);
++      assert.deepEqual((await log(p)).filter(r=>r[0]==='nativeSkip'),[['nativeSkip',undefined]]);
++      assert.equal(count(await log(p),'playUri'),0);
+       await h.close();
+     });
+     console.log(passed+' Alpha 3 playback control scenarios passed.');
+diff --git a/alpha-updates-qa.cjs b/alpha-updates-qa.cjs
+--- a/alpha-updates-qa.cjs
++++ b/alpha-updates-qa.cjs
+@@ -12,6 +12,7 @@
+ const {version,build,revision}=release,approvedBuild='2026-12-03-updater.2';
+ const testedBuild='2026-12-03-alpha.1.r4',testedVersion='2.0.0-alpha.1';
+ const priorRevisionBuild='2026-12-04-alpha.3.r1',priorVersion='2.0.0-alpha.3';
++const testedRevisionBuild='2026-12-04-alpha.3.r2';
+ const approvedAlpha2Build='2026-12-04-alpha.2.r2',approvedAlpha2Version='2.0.0-alpha.2';
+ const preferences='liquid-touch.preferences.v1';
+ const recents='liquid-touch.home-context-plays.v1:demo';
+@@ -23,17 +24,20 @@
+ const previousBytes=fs.readFileSync(path.join(__dirname,'../updater-menu/publish/LiquidTouch-Update-v1.9.13-r1.json'));
+ const testedBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha1-r4/publish/LiquidTouch-Update-v2.0.0-alpha.1-r4.json'));
+ const priorRevisionBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha3/publish/LiquidTouch-Update-v2.0.0-alpha.3-r1.json'));
++const testedRevisionBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha3-r2/publish/LiquidTouch-Update-v2.0.0-alpha.3-r2.json'));
+ const stableBytes=fs.readFileSync(path.join(__dirname,'../december-update/base/releases/LiquidTouch-Update-v1.9.6.json'));
+ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+ const preview=fs.readFileSync(path.join(root,'LiquidTouch-Preview.html'));
+ const legacy=fs.readFileSync(path.join(__dirname,'../updater-bridge/LiquidTouch/LiquidTouch-Preview.html'));
+ const testedPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha1-r4/LiquidTouch/LiquidTouch-Preview.html'));
+ const priorRevisionPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha3/LiquidTouch/LiquidTouch-Preview.html'));
++const testedRevisionPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha3-r2/LiquidTouch/LiquidTouch-Preview.html'));
+ const approvedAlpha2Preview=fs.readFileSync(path.join(__dirname,'../lt-alpha2-r2/LiquidTouch/LiquidTouch-Preview.html'));
+ const bases={
+   '/legacy':{html:legacy,build:approvedBuild,version:'1.9.13'},
+   '/tested':{html:testedPreview,build:testedBuild,version:testedVersion},
+   '/prior-revision':{html:priorRevisionPreview,build:priorRevisionBuild,version:priorVersion},
++  '/tested-revision':{html:testedRevisionPreview,build:testedRevisionBuild,version:priorVersion},
+   '/approved-alpha2':{html:approvedAlpha2Preview,build:approvedAlpha2Build,version:approvedAlpha2Version}
+ };
+ const server=http.createServer((req,res)=>{
+@@ -184,9 +188,11 @@
+       await h.close();
+     });
+     for(const [label,at] of [
+-      ['Exact tested Alpha 3 r1','/prior-revision'],
++      ['Exact tested Alpha 3 r2','/tested-revision'],
++      ['Alpha 3 r1','/prior-revision'],
+       ['Approved Alpha 2 r2','/approved-alpha2']
+-    ])await scenario(label+' upgrades to Alpha 3 r2 and rolls back with custom presets, history and Preview selection',async()=>{
++    ])await scenario(label+' upgrades to Alpha 3 r3 and rolls back with custom presets, history and Preview selection',async()=>{
++      if(at==='/tested-revision')assert.equal(hash(testedRevisionBytes),'415d079815f39513a08ee892ea7852f64bd5b0a1ad37cb9e94659b5bebcc8f8b');
+       if(at==='/prior-revision')assert.equal(hash(priorRevisionBytes),'feb1baf34fa69ebf00b07d66fc77865271ce57688cd71fc7a0e3a429a62f6222');
+       const original=bases[at];
+       const h=await start({at,prefs:{updateFeed:sem.previewFeed,palette:'ocean',artworkSize:115,glassOpacity:70}}),p=h.page;
+diff --git a/stage-alpha3.cjs b/stage-alpha3.cjs
+--- a/stage-alpha3.cjs
++++ b/stage-alpha3.cjs
+@@ -9,9 +9,9 @@
+ const dist=path.join(__dirname,'publish');
+ const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
+ const manifest=JSON.parse(fs.readFileSync(path.join(source,'updates/latest.example.json')));
+-const previous=JSON.parse(fs.readFileSync(path.join(__dirname,'../lt-alpha3/publish/latest.json')));
+-assert.deepEqual([manifest.version,manifest.revision,manifest.build],['2.0.0-alpha.3',2,'2026-12-04-alpha.3.r2']);
+-assert.deepEqual([previous.version,previous.revision,previous.build],['2.0.0-alpha.3',1,'2026-12-04-alpha.3.r1']);
++const previous=JSON.parse(fs.readFileSync(path.join(__dirname,'../lt-alpha3-r2/publish/latest.json')));
++assert.deepEqual([manifest.version,manifest.revision,manifest.build],['2.0.0-alpha.3',3,'2026-12-04-alpha.3.r3']);
++assert.deepEqual([previous.version,previous.revision,previous.build],['2.0.0-alpha.3',2,'2026-12-04-alpha.3.r2']);
+ assert.deepEqual([manifest.minimumLoader,manifest.minimumProtocol],[previous.minimumLoader,previous.minimumProtocol]);
+ manifest.transition=previous.transition;
+ 
+@@ -22,14 +22,14 @@
+ assert.equal(hash(payload),manifest.sha256);
+ assert.equal(hash(bundle.javascript+'\0'+bundle.css),bundle.integrity);
+ new vm.Script(bundle.javascript,{filename:artifact});
+-assert.match(fs.readFileSync(path.join(__dirname,'queue-r1-reproduction.log'),'utf8'),
+-  /^REPRODUCED Alpha 3 r1: current queue state disables drag and move buttons while Remove works\.$/m);
++assert.match(fs.readFileSync(path.join(__dirname,'queue-r2-reproduction.log'),'utf8'),
++  /^REPRODUCED Alpha 3 r2: native reorder is disabled and selecting a queue row starts a song URI outside the existing context\.$/m);
+ 
+ for(const [name,pattern] of [
+-  ['playback',/^13 Alpha 3 playback control scenarios passed\.$/m],
++  ['playback',/^17 Alpha 3 playback control scenarios passed\.$/m],
+   ['personalization',/^9 Alpha 2 personalization and backup scenarios passed\.$/m],
+-  ['preset-visual',/^PASS M2-001 2026-12-04-alpha\.3\.r2 on Home and Now Playing with Low-RAM on and off\.$/m],
+-  ['updates',/^11 updater bridge scenarios passed\.$/m],
++  ['preset-visual',/^PASS M2-001 2026-12-04-alpha\.3\.r3 on Home and Now Playing with Low-RAM on and off\.$/m],
++  ['updates',/^12 updater bridge scenarios passed\.$/m],
+   ['foundation',/^6 Alpha foundation scenarios passed\.$/m],
+   ['track',/^13 track-tap Chromium suites passed\./m],
+   ['cumulative',/^9 beta regression scenarios passed\.$/m],
+@@ -40,7 +40,7 @@
+ 
+ const baseline=fs.readFileSync(path.join(__dirname,'chromium-idle-baseline.json'));
+ assert.equal(JSON.parse(baseline).build,manifest.build);
+-const prefix='LiquidTouch-Alpha3-r2';
++const prefix='LiquidTouch-Alpha3-r3';
+ const report=fs.readFileSync(path.join(__dirname,'alpha3-validation.md.in'),'utf8')+
+   '\n## Integrity\n\n- Update package SHA-256 `'+manifest.sha256+'`\n- Runtime JS and CSS SHA-256 `'+bundle.integrity+'`\n';
+ const files={
+diff --git a/verify-preview.py b/verify-preview.py
+--- a/verify-preview.py
++++ b/verify-preview.py
+@@ -12,7 +12,7 @@
+ raw_root = 'https://raw.githubusercontent.com/OrbitalShift4/Spotify-LiquidTouch/'
+ preview_url = raw_root + 'beta/beta/latest.json'
+ stable_url = raw_root + 'main/latest.json'
+-expected = ('2.0.0-alpha.3', 2, '2026-12-04-alpha.3.r2')
++expected = ('2.0.0-alpha.3', 3, '2026-12-04-alpha.3.r3')
+ stable_head = '2abff12474aa53891a23f5d9ca2e4ab7efac936e'
+ stable_manifest_sha = '0fe422ef569cc5801de1f94be3f188bbc4868e2dc86c6e1c77c662af3797cc28'
+ stable_bundle_sha = 'ec3e6ca1ff46689a3c11fbfa4f0f19e58ec1ce07e91ac69fff8d801f52fe74c4'
+@@ -53,7 +53,7 @@
+ ).splitlines())
+ assert heads == {'refs/heads/beta': commit, 'refs/heads/main': stable_head}
+ 
+-checksum_name = 'LiquidTouch-Alpha3-r2-SHA256SUMS.txt'
++checksum_name = 'LiquidTouch-Alpha3-r3-SHA256SUMS.txt'
+ checksums = download(urljoin(preview_url, checksum_name))
+ assert checksums == (dist / checksum_name).read_bytes()
+ assets = {}
+@@ -73,7 +73,7 @@
+ assert digest((package['javascript'] + '\0' + package['css']).encode()) == package['integrity']
+ print('Runtime integrity ' + package['integrity'])
+ 
+-patch_path = 'docs/revisions/v2.0.0-alpha.3-r2.patch'
++patch_path = 'docs/revisions/v2.0.0-alpha.3-r3.patch'
+ patch = download(raw_root + commit + '/' + patch_path)
+ assert patch == (Path('release-branch') / patch_path).read_bytes()
+ print(digest(patch) + '  ' + patch_path)
+diff --git a/alpha3-validation.md.in b/alpha3-validation.md.in
+--- a/alpha3-validation.md.in
++++ b/alpha3-validation.md.in
+@@ -1,40 +1,36 @@
+-# LiquidTouch 2.0.0-alpha.3 revision 2
++# LiquidTouch 2.0.0-alpha.3 revision 3
+ 
+-Preview build `2026-12-04-alpha.3.r2` follows `2026-12-04-alpha.3.r1` and uses the v1.9.13 updater bridge.
++Preview build `2026-12-04-alpha.3.r3` follows `2026-12-04-alpha.3.r2` and uses the v1.9.13 updater bridge.
+ 
+ ## Release notes
+ 
+-- Queue drag and Move up or down use the native queue state exposed by current Spicetify runtimes and recognize eligible entries by occurrence. LiquidTouch submits the existing native entries with Spotify’s revision and checks the resulting order. The playing track and context rows stay in place.
+-- After a confirmed move, lyrics prefetch follows the first upcoming song and discards obsolete results.
+-- Sessions without verified native reordering display an explanation. Play and supported Remove actions remain available.
++- Queue drag and Move use Spotify’s native reorder command on clients that expose it. LiquidTouch sends the source and destination occurrence IDs and verifies Spotify’s resulting order. The current song and context tracks stay in place.
++- Selecting a queue row selects that existing occurrence in Spotify’s queue. Spotify continues through its native queue and preserves the selected Repeat setting. A session that exposes only Next can play the first upcoming item from this panel.
++- Lyrics prefetch follows the confirmed next song.
+ 
+-## Test evidence
++## Automated validation
+ 
+-The exact r1 build reproduced the failure in Chromium against a simulated Spotify host using the current queue shape. Drag and Move were disabled while Remove worked. The r2 build confirms drag and Move through the same native queue path. The fixture includes duplicate song URIs with different occurrence IDs, same-revision acknowledgments, stale and rejected moves, and an obsolete lyric response.
++The exact r2 runtime was exercised in a simulated Spotify host modeled on the current client. It disabled reordering and started a standalone track when a queue row was selected. The r3 retests cover native drag and Move, selecting the second copy of a duplicate, continuation through the queue, stale and unconfirmed commands, and the first-item fallback.
+ 
+ | Automated suite | Scenarios passed |
+ | --- | ---: |
+-| Alpha 3 Quick Controls, resume, sleep and native queue | 13 |
+-| Release channels, runtime integrity, exact upgrades and rollback | 11 |
+-| Alpha 2 preset visuals, personalization, Home and backup | 10 |
++| Alpha 3 Quick Controls, resume, sleep and native queue | 17 |
++| Release channels, runtime integrity, exact upgrades and rollback | 12 |
++| Alpha 2 presets, Home and backup | 10 |
+ | Alpha 1 selectors, accessibility, Recents and diagnostics | 6 |
+ | Context playback, album and playlist replay and duplicates | 13 |
+-| Search, startup, recommendations and card gestures | 9 |
++| Startup, search, recommendations and gestures | 9 |
+ | Lyrics prefetch, rapid skips, timing and Low-RAM | 13 |
+ | Spotify Connect, queue Play and Remove, shuffle and repeat | 4 |
+ | Search fallback, held Backspace and artwork drag | 12 |
+-| **Total** | **91** |
++| **Total** | **96** |
+ 
+-Chromium used a simulated Spotify host, touch events and system sleep. The updater suite exercised CH-01 through CH-13 and CH-15 on r2. CH-14 compares the live feeds after shipment.
++The Spotify host, touch events and sleep clock were simulated. Desktop Spotify, physical touchscreen and live lyric provider checks remain manual. The updater suite covers CH-01 through CH-13 and CH-15. CH-14 compares the live feeds after publication.
+ 
+-## Manual retest
++## M3-011 manual retest
+ 
+-Open **Settings → Updates → Preview → Check now** and confirm installation of build `2026-12-04-alpha.3.r2`. Run these checks in Spotify desktop. Real Spotify, physical touchscreen and live lyric availability remain to be validated.
++1. In **Settings → Updates → Preview**, check for updates and install build `2026-12-04-alpha.3.r3`.
++2. Play a playlist with Repeat off. Manually queue three different songs. Move one by dragging its grip, then test Move up and Move down. Verify the order in Spotify’s native Queue and check that the current song stays fixed.
++3. Put songs A, B, A, C in the manually queued section. Tap the second A from LiquidTouch. Verify that it plays in the existing context, then let it finish or press Next. Check that C plays and the native queue shows only its normal remaining items.
+ 
+-| ID | Retest |
+-| --- | --- |
+-| M3-011 | Explicitly add three tracks to the queue. Drag one by its grip, then move it with the Up and Down buttons. Check the order in Spotify’s native Queue after each move and confirm the playing track stays fixed. |
+-| M3-012 | Queue songs A, B, A, C, then move the second A down. Check the native order A, B, C, A and verify playback has continued on the same track. |
+-| M3-015 | Move a different song with known lyrics to the first upcoming position. Use Next and confirm its lyrics load. Repeat while lyrics are still loading for the previous candidate if possible. |
+-
+-Queue reordering requires a verified native state and at least two adjacent manually added entries with unique occurrence IDs. Spotify’s native context recommendations stay in their existing order.
++Queue reorder requires a verified native queue with at least two adjacent, manually added entries with unique occurrence IDs.
