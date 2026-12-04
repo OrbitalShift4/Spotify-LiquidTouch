@@ -2,16 +2,15 @@
   "schema": 1,
   "app": "LiquidTouch",
   "version": "2.0.0-alpha.2",
-  "revision": 1,
-  "build": "2026-12-04-alpha.2.r1",
+  "revision": 2,
+  "build": "2026-12-04-alpha.2.r2",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.2-r1.json",
-  "sha256": "bec08fb80464337b46c5311ffa972c1e230aff19477990cff24c2196da828761",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.2-r2.json",
+  "sha256": "1423240582930002eee198a01b258955e9c59cb210f275c4af09fe84b99667a6",
   "summary": [
-    "Apply five appearance presets or create and share your own.",
-    "Reorder Home shelves and pin albums, artists and playlists.",
-    "Export a profile backup and preview merges or replacements before applying."
+    "The five appearance presets now look distinct across Home, Now Playing and Settings.",
+    "Custom presets and profile backups keep the new surface styles."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",

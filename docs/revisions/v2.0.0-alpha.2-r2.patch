@@ -1,0 +1,613 @@
+--- a/LiquidTouch/source/liquid-touch-app.js
++++ b/LiquidTouch/source/liquid-touch-app.js
+@@ -4,7 +4,7 @@
+   "use strict";
+ 
+   const VERSION = "2.0.0-alpha.2";
+-  const BUILD = "2026-12-04-alpha.2.r1";
++  const BUILD = "2026-12-04-alpha.2.r2";
+   const LIVE_REPLACEMENT=Boolean(window.LiquidTouch?.version && (window.LiquidTouch.version!==VERSION || window.LiquidTouch.diagnostics?.()?.build!==BUILD));
+   try { window.LiquidTouch?.destroy?.(); } catch (error) { console.warn("[LiquidTouch] Previous instance cleanup:", error); }
+   const STORE = "liquid-touch.preferences.v1";
+@@ -94,14 +94,21 @@
+   const APPEARANCE_KEYS=['palette','lite','blackBackground','adaptive','glassOpacity','rounding','quickSearchBlur','artworkSize',...OPACITY_PANELS.map(([key])=>key)];
+   const pick = (value,keys) => Object.fromEntries(keys.map(key=>[key,value[key]]));
+   const PRESETS = [
+-    ['glass','Liquid Glass','Translucent surfaces with artwork tint',{}],
+-    ['minimal','Minimal','Soft graphite with simpler surfaces',{palette:'graphite',glassOpacity:65,rounding:24,quickSearchBlur:0,artworkSize:105,adaptive:false,lite:true}],
+-    ['oled','OLED','Black backdrop with opaque panels',{palette:'graphite',glassOpacity:100,blackBackground:true,adaptive:false,lite:true,quickSearchBlur:0}],
+-    ['immersion','Immersion','Larger artwork with a stronger background blur',{palette:'ocean',glassOpacity:25,rounding:40,quickSearchBlur:24,artworkSize:160}],
+-    ['performance','Performance','Lightweight surfaces and compact artwork',{glassOpacity:45,rounding:16,artworkSize:100,adaptive:false,lite:true,quickSearchBlur:0}]
+-  ].map(([value,label,description,overrides])=>({value,label,description,appearance:{...pick(DEFAULTS,APPEARANCE_KEYS),...overrides}}));
++    ['glass','Liquid Glass','Translucent glass, rounded edges and artwork tint',{}],
++    ['minimal','Minimal','Warm flat surfaces with quiet dividers',{palette:'graphite',glassOpacity:65,rounding:24,quickSearchBlur:0,artworkSize:105,adaptive:false,lite:true}],
++    ['oled','OLED','True black with crisp monochrome controls',{palette:'graphite',glassOpacity:100,blackBackground:true,adaptive:false,lite:true,quickSearchBlur:0}],
++    ['immersion','Immersion','Violet lighting and expanded artwork',{palette:'ocean',glassOpacity:25,rounding:40,quickSearchBlur:24,artworkSize:175}],
++    ['performance','Performance','Flat slate panels, cyan controls and compact artwork',{glassOpacity:45,rounding:8,artworkSize:100,adaptive:false,lite:true,quickSearchBlur:0}]
++  ].map(([value,label,description,overrides])=>({value,label,description,surfaceStyle:value,appearance:{...pick(DEFAULTS,APPEARANCE_KEYS),...overrides}}));
++  const SURFACE_COLORS={
++    minimal:{base:[47,32,27],tint:[91,65,51]},
++    oled:{base:[0,0,0],tint:[16,16,16]},
++    immersion:{base:[59,23,89],tint:[148,73,174]},
++    performance:{base:[8,31,48],tint:[26,83,115]}
++  };
++  const isSurfaceStyle=value=>typeof value==='string' && PRESETS.some(preset=>preset.surfaceStyle===value);
+   const PERSONALIZATION='personalization';
+-  const PERSONALIZATION_DEFAULTS={activePreset:'glass',presets:[],layout:[],pins:[]};
++  const PERSONALIZATION_DEFAULTS={activePreset:'glass',surfaceStyle:'glass',presets:[],layout:[],pins:[]};
+   const MAX_PRESETS=40,MAX_SHELVES=120,MAX_PINS=80,MAX_BACKUP_BYTES=32*1024*1024;
+   const BACKUP_CATEGORIES={settings:'Settings and Home layout',presets:'Custom presets',history:'Listening history',lyrics:'Lyric timing corrections'};
+   // Keep release routing, interface activation and history deletion policy local.
+@@ -322,7 +329,8 @@
+     if(typeof id!=='string' || !/^[\w-]{1,100}$/.test(id) || !name || row.name!==name)throw new Error('Invalid custom preset.');
+     const appearance=validatePreferences(row.appearance,APPEARANCE_KEYS);
+     if(Object.keys(appearance).length!==APPEARANCE_KEYS.length)throw new Error('The custom preset is incomplete.');
+-    return {id,name,appearance};
++    if(row.surfaceStyle!==undefined && !isSurfaceStyle(row.surfaceStyle))throw new Error('Invalid preset surface style.');
++    return {id,name,appearance,...(row.surfaceStyle===undefined ? {} : {surfaceStyle:row.surfaceStyle})};
+   }
+   function portableArtwork(url) {
+     return typeof url==='string' && /^https:\/\/(?:[a-z0-9-]+\.)?(?:scdn\.co|spotifycdn\.com|spotifycdn\.net)\/[a-z0-9/._%=-]{1,1500}$/i.test(url) ? url : '';
+@@ -345,6 +353,7 @@
+     if(!plainRecord(data))return {...PERSONALIZATION_DEFAULTS};
+     return {
+       activePreset:typeof data.activePreset==='string' ? data.activePreset : null,
++      surfaceStyle:isSurfaceStyle(data.surfaceStyle) ? data.surfaceStyle : 'glass',
+       presets:read(()=>validatePresets(data.presets),[]),
+       layout:read(()=>validateLayout(data.layout),[]),
+       pins:read(()=>validatePins(data.pins),[])
+@@ -384,7 +393,9 @@
+     for(const [name,value] of Object.entries(data.categories)){
+       if(name==='settings'){
+         if(!plainRecord(value))throw new Error('Invalid settings category.');
++        if(value.surfaceStyle!==undefined && !isSurfaceStyle(value.surfaceStyle))throw new Error('Invalid surface style.');
+         categories.settings={preferences:validatePreferences(value.preferences,BACKUP_SETTINGS),layout:validateLayout(value.layout),pins:validatePins(value.pins)};
++        if(value.surfaceStyle!==undefined)categories.settings.surfaceStyle=value.surfaceStyle;
+       }else if(name==='presets')categories.presets=validatePresets(value);
+       else if(name==='history')categories.history=validList(value,Infinity,validatePlay,row=>row.id);
+       else if(name==='lyrics')categories.lyrics=validList(value,500,validateTiming,timingKey);
+@@ -519,7 +530,7 @@
+     save() {
+       if(this.backupApplying)return;
+       const selected=this.presetOptions().find(option=>option.value===this.personalization.activePreset);
+-      if(selected && !this.matchesAppearance(selected.appearance)){
++      if(selected && !this.matchesAppearance(selected)){
+         try{this.savePersonalization({...this.personalization,activePreset:null});}
+         catch{this.personalization={...this.personalization,activePreset:null};}
+       }
+@@ -536,16 +547,16 @@
+       if(!profile.writeLocal(this.storageKey(PERSONALIZATION),JSON.stringify(next)))throw new Error('Personalization could not be saved on this device.');
+       this.personalization=next;
+     }
+-    presetOptions() {
+-      return [...PRESETS,...this.personalization.presets.map(({id,name,appearance})=>({value:'custom:'+id,label:name,appearance}))];
+-    }
+-    matchesAppearance(appearance) {
+-      return APPEARANCE_KEYS.every(key=>this.prefs[key]===appearance[key]);
++    presetOptions(personalization=this.personalization) {
++      return [...PRESETS,...personalization.presets.map(({id,name,appearance,surfaceStyle='glass'})=>({value:'custom:'+id,label:name,appearance,surfaceStyle}))];
++    }
++    matchesAppearance(option,prefs=this.prefs,surfaceStyle=this.personalization.surfaceStyle) {
++      return option.surfaceStyle===surfaceStyle && APPEARANCE_KEYS.every(key=>prefs[key]===option.appearance[key]);
+     }
+     applyPreset(value) {
+       const option=this.presetOptions().find(row=>row.value===value);
+       if(!option)return;
+-      this.savePersonalization({...this.personalization,activePreset:value});
++      this.savePersonalization({...this.personalization,activePreset:value,surfaceStyle:option.surfaceStyle});
+       Object.assign(this.prefs,option.appearance);
+       this.save();
+       this.applyPreferences();
+@@ -605,7 +616,8 @@
+           if(!name)throw new Error('Enter a preset name.');
+           if(this.personalization.presets.some(row=>row.id!==id && row.name.toLocaleLowerCase()===name.toLocaleLowerCase()))throw new Error('Choose a different preset name.');
+           const appearance=rename || duplicate ? preset.appearance : pick(this.prefs,APPEARANCE_KEYS);
+-          const saved={id,name,appearance};
++          const surfaceStyle=rename || duplicate ? preset.surfaceStyle || 'glass' : this.personalization.surfaceStyle;
++          const saved={id,name,appearance,surfaceStyle};
+           const presets=rename ? this.personalization.presets.map(row=>row.id===id ? saved : row) : [...this.personalization.presets,saved];
+           validatePresets(presets);
+           const activePreset=rename || duplicate ? this.personalization.activePreset : 'custom:'+id;
+@@ -2072,7 +2084,9 @@
+       const status=this.$('lt-backup-status');
+       if(!selected.size){status.textContent='Select at least one category to export.';return;}
+       try{
+-        if(selected.has('settings'))categories.settings={preferences:pick(this.prefs,BACKUP_SETTINGS),layout:this.personalization.layout,pins:this.personalization.pins};
++        if(selected.has('settings'))categories.settings={
++          preferences:pick(this.prefs,BACKUP_SETTINGS),layout:this.personalization.layout,pins:this.personalization.pins,surfaceStyle:this.personalization.surfaceStyle
++        };
+         if(selected.has('presets'))categories.presets=this.personalization.presets;
+         if(selected.has('lyrics'))categories.lyrics=[...this.lyricOffsets.values()].map(row=>({...row,at:validDate(row.at) ? row.at : 0}));
+         if(selected.has('history')){
+@@ -2137,9 +2151,10 @@
+       const merge=(current,imported,key)=>replace ? imported.slice() : uniqueBy([...current,...imported],key);
+       let lyrics,history;
+       if(selected.includes('settings')){
+-        const {preferences,layout,pins}=incoming.settings;
++        const {preferences,layout,pins,surfaceStyle}=incoming.settings;
+         if(replace)Object.assign(prefs,pick(DEFAULTS,BACKUP_SETTINGS));
+         Object.assign(prefs,preferences);
++        if(surfaceStyle || replace)personalization.surfaceStyle=surfaceStyle || 'glass';
+         personalization.layout=validateLayout(merge(personalization.layout,layout,row=>row.id));
+         personalization.pins=validatePins(merge(personalization.pins,pins,row=>row.uri));
+         summary.push('Settings: '+Object.keys(preferences).length+' values from the file, '+personalization.layout.length+' shelf preferences and '+personalization.pins.length+' pins after import.');
+@@ -2149,9 +2164,10 @@
+         personalization.presets=validatePresets(merge(personalization.presets,incoming.presets,row=>row.id));
+         summary.push('Custom presets: '+before+' → '+personalization.presets.length+'.');
+       }
+-      const appearance=[...PRESETS,...personalization.presets.map(row=>({value:'custom:'+row.id,appearance:row.appearance}))]
+-        .find(row=>row.value===personalization.activePreset);
+-      if(!appearance || APPEARANCE_KEYS.some(key=>prefs[key]!==appearance.appearance[key]))personalization.activePreset=null;
++      if(selected.includes('settings') || selected.includes('presets')){
++        const appearance=this.presetOptions(personalization).find(row=>row.value===personalization.activePreset);
++        if(!appearance || !this.matchesAppearance(appearance,prefs,personalization.surfaceStyle))personalization.activePreset=null;
++      }
+       if(selected.includes('history')){
+         if(!this.historyDB)throw new Error('Listening history storage is unavailable. Reopen Spotify before importing history.');
+         const current=new Map(this.playHistory.map(row=>[portablePlay(row,this.accountNamespace).id,row]));
+@@ -3780,6 +3796,7 @@
+     applyPreferences() {
+       const d = document.body.dataset;
+       d.ltPalette = this.prefs.palette;
++      d.ltSurfaceStyle = this.personalization.surfaceStyle;
+       d.ltBlackBackground = String(this.prefs.blackBackground);
+       d.ltSize = this.prefs.size;
+       d.ltLite = String(this.prefs.lite);
+@@ -4211,7 +4228,7 @@
+       const key=trigger.dataset.choiceKey,spec=CHOICES[key];
+       const options=key==='appearancePreset' ? this.presetOptions() : spec.options;
+       const value=key==='appearancePreset' ? this.personalization.activePreset : key==='backupMode' ? this.backupMode : this.prefs[key];
+-      const option=options.find(row=>row.value===value && (key!=='appearancePreset' || this.matchesAppearance(row.appearance)));
++      const option=options.find(row=>row.value===value && (key!=='appearancePreset' || this.matchesAppearance(row)));
+       const label=option?.label || 'Custom';
+       trigger.querySelector('[data-choice-display]').textContent=label;
+       trigger.setAttribute('aria-label',spec.title+': '+label);
+@@ -4226,7 +4243,7 @@
+       if(!spec)return;
+       if(key==='appearancePreset'){
+         const options=this.presetOptions();
+-        const selection=options.find(row=>row.value===this.personalization.activePreset && this.matchesAppearance(row.appearance));
++        const selection=options.find(row=>row.value===this.personalization.activePreset && this.matchesAppearance(row));
+         this.openChoice(trigger,{...spec,options},selection?.value,value=>{
+           try{this.applyPreset(value);}catch(error){this.notify(error.message);}
+         });
+@@ -4835,12 +4852,14 @@
+     setText(id, value) { const node = this.$(id); if (node.textContent !== value) node.textContent = value; }
+     applyArtworkColor(rgb) {
+       this.currentColor = rgb;
+-      const base = this.prefs.palette === "ocean" ? [9,21,32] : this.prefs.palette === "graphite" ? [16,17,20] : [12,16,28];
+-      const selected = this.prefs.adaptive ? rgb : [53,68,100];
++      const palette = this.prefs.palette === "ocean" ? [9,21,32] : this.prefs.palette === "graphite" ? [16,17,20] : [12,16,28];
++      const surface = SURFACE_COLORS[this.personalization.surfaceStyle];
++      const base = surface ? surface.base.map((value,index)=>Math.round(value*.85+palette[index]*.15)) : palette;
++      const selected = this.prefs.adaptive ? rgb : surface?.tint || [53,68,100];
+       const factor = Math.min(1, 210/Math.max(1,...selected));
+       const color = selected.map(value=>Math.round(value*factor));
+       const blend = this.prefs.blackBackground ? [0,0,0] : color.map((n,i)=>Math.round(n*.28 + base[i]*.72));
+-      const glass = color.map((n,i)=>Math.round(n*.45 + base[i]*.55));
++      const glass = this.prefs.blackBackground && this.personalization.surfaceStyle==='oled' ? [0,0,0] : color.map((n,i)=>Math.round(n*.45 + base[i]*.55));
+       const style = document.body.style;
+       style.setProperty("--lt-art-rgb", color.join(", "));
+       style.setProperty("--lt-art-color", `rgb(${color.join(", ")})`);
+--- a/LiquidTouch/Themes/LiquidTouch/runtime.css
++++ b/LiquidTouch/Themes/LiquidTouch/runtime.css
+@@ -1619,3 +1619,107 @@
+ #lt-backup-preview h3 { margin:0 0 8px;font-size:calc(19px * var(--lt-text-scale)); }
+ #lt-backup-preview[hidden],.lt-backup-confirm[hidden] { display:none; }
+ #lt-backup-status:empty { display:none; }
++
++/* A preset's surface style stays active when individual controls are adjusted. */
++body[data-lt-surface-style="minimal"] {
++  --lt-ink:#fff5ed; --lt-muted:#e1cdc0; --lt-accent:#ffcbad; --lt-accent-ink:#332017;
++  --lt-style-divider:#efc6ae38;
++}
++body[data-lt-surface-style="oled"] {
++  --lt-ink:#fff; --lt-muted:#cfd1d5; --lt-accent:#f5f5f7; --lt-accent-ink:#111216;
++  --lt-style-divider:#bfc1ca59;
++}
++body[data-lt-surface-style="immersion"] {
++  --lt-ink:#fff6ff; --lt-muted:#eddcf8; --lt-accent:#f2bfff; --lt-accent-ink:#301540;
++  --lt-style-divider:#dbacff66;
++}
++body[data-lt-surface-style="performance"] {
++  --lt-ink:#f3fbff; --lt-muted:#c0d9e8; --lt-accent:#8ce8ff; --lt-accent-ink:#062738;
++  --lt-style-divider:#88c4e350;
++}
++
++body:is([data-lt-surface-style="minimal"],[data-lt-surface-style="oled"],[data-lt-surface-style="performance"])
++  :is(.lt-atmosphere,.lt-player-wallpaper) { background:var(--lt-bg); }
++body:is([data-lt-surface-style="minimal"],[data-lt-surface-style="oled"],[data-lt-surface-style="performance"])
++  #lt-shell::before { background:var(--lt-bg); }
++body:is([data-lt-surface-style="minimal"],[data-lt-surface-style="oled"],[data-lt-surface-style="performance"])
++  :is(#lt-shell,.lt-dialog) .lt-glass,
++body:is([data-lt-surface-style="minimal"],[data-lt-surface-style="oled"],[data-lt-surface-style="performance"])
++  :is(#lt-now-playing,#lt-settings,#lt-history,#lt-utility,#lt-release).lt-glass {
++  background-image:none;
++  border-color:var(--lt-style-divider);
++  box-shadow:none;
++}
++body:is([data-lt-surface-style="minimal"],[data-lt-surface-style="oled"],[data-lt-surface-style="performance"])[data-lt-lite="true"]
++  #lt-now-playing::backdrop,
++body:is([data-lt-surface-style="minimal"],[data-lt-surface-style="oled"],[data-lt-surface-style="performance"])[data-lt-lite="true"]
++  #lt-utility[data-kind="context"] .lt-utility-stage {
++  backdrop-filter:none; -webkit-backdrop-filter:none;
++}
++body:is([data-lt-surface-style="minimal"],[data-lt-surface-style="oled"],[data-lt-surface-style="performance"])[data-lt-lite="true"]
++  .lt-player-wallpaper img { display:none; }
++body:is([data-lt-surface-style="minimal"],[data-lt-surface-style="oled"],[data-lt-surface-style="performance"])
++  .lt-nav-selection { background:color-mix(in srgb,var(--lt-accent) 14%,transparent);box-shadow:none; }
++body:is([data-lt-surface-style="minimal"],[data-lt-surface-style="oled"],[data-lt-surface-style="performance"])
++  #lt-choice { background:var(--lt-bg);border-color:var(--lt-style-divider); }
++
++body[data-lt-surface-style="minimal"] .lt-home-hero {
++  margin-block-end:20px;border-block-end:1px solid var(--lt-style-divider);
++}
++body[data-lt-surface-style="minimal"] #lt-browse .lt-card.lt-glass {
++  background-color:transparent;
++  border-color:transparent;
++  border-block-end-color:var(--lt-style-divider);
++}
++body[data-lt-surface-style="minimal"] #lt-settings .lt-settings-category {
++  background:transparent;
++  border-color:transparent;
++  border-block-end-color:var(--lt-style-divider);
++}
++
++body[data-lt-surface-style="oled"] #lt-shell .lt-nav-selection {
++  background:#ffffff18;border:1px solid #ffffff78;
++}
++body[data-lt-surface-style="oled"] :is(.lt-card-art,.lt-art-frame) {
++  border:1px solid var(--lt-style-divider);
++}
++body[data-lt-surface-style="oled"] #lt-settings .lt-settings-category {
++  background:transparent;border-color:var(--lt-style-divider);
++}
++
++body[data-lt-surface-style="immersion"] :is(.lt-atmosphere,.lt-player-wallpaper) {
++  background:radial-gradient(ellipse at 82% 0%,#762b8ac7,transparent 70%),
++    radial-gradient(ellipse at 0% 94%,rgba(var(--lt-art-rgb),.62),transparent 62%),var(--lt-bg);
++}
++body[data-lt-surface-style="immersion"] .lt-home-hero {
++  padding:clamp(12px,2vw,24px);margin-block-end:20px;border:1px solid var(--lt-style-divider);
++  border-radius:var(--lt-radius);
++  background:linear-gradient(128deg,#22173d,#462469);
++}
++body[data-lt-surface-style="immersion"] #lt-now-playing .lt-player-wallpaper::after {
++  background:linear-gradient(100deg,#160f2d36,#140c28d4),
++    rgba(var(--lt-glass-rgb),var(--lt-player-header-opacity,var(--lt-glass-opacity)));
++}
++body[data-lt-surface-style="immersion"] :is(.lt-card-art,.lt-art-frame) { border:1px solid var(--lt-style-divider); }
++body[data-lt-surface-style="immersion"] #lt-settings .lt-settings-category { border-color:var(--lt-style-divider); }
++@media (min-width:900px) {
++  body[data-lt-surface-style="immersion"]:not([data-lt-roomy="true"]) #lt-now-playing[data-lyrics="false"] .lt-np-record {
++    grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
++  }
++}
++
++body[data-lt-surface-style="performance"] .lt-nav-selection {
++  border-radius:var(--lt-radius);
++  border-block-start:2px solid var(--lt-accent);
++}
++body[data-lt-surface-style="performance"] .lt-section-title {
++  border-inline-start:3px solid var(--lt-accent);
++  padding-inline-start:10px;
++}
++body[data-lt-surface-style="performance"] #lt-shell :is(.lt-header,.lt-nav,.lt-mini) {
++  border-radius:var(--lt-radius);
++  border-block-end-color:var(--lt-accent);
++}
++body[data-lt-surface-style="performance"] #lt-settings .lt-settings-category {
++  border-color:var(--lt-style-divider);border-radius:var(--lt-radius);
++}
+--- a/LiquidTouch/updates/release.json
++++ b/LiquidTouch/updates/release.json
+@@ -1,14 +1,13 @@
+ {
+   "version": "2.0.0-alpha.2",
+-  "build": "2026-12-04-alpha.2.r1",
+-  "revision": 1,
++  "build": "2026-12-04-alpha.2.r2",
++  "revision": 2,
+   "released": "2026-12-04",
+   "minimumLoader": "1.9.13",
+   "minimumProtocol": 2,
+   "summary": [
+-    "Apply five appearance presets or create and share your own.",
+-    "Reorder Home shelves and pin albums, artists and playlists.",
+-    "Export a profile backup and preview merges or replacements before applying."
++    "The five appearance presets now look distinct across Home, Now Playing and Settings.",
++    "Custom presets and profile backups keep the new surface styles."
+   ],
+-  "notes": "# LiquidTouch 2.0.0-alpha.2\n\n## Appearance\n\n- Open Settings → Appearance & glass to choose Liquid Glass, Minimal, OLED, Immersion or Performance.\n- Save, rename, duplicate, export or delete custom presets. Presets respect your Low-RAM, Reduce Motion and accessibility preferences.\n\n## Home\n\n- Open Edit Home to move shelves, hide them or restore their default layout.\n- Hold an album, artist or playlist card to pin it. Reorder or unpin it in Edit Home.\n\n## Profile backup\n\n- Export settings and Home layout, custom presets, listening history or lyric timing corrections.\n- Review the selected categories and projected totals before merging or replacing data. Importing from another profile requires confirmation.\n- Release channel, update settings and the saved play limit remain local to the receiving profile.\n\n## Installation\n\n- In Settings → Updates, select Preview and check for updates. The v1.9.13 updater bridge is required.\n"
++  "notes": "# LiquidTouch 2.0.0-alpha.2 revision 2\n\n- Liquid Glass keeps its rounded, translucent look. Minimal uses warm, flat surfaces and quiet dividers. OLED uses black panels and monochrome controls.\n- Immersion adds violet lighting and larger artwork. Performance uses flat slate panels, square edges and cyan controls.\n- Existing appearance preferences carry forward. Select a preset to apply its updated look. Custom presets and profile backups remember the surface style.\n\n## Alpha 2 features\n\n- Save, rename, duplicate, export or delete custom presets. Presets respect Low-RAM, Reduce Motion and accessibility preferences.\n- Use Edit Home to move or hide shelves, restore the default layout and manage pinned albums, artists and playlists.\n- Export selected profile data as JSON. Review the categories before merging or replacing data.\n\nOpen Settings → Updates and select Preview to install. The v1.9.13 updater bridge is required.\n"
+ }
+--- a/LiquidTouch/BUILD.txt
++++ b/LiquidTouch/BUILD.txt
+@@ -1 +1 @@
+-2026-12-04-alpha.2.r1
++2026-12-04-alpha.2.r2
+--- a/alpha-updates-qa.cjs
++++ b/alpha-updates-qa.cjs
+@@ -11,6 +11,7 @@
+ const release=JSON.parse(fs.readFileSync(path.join(root,'updates/release.json')));
+ const {version,build,revision}=release,approvedBuild='2026-12-03-updater.2';
+ const testedBuild='2026-12-03-alpha.1.r4',testedVersion='2.0.0-alpha.1';
++const priorRevisionBuild='2026-12-04-alpha.2.r1';
+ const preferences='liquid-touch.preferences.v1';
+ const recents='liquid-touch.home-context-plays.v1:demo';
+ const activation='liquid-touch.runtime.activation.v2';
+@@ -20,14 +21,16 @@
+ const bridge=JSON.parse(bridgeBytes);
+ const previousBytes=fs.readFileSync(path.join(__dirname,'../updater-menu/publish/LiquidTouch-Update-v1.9.13-r1.json'));
+ const testedBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha1-r4/publish/LiquidTouch-Update-v2.0.0-alpha.1-r4.json'));
++const priorRevisionBytes=fs.readFileSync(path.join(__dirname,'../lt-alpha2/publish/LiquidTouch-Update-v2.0.0-alpha.2-r1.json'));
+ const stableBytes=fs.readFileSync(path.join(__dirname,'../december-update/base/releases/LiquidTouch-Update-v1.9.6.json'));
+ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+ const preview=fs.readFileSync(path.join(root,'LiquidTouch-Preview.html'));
+ const legacy=fs.readFileSync(path.join(__dirname,'../updater-bridge/LiquidTouch/LiquidTouch-Preview.html'));
+ const testedPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha1-r4/LiquidTouch/LiquidTouch-Preview.html'));
++const priorRevisionPreview=fs.readFileSync(path.join(__dirname,'../lt-alpha2/LiquidTouch/LiquidTouch-Preview.html'));
+ const server=http.createServer((req,res)=>{
+   res.setHeader('Content-Type','text/html');
+-  res.end(req.url==='/legacy' ? legacy : req.url==='/tested' ? testedPreview : preview);
++  res.end(req.url==='/legacy' ? legacy : req.url==='/tested' ? testedPreview : req.url==='/prior-revision' ? priorRevisionPreview : preview);
+ });
+ const browserOptions={executablePath:process.env.LT_CHROME || '/tmp/lt-bridge-chromium',args:['--no-sandbox','--disable-dev-shm-usage']};
+ const narrow={width:600,height:480};
+@@ -80,7 +83,7 @@
+   const {service,handle}=createService();
+   Object.assign(service,serviceOptions);
+   await context.route('**/*',handle);
+-  const initialBuild=at==='/legacy' ? approvedBuild : at==='/tested' ? testedBuild : build;
++  const initialBuild=at==='/legacy' ? approvedBuild : at==='/tested' ? testedBuild : at==='/prior-revision' ? priorRevisionBuild : build;
+   await context.addInitScript(({prefs,preferences,recents,savedItems,seen,initialBuild,legacyCache,activation})=>{
+     if(!localStorage.getItem(preferences))localStorage.setItem(preferences,JSON.stringify(prefs));
+     if(!localStorage.getItem(recents))localStorage.setItem(recents,JSON.stringify(savedItems));
+@@ -170,6 +173,41 @@
+       assert.equal(prefs.updateChecks,false);
+       assert.equal(prefs.textScale,130);
+       assert.deepEqual((await readLocal(p,recents)).map(row=>row.uri),savedItems.map(row=>row.uri));
++      await h.close();
++    });
++    await scenario('Exact Alpha 2 r1 upgrades and rolls back with custom presets, history and Preview selection',async()=>{
++      assert.equal(hash(priorRevisionBytes),'bec08fb80464337b46c5311ffa972c1e230aff19477990cff24c2196da828761');
++      const h=await start({at:'/prior-revision',prefs:{updateFeed:sem.previewFeed,palette:'ocean',artworkSize:115,glassOpacity:70}}),p=h.page;
++      await p.waitForFunction(()=>LiquidTouch.diagnostics().historyStorage==='saved');
++      const before=await history(p);
++      const personalKey='liquid-touch.personalization.v1:demo';
++      const utility=name=>p.locator('#lt-utility [data-utility-command="'+name+'"]');
++      await p.locator('#lt-shell [data-action="settings"]').tap();
++      await p.locator('#lt-settings [data-settings-section="appearance"]').tap();
++      await action(p,'managePresets').tap();
++      await utility('preset.save').tap();
++      await p.locator('#lt-preset-name').fill('Saved r1 appearance');
++      await utility('preset.confirmName').tap();
++      const beforeCustom=await readLocal(p,personalKey);
++      await p.locator('#lt-utility [data-action="closeUtility"]').tap();
++      await action(p,'settingsBack').tap();
++      await p.locator('#lt-settings [data-settings-section="updates"]').tap();
++      await check(p);await markSeen(p,build);
++      await releaseAction(p,'confirmUpdate').click();
++      await mounted(p,version,build);
++      await p.waitForFunction(expected=>LiquidTouchUpdater.previousRelease()?.build===expected,priorRevisionBuild);
++      assert.equal((await readLocal(p,activation)).current.integrity,bridge.integrity);
++      assert.equal(await p.locator('#lt-appearancePreset').textContent(),'Saved r1 appearance');
++      assert.equal(await p.locator('body').getAttribute('data-lt-surface-style'),'glass');
++      assert.equal(await p.evaluate(()=>LiquidTouch.diagnostics().preferences.glassOpacity),70);
++      await updates(p);await action(p,'restoreRuntime').click();await markSeen(p,priorRevisionBuild);
++      await releaseAction(p,'confirmUpdate').click();
++      await mounted(p,version,priorRevisionBuild);
++      assert.deepEqual(await readLocal(p,personalKey),beforeCustom);
++      assert.equal(await p.locator('#lt-appearancePreset').textContent(),'Saved r1 appearance');
++      assert.ok(await history(p)>=before);
++      assert.equal((await readLocal(p,preferences)).updateFeed,sem.previewFeed);
++      assert.equal((await readLocal(p,preferences)).textScale,130);
+       await h.close();
+     });
+     await scenario('Approved v1.9.13 revision upgrades to the Alpha and retains the previous runtime and data',async()=>{
+--- a/personalization-qa.cjs
++++ b/personalization-qa.cjs
+@@ -134,9 +134,11 @@
+       }
+       await p.locator('#lt-glassOpacity').evaluate(input=>{input.value='50';input.dispatchEvent(new Event('input',{bubbles:true}));});
+       assert.equal(await p.locator('#lt-appearancePreset [data-choice-display]').textContent(),'Custom');
++      assert.equal(await p.locator('body').getAttribute('data-lt-surface-style'),'performance');
+       await p.reload();
+       await p.waitForFunction(()=>window.LiquidTouch?.diagnostics().phase==='mounted');
+       assert.equal((await prefs(p)).glassOpacity,50);
++      assert.equal(await p.locator('body').getAttribute('data-lt-surface-style'),'performance');
+       await h.close();
+     });
+     await test('M2-003 create, rename, apply, duplicate, export, delete and import a custom preset',async()=>{
+@@ -158,6 +160,7 @@
+       const exported=await downloadJSON(p,utility(p,'preset.export'));
+       assert.deepEqual(Object.keys(exported.categories),['presets']);
+       assert.equal(exported.categories.presets[0].name,'Second preset');
++      assert.equal(exported.categories.presets[0].surfaceStyle,'immersion');
+       await utility(p,'preset.delete').tap();
+       await utility(p,'preset.confirmDelete').tap();
+       assert.deepEqual((await personal(p)).presets.map(row=>row.name),['Night glass']);
+@@ -167,10 +170,12 @@
+       await utility(p,'preset.detail').filter({hasText:'Night glass'}).tap();
+       await utility(p,'preset.apply').tap();
+       assert.equal((await prefs(p)).glassOpacity,25);
++      assert.equal(await p.locator('body').getAttribute('data-lt-surface-style'),'immersion');
+       await openSection(p,'backup');await upload(p,exported);
+       await matchStatus(p,'Review the backup');
+       await settings(p,'applyBackup').tap();await matchStatus(p,'Backup applied.');
+       assert.deepEqual((await personal(p)).presets.map(row=>row.name),['Night glass','Second preset']);
++      assert.equal((await personal(p)).presets[1].surfaceStyle,'immersion');
+       await h.close();
+     });
+     await test('M2-005/007 shelf order and visibility survive refresh, title changes and restart',async()=>{
+@@ -229,6 +234,7 @@
+       assert.equal(backup.schema,1);
+       assert.deepEqual(backup.categories.lyrics,[timing]);
+       assert.equal(Object.hasOwn(backup.categories.settings.preferences,'updateFeed'),false);
++      assert.equal(backup.categories.settings.surfaceStyle,'glass');
+       assert.equal(JSON.stringify(backup).includes('fixture-secret'),false);
+       assert.equal(backup.profile,await fingerprint(p));
+       await h.close();
+@@ -247,12 +253,13 @@
+         };
+         open.onerror=()=>reject(open.error);
+       }),play('second-profile:one',100));
+-      const backup=envelope({settings:{preferences:{glassOpacity:60},layout:[],pins:[]},history:copies,lyrics:[timing]},profile);
++      const backup=envelope({settings:{preferences:{glassOpacity:60},layout:[],pins:[],surfaceStyle:'minimal'},history:copies,lyrics:[timing]},profile);
+       await upload(p,backup);await matchStatus(p,'Review the backup');
+       assert.match(await p.locator('#lt-backup-plan').textContent(),new RegExp('Saved plays: '+before+' → '+(before+2)));
+       await settings(p,'applyBackup').tap();await matchStatus(p,'Backup applied');
+       assert.equal((await prefs(p)).glassOpacity,60);
+       assert.equal((await prefs(p)).textScale,135);
++      assert.equal(await p.locator('body').getAttribute('data-lt-surface-style'),'minimal');
+       assert.equal((await savedPlays(p)).length,before+2);
+       await upload(p,backup);await matchStatus(p,'Review the backup');
+       await settings(p,'applyBackup').tap();await matchStatus(p,'Backup applied');
+--- /dev/null
++++ b/preset-visual-qa.cjs
+@@ -0,0 +1,145 @@
++'use strict';
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const http = require('node:http');
++const path = require('node:path');
++const { chromium } = require('playwright');
++const sharp = require('sharp');
++
++const baseline = process.argv.includes('--baseline');
++const tree = baseline ? path.join(__dirname, '../lt-alpha2') : __dirname;
++const root = path.join(tree, 'LiquidTouch');
++const html = fs.readFileSync(path.join(root, 'LiquidTouch-Preview.html'));
++const build = fs.readFileSync(path.join(root, 'BUILD.txt'), 'utf8').trim();
++const destination = path.join(__dirname, 'preset-captures', baseline ? 'r1' : 'r2');
++const presets = ['glass', 'minimal', 'oled', 'immersion', 'performance'];
++const server = http.createServer((request, response) => {
++  response.setHeader('Content-Type', 'text/html');
++  response.end(html);
++});
++
++async function getPixels(buffer) {
++  return sharp(buffer).resize(224, 152).removeAlpha().raw().toBuffer();
++}
++
++function imageDelta(a, b) {
++  let sum = 0;
++  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
++  return +(sum / a.length).toFixed(2);
++}
++
++async function inspect(page, preset, mode) {
++  return page.evaluate(({ preset, mode }) => {
++    const value = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
++    const style = getComputedStyle(document.body);
++    const prefs = LiquidTouch.diagnostics().preferences;
++    return {
++      preset, mode,
++      surfaceStyle: document.body.dataset.ltSurfaceStyle || null,
++      accent: style.getPropertyValue('--lt-accent').trim(),
++      canvas: style.getPropertyValue('--lt-bg').trim(),
++      backdrop: value('.lt-atmosphere', 'backgroundImage'),
++      cardStroke: value('#lt-browse .lt-card', 'borderTopColor'),
++      navFill: value('.lt-nav-selection', 'backgroundImage'),
++      wallArt: value('.lt-player-wallpaper img', 'display'),
++      cardBlur: value('#lt-browse .lt-card', 'backdropFilter'),
++      playerRadius: value('#lt-now-playing', 'borderTopLeftRadius'),
++      playerBackdrop: value('#lt-now-playing', 'backdropFilter'),
++      artScale: prefs.artworkSize,
++      artWidth: parseFloat(value('#lt-now-playing .lt-art-frame', 'width')),
++      lowMemory: prefs.lowMemory,
++      reduceMotion: prefs.reduceMotion,
++      focusIndicators: prefs.focusIndicators
++    };
++  }, { preset, mode });
++}
++
++async function compare(browser, origin, lowMemory) {
++  const context = await browser.newContext({ viewport: { width: 1120, height: 760 }, hasTouch: true });
++  try {
++    await context.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
++    await context.addInitScript(({ build, lowMemory }) => {
++      localStorage.setItem('liquid-touch.seen-release', build);
++      if (!localStorage.getItem('liquid-touch.preferences.v1')) localStorage.setItem('liquid-touch.preferences.v1', JSON.stringify({
++        keyboard: false, lyrics: false, lyricsPolicy: 2, lyricsFallback: false, lyricsTextFallback: false,
++        lowMemory, reduceMotion: true, focusIndicators: true, updateChecks: false
++      }));
++    }, { build, lowMemory });
++    const page = await context.newPage();
++    const errors = [];
++    page.on('pageerror', error => errors.push(error.message));
++    await page.goto(origin);
++    await page.waitForFunction(expected => LiquidTouch?.diagnostics().phase === 'mounted'
++      && LiquidTouch.diagnostics().build === expected, build);
++    const rows = [], images = new Map();
++    const mode = lowMemory ? 'low-ram' : 'normal';
++    for (const preset of presets) {
++      await page.locator('#lt-shell [data-action="settings"]').tap();
++      await page.locator('#lt-settings [data-settings-section="appearance"]').tap();
++      await page.locator('#lt-appearancePreset').tap();
++      await page.locator('#lt-choice [data-choice-value="' + preset + '"]').tap();
++      await page.locator('#lt-choice').waitFor({ state: 'hidden' });
++      await page.locator('#lt-settings [data-action="closeSettings"]').tap();
++      await page.locator('#lt-browse .lt-card').first().waitFor();
++      const filename = path.join(destination, preset + '-home-' + mode + '.png');
++      images.set(preset, await getPixels(await page.screenshot({ path: filename })));
++      await page.locator('#lt-mini-open').tap();
++      await page.locator('#lt-now-playing[open]').waitFor();
++      rows.push(await inspect(page, preset, mode));
++      await page.screenshot({ path: path.join(destination, preset + '-player-' + mode + '.png') });
++      await page.locator('#lt-now-playing [data-action="closePlayer"]').tap();
++    }
++    assert.deepEqual(errors, []);
++    return { rows, images };
++  } finally {
++    await context.close();
++  }
++}
++
++function checkExpected(rows) {
++  for (const row of rows) {
++    assert.equal(row.surfaceStyle, row.preset);
++    assert.equal(row.focusIndicators, true);
++    assert.equal(row.reduceMotion, true);
++    assert.equal(row.lowMemory, row.mode === 'low-ram');
++    if (row.lowMemory) assert.equal(row.cardBlur, 'none');
++  }
++  for (const mode of ['normal', 'low-ram']) {
++    const group = rows.filter(row => row.mode === mode);
++    assert.equal(new Set(group.map(row => row.accent)).size, 5);
++    assert.equal(new Set(group.map(row => row.canvas)).size, 5);
++    const oled = group.find(row => row.preset === 'oled');
++    assert.equal(oled.canvas, 'rgb(0, 0, 0)');
++    assert.equal(oled.backdrop, 'none');
++    const immersion = group.find(row => row.preset === 'immersion');
++    assert.ok(immersion.artScale > group.find(row => row.preset === 'glass').artScale);
++    assert.ok(immersion.artWidth > group.find(row => row.preset === 'glass').artWidth + 32);
++    const performance = group.find(row => row.preset === 'performance');
++    assert.equal(performance.playerBackdrop, 'none');
++    assert.equal(performance.wallArt, 'none');
++  }
++}
++
++(async () => {
++  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
++  const origin = 'http://127.0.0.1:' + server.address().port;
++  const browser = await chromium.launch({ executablePath: process.env.LT_CHROME, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
++  fs.mkdirSync(destination, { recursive: true });
++  try {
++    const runs = [await compare(browser, origin, false), await compare(browser, origin, true)];
++    const rows = runs.flatMap(run => run.rows);
++    const differences = runs.map(({ rows, images }) => ({
++      mode: rows[0].mode,
++      pairwise: Object.fromEntries(presets.flatMap((first, i) => presets.slice(i + 1).map(second => [
++        first + '/' + second, imageDelta(images.get(first), images.get(second))
++      ])))
++    }));
++    fs.writeFileSync(path.join(destination, 'rendered-preset-evidence.json'), JSON.stringify({ build, rows, differences }, null, 2) + '\n');
++    if (!baseline) checkExpected(rows);
++    console.log((baseline ? 'Captured original' : 'PASS M2-001') + ' ' + build + ' on Home and Now Playing with Low-RAM on and off.');
++    console.log(JSON.stringify(differences));
++  } finally {
++    await browser.close();
++    await new Promise(resolve => server.close(resolve));
++  }
++})().catch(error => { console.error(error); process.exitCode = 1; });

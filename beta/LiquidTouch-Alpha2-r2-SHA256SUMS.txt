@@ -1,0 +1,4 @@
+0ae12ede8a6b128c07026ba3dc46e11500bcdc5a05a1dbc69d460e593f6854a9  latest.json
+1423240582930002eee198a01b258955e9c59cb210f275c4af09fe84b99667a6  LiquidTouch-Update-v2.0.0-alpha.2-r2.json
+fcea74823186be63c5f65c4120c9bb7d7903b103ccf036633396d5137dc70dd6  LiquidTouch-Alpha2-r2-validation.md
+667518ad5bfafb207473a9a4cb4710c8ed3124783439b0c577f08bec974c8e58  LiquidTouch-Alpha2-r2-idle-baseline.json
