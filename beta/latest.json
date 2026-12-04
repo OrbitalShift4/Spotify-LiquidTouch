@@ -1,15 +1,17 @@
 {
   "schema": 1,
   "app": "LiquidTouch",
-  "version": "2.0.0-alpha.1",
-  "revision": 4,
-  "build": "2026-12-03-alpha.1.r4",
+  "version": "2.0.0-alpha.2",
+  "revision": 1,
+  "build": "2026-12-04-alpha.2.r1",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.1-r4.json",
-  "sha256": "4cfcf7a77348cf5c494fb5de483e2a4a0a711359f35de0731e4b850509438561",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.2-r1.json",
+  "sha256": "bec08fb80464337b46c5311ffa972c1e230aff19477990cff24c2196da828761",
   "summary": [
-    "Tapping the card for a playing album or playlist restarts it at its first playable song."
+    "Apply five appearance presets or create and share your own.",
+    "Reorder Home shelves and pin albums, artists and playlists.",
+    "Export a profile backup and preview merges or replacements before applying."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
