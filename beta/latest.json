@@ -2,16 +2,16 @@
   "schema": 1,
   "app": "LiquidTouch",
   "version": "2.0.0-alpha.3",
-  "revision": 1,
-  "build": "2026-12-04-alpha.3.r1",
+  "revision": 2,
+  "build": "2026-12-04-alpha.3.r2",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r1.json",
-  "sha256": "feb1baf34fa69ebf00b07d66fc77865271ce57688cd71fc7a0e3a429a62f6222",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r2.json",
+  "sha256": "415d079815f39513a08ee892ea7852f64bd5b0a1ad37cb9e94659b5bebcc8f8b",
   "summary": [
-    "Quick Controls brings playback, device and appearance settings into one customizable panel.",
-    "Manually resume the saved playlist or album occurrence and position.",
-    "Set a sleep timer or reorder manually queued tracks on compatible Spotify desktop sessions."
+    "Queue drag and Move buttons recognize the queue state exposed by current Spicetify runtimes.",
+    "Moves preserve duplicate song occurrences and verify Spotify’s resulting order.",
+    "Lyrics prefetch follows the confirmed first upcoming song."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",

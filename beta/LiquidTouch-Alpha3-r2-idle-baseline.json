@@ -1,0 +1,44 @@
+{
+  "host": "Chromium with the offline Spotify fixture",
+  "version": "2.0.0-alpha.3",
+  "build": "2026-12-04-alpha.3.r2",
+  "units": {
+    "elapsedMs": "milliseconds",
+    "jsHeapBytes": "bytes",
+    "activity": "event counts since capture began"
+  },
+  "metricSupport": {
+    "jsHeapBytes": "available",
+    "processCpu": "unsupported by this host",
+    "processMemory": "unsupported by this host"
+  },
+  "idleBaseline": {
+    "start": {
+      "activity": {
+        "renders": 3,
+        "playerUpdates": 1,
+        "nativeScans": 3,
+        "pageBuilds": 3,
+        "pageReuses": 0
+      },
+      "cachedPages": 0,
+      "cachedArtwork": 0,
+      "jsHeapBytes": 10600000,
+      "visible": true
+    },
+    "end": {
+      "elapsedMs": 10003,
+      "activity": {
+        "renders": 20,
+        "playerUpdates": 0,
+        "nativeScans": 0,
+        "pageBuilds": 0,
+        "pageReuses": 0
+      },
+      "cachedPages": 0,
+      "cachedArtwork": 0,
+      "jsHeapBytes": 10600000,
+      "visible": true
+    }
+  }
+}
