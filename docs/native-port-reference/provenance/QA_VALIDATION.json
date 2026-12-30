@@ -1,0 +1,19 @@
+{
+  "runtime_integrity": "PASS",
+  "png_format_dimensions_manifest": "PASS",
+  "all_png_count": 205,
+  "static_screenshots": 137,
+  "interaction_sequences": 12,
+  "interaction_frames": 68,
+  "viewport_configurations": [
+    "600x1024",
+    "1080x1920",
+    "1280x720",
+    "1440x900",
+    "1920x1080"
+  ],
+  "page_errors": [],
+  "failed_attempts": [],
+  "visual_review": "Representative original and extended fixture views manually inspected; first-launch release-note-obscured screenshots replaced; recents verified through real card-play event path. Live Spotify and physical hardware not tested.",
+  "offline_gallery": "PASS: 149 index records, search/type filters, all links, both runtime galleries mounted at correct build and canonical scale, extended recents helper populated 3 native card types; zero exceptions."
+}
