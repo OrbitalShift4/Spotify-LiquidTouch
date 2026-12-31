@@ -1,0 +1,7 @@
+.lt-nav-group-pair {display:grid;grid-template-columns:max-content;grid-template-rows:auto;isolation:isolate;gap:inherit;}
+.lt-nav-group-plane {grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;flex-direction:column;gap:inherit;will-change:opacity;mix-blend-mode:plus-lighter;pointer-events:none;}
+.lt-nav-group-base {color:var(--lt-muted)!important;}
+.lt-nav-group-active {color:var(--lt-ink)!important;}
+.lt-nav > button[aria-current="page"] .lt-nav-group-base {color:var(--lt-ink)!important;}
+.lt-nav .lt-nav-group-base svg {color:var(--lt-muted)!important;}
+.lt-nav .lt-nav-group-active svg {color:var(--lt-accent)!important;}

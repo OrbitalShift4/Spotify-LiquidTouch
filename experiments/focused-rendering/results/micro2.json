@@ -1,0 +1,743 @@
+[
+  {
+    "mode": "base",
+    "run": 20,
+    "nav": {
+      "taskMs": 413.69399999999996,
+      "styleMs": 107.091,
+      "layoutMs": 0,
+      "elapsed": 1215.3587479999997,
+      "p95": 16.800000000000182,
+      "max": 16.800000000000182,
+      "frames": 72
+    },
+    "art": {
+      "taskMs": 3659.708,
+      "styleMs": 93.98400000000001,
+      "layoutMs": 0.5380000000000003,
+      "elapsed": 4498.723160999999,
+      "p95": 100,
+      "max": 116.60000000000036,
+      "frames": 72
+    },
+    "trace": {
+      "nav": {
+        "PrePaint": {
+          "calls": 72,
+          "ms": 22.711999999999993,
+          "threadMs": 22.531999999999993,
+          "threadSamples": 72
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 67.363,
+          "threadMs": 66.93700000000003,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 19.791,
+          "threadMs": 18.58,
+          "threadSamples": 72
+        },
+        "UpdateLayoutTree": {
+          "calls": 71,
+          "ms": 103.8470000000001,
+          "threadMs": 103.90799999999994,
+          "threadSamples": 71
+        },
+        "Paint": {
+          "calls": 212,
+          "ms": 39.832,
+          "threadMs": 39.563,
+          "threadSamples": 212
+        },
+        "RasterTask": {
+          "calls": 212,
+          "ms": 220.78099999999992,
+          "threadMs": 219.03900000000004,
+          "threadSamples": 212
+        }
+      },
+      "art": {
+        "RasterTask": {
+          "calls": 2164,
+          "ms": 15580.455,
+          "threadMs": 15373.203999999994,
+          "threadSamples": 2164
+        },
+        "UpdateLayoutTree": {
+          "calls": 72,
+          "ms": 93.42399999999999,
+          "threadMs": 87.59999999999998,
+          "threadSamples": 72
+        },
+        "Layout": {
+          "calls": 1,
+          "ms": 0.503,
+          "threadMs": 0.476,
+          "threadSamples": 1
+        },
+        "PrePaint": {
+          "calls": 73,
+          "ms": 25.566000000000003,
+          "threadMs": 23.539000000000005,
+          "threadSamples": 73
+        },
+        "Paint": {
+          "calls": 145,
+          "ms": 35.163,
+          "threadMs": 31.42099999999998,
+          "threadSamples": 145
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 124.38300000000002,
+          "threadMs": 113.03099999999999,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 37.634,
+          "threadMs": 28.44600000000001,
+          "threadSamples": 72
+        }
+      }
+    },
+    "cache": null
+  },
+  {
+    "mode": "candidate-nav-planes",
+    "run": 21,
+    "nav": {
+      "taskMs": 220.98100000000005,
+      "styleMs": 42.482,
+      "layoutMs": 0,
+      "elapsed": 1208.7190109999974,
+      "p95": 16.800000000000182,
+      "max": 16.800000000000182,
+      "frames": 72
+    },
+    "art": {
+      "taskMs": 3168.257,
+      "styleMs": 142.548,
+      "layoutMs": 0.48099999999999876,
+      "elapsed": 4356.205445000003,
+      "p95": 133.3000000000011,
+      "max": 166.69999999999982,
+      "frames": 72
+    },
+    "trace": {
+      "nav": {
+        "PrePaint": {
+          "calls": 72,
+          "ms": 13.105999999999995,
+          "threadMs": 11.991,
+          "threadSamples": 72
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 48.830999999999996,
+          "threadMs": 47.341,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 27.691000000000006,
+          "threadMs": 25.160999999999994,
+          "threadSamples": 72
+        },
+        "UpdateLayoutTree": {
+          "calls": 71,
+          "ms": 42.07900000000001,
+          "threadMs": 41.705999999999996,
+          "threadSamples": 71
+        },
+        "RasterTask": {
+          "calls": 210,
+          "ms": 329.945,
+          "threadMs": 323.94599999999997,
+          "threadSamples": 210
+        }
+      },
+      "art": {
+        "UpdateLayoutTree": {
+          "calls": 72,
+          "ms": 131.839,
+          "threadMs": 131.18099999999998,
+          "threadSamples": 72
+        },
+        "Layout": {
+          "calls": 1,
+          "ms": 0.47,
+          "threadMs": 0.444,
+          "threadSamples": 1
+        },
+        "PrePaint": {
+          "calls": 73,
+          "ms": 60.346000000000004,
+          "threadMs": 59.647000000000006,
+          "threadSamples": 73
+        },
+        "Paint": {
+          "calls": 145,
+          "ms": 58.973000000000006,
+          "threadMs": 47.82199999999997,
+          "threadSamples": 145
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 346.33000000000004,
+          "threadMs": 330.27899999999994,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 220.93500000000003,
+          "threadMs": 205.69000000000008,
+          "threadSamples": 72
+        },
+        "RasterTask": {
+          "calls": 2146,
+          "ms": 14979.022000000019,
+          "threadMs": 14413.27100000001,
+          "threadSamples": 2146
+        }
+      }
+    },
+    "cache": null
+  },
+  {
+    "mode": "candidate-nav-group",
+    "run": 22,
+    "nav": {
+      "taskMs": 162.06,
+      "styleMs": 9.581,
+      "layoutMs": 0,
+      "elapsed": 1203.7800659999994,
+      "p95": 16.700000000000728,
+      "max": 16.800000000000182,
+      "frames": 72
+    },
+    "art": {
+      "taskMs": 2415.6530000000002,
+      "styleMs": 107.131,
+      "layoutMs": 0.4910000000000001,
+      "elapsed": 3671.8384279999955,
+      "p95": 100,
+      "max": 133.3000000000011,
+      "frames": 72
+    },
+    "trace": {
+      "nav": {
+        "PrePaint": {
+          "calls": 72,
+          "ms": 16.290999999999993,
+          "threadMs": 17.878,
+          "threadSamples": 72
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 49.28400000000002,
+          "threadMs": 48.64500000000001,
+          "threadSamples": 71
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 19.825,
+          "threadMs": 18.012999999999998,
+          "threadSamples": 72
+        },
+        "UpdateLayoutTree": {
+          "calls": 71,
+          "ms": 8.912,
+          "threadMs": 8.775,
+          "threadSamples": 71
+        },
+        "RasterTask": {
+          "calls": 210,
+          "ms": 217.0629999999999,
+          "threadMs": 210.7990000000001,
+          "threadSamples": 210
+        }
+      },
+      "art": {
+        "PrePaint": {
+          "calls": 74,
+          "ms": 33.52300000000001,
+          "threadMs": 32.53100000000001,
+          "threadSamples": 74
+        },
+        "UpdateLayoutTree": {
+          "calls": 72,
+          "ms": 107.32799999999999,
+          "threadMs": 102.80799999999996,
+          "threadSamples": 72
+        },
+        "Layout": {
+          "calls": 1,
+          "ms": 0.478,
+          "threadMs": 0.476,
+          "threadSamples": 1
+        },
+        "Paint": {
+          "calls": 145,
+          "ms": 90.38000000000005,
+          "threadMs": 77.02900000000005,
+          "threadSamples": 145
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 311.97599999999994,
+          "threadMs": 294.33,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 88.15799999999997,
+          "threadMs": 78.03500000000004,
+          "threadSamples": 72
+        },
+        "RasterTask": {
+          "calls": 2190,
+          "ms": 12410.346000000025,
+          "threadMs": 12071.429999999975,
+          "threadSamples": 2190
+        }
+      }
+    },
+    "cache": null
+  },
+  {
+    "mode": "candidate-nav-geometry",
+    "run": 23,
+    "nav": {
+      "taskMs": 296.754,
+      "styleMs": 82.008,
+      "layoutMs": 0,
+      "elapsed": 1270.2643160000007,
+      "p95": 16.800000000000182,
+      "max": 33.30000000000018,
+      "frames": 72
+    },
+    "art": {
+      "taskMs": 5259.0830000000005,
+      "styleMs": 137.98900000000003,
+      "layoutMs": 0.891999999999997,
+      "elapsed": 6025.242250999996,
+      "p95": 150,
+      "max": 216.60000000000036,
+      "frames": 72
+    },
+    "trace": {
+      "nav": {
+        "PrePaint": {
+          "calls": 72,
+          "ms": 25.607999999999997,
+          "threadMs": 25.04599999999999,
+          "threadSamples": 72
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 57.556,
+          "threadMs": 57.126999999999995,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 36.327999999999996,
+          "threadMs": 34.291000000000004,
+          "threadSamples": 72
+        },
+        "UpdateLayoutTree": {
+          "calls": 71,
+          "ms": 81.59799999999997,
+          "threadMs": 79.58599999999998,
+          "threadSamples": 71
+        },
+        "RasterTask": {
+          "calls": 210,
+          "ms": 285.8839999999999,
+          "threadMs": 279.335,
+          "threadSamples": 210
+        }
+      },
+      "art": {
+        "RasterTask": {
+          "calls": 2178,
+          "ms": 20423.793999999954,
+          "threadMs": 19453.19400000003,
+          "threadSamples": 2178
+        },
+        "PrePaint": {
+          "calls": 74,
+          "ms": 37.206000000000024,
+          "threadMs": 35.13,
+          "threadSamples": 74
+        },
+        "UpdateLayoutTree": {
+          "calls": 72,
+          "ms": 137.25399999999993,
+          "threadMs": 135.78200000000004,
+          "threadSamples": 72
+        },
+        "Layout": {
+          "calls": 1,
+          "ms": 0.868,
+          "threadMs": 0.867,
+          "threadSamples": 1
+        },
+        "Paint": {
+          "calls": 145,
+          "ms": 152.20800000000003,
+          "threadMs": 103.21900000000008,
+          "threadSamples": 145
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 300.8590000000001,
+          "threadMs": 247.583,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 111.792,
+          "threadMs": 101.878,
+          "threadSamples": 72
+        }
+      }
+    },
+    "cache": null
+  },
+  {
+    "mode": "candidate-combined-geometry",
+    "run": 24,
+    "nav": {
+      "taskMs": 293.09599999999995,
+      "styleMs": 52.644999999999996,
+      "layoutMs": 0,
+      "elapsed": 1245.3369479999965,
+      "p95": 16.800000000000182,
+      "max": 50,
+      "frames": 72
+    },
+    "art": {
+      "taskMs": 405.31300000000005,
+      "styleMs": 75.91700000000002,
+      "layoutMs": 0.3470000000000001,
+      "elapsed": 1865.875734000001,
+      "p95": 50,
+      "max": 133.29999999999927,
+      "frames": 72
+    },
+    "trace": {
+      "nav": {
+        "PrePaint": {
+          "calls": 72,
+          "ms": 20.313000000000017,
+          "threadMs": 18.746,
+          "threadSamples": 72
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 75.70600000000002,
+          "threadMs": 76.60600000000002,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 42.357000000000006,
+          "threadMs": 40.29899999999999,
+          "threadSamples": 72
+        },
+        "UpdateLayoutTree": {
+          "calls": 71,
+          "ms": 50.199000000000005,
+          "threadMs": 50.230999999999995,
+          "threadSamples": 71
+        },
+        "RasterTask": {
+          "calls": 210,
+          "ms": 274.8230000000002,
+          "threadMs": 269.4019999999999,
+          "threadSamples": 210
+        }
+      },
+      "art": {
+        "PrePaint": {
+          "calls": 74,
+          "ms": 25.097,
+          "threadMs": 22.993,
+          "threadSamples": 74
+        },
+        "UpdateLayoutTree": {
+          "calls": 72,
+          "ms": 77.18799999999999,
+          "threadMs": 78.827,
+          "threadSamples": 72
+        },
+        "Layout": {
+          "calls": 1,
+          "ms": 0.335,
+          "threadMs": 0.334,
+          "threadSamples": 1
+        },
+        "Paint": {
+          "calls": 145,
+          "ms": 45.02899999999998,
+          "threadMs": 38.12299999999998,
+          "threadSamples": 145
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 145.66299999999993,
+          "threadMs": 143.08200000000002,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 51.844,
+          "threadMs": 48.95700000000001,
+          "threadSamples": 72
+        },
+        "RasterTask": {
+          "calls": 1651,
+          "ms": 1134.1919999999993,
+          "threadMs": 1104.6609999999987,
+          "threadSamples": 1651
+        }
+      }
+    },
+    "cache": {
+      "builds": 1,
+      "hits": 0,
+      "invalidations": 0,
+      "active": true,
+      "lastBuild": {
+        "ms": 322.20000000018626,
+        "bytes": 2457600,
+        "filter": "blur(28px) saturate(1.1)",
+        "bitmap": true
+      }
+    }
+  },
+  {
+    "mode": "candidate-group-combined",
+    "run": 25,
+    "nav": {
+      "taskMs": 202.678,
+      "styleMs": 8.107,
+      "layoutMs": 0,
+      "elapsed": 1208.2684969999973,
+      "p95": 16.700000000000728,
+      "max": 16.800000000000182,
+      "frames": 72
+    },
+    "art": {
+      "taskMs": 383.80400000000003,
+      "styleMs": 54.30799999999999,
+      "layoutMs": 1.115999999999999,
+      "elapsed": 1355.6321020000032,
+      "p95": 33.399999999999636,
+      "max": 33.5,
+      "frames": 72
+    },
+    "trace": {
+      "nav": {
+        "PrePaint": {
+          "calls": 72,
+          "ms": 14.389000000000001,
+          "threadMs": 13.934000000000006,
+          "threadSamples": 72
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 68.48399999999998,
+          "threadMs": 69.21199999999999,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 22.183999999999997,
+          "threadMs": 20.502999999999993,
+          "threadSamples": 72
+        },
+        "UpdateLayoutTree": {
+          "calls": 71,
+          "ms": 7.644999999999999,
+          "threadMs": 7.626000000000003,
+          "threadSamples": 71
+        },
+        "RasterTask": {
+          "calls": 210,
+          "ms": 237.54000000000002,
+          "threadMs": 233.00100000000006,
+          "threadSamples": 210
+        }
+      },
+      "art": {
+        "PrePaint": {
+          "calls": 74,
+          "ms": 15.638999999999998,
+          "threadMs": 15.463999999999997,
+          "threadSamples": 74
+        },
+        "UpdateLayoutTree": {
+          "calls": 72,
+          "ms": 53.638000000000005,
+          "threadMs": 56.03099999999999,
+          "threadSamples": 72
+        },
+        "Layout": {
+          "calls": 1,
+          "ms": 1.1,
+          "threadMs": 1.099,
+          "threadSamples": 1
+        },
+        "Paint": {
+          "calls": 145,
+          "ms": 29.002,
+          "threadMs": 28.535999999999994,
+          "threadSamples": 145
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 165.25100000000003,
+          "threadMs": 163.14200000000002,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 40.958999999999996,
+          "threadMs": 38.785000000000004,
+          "threadSamples": 72
+        },
+        "RasterTask": {
+          "calls": 1663,
+          "ms": 1257.778999999999,
+          "threadMs": 1225.2029999999993,
+          "threadSamples": 1663
+        }
+      }
+    },
+    "cache": {
+      "builds": 1,
+      "hits": 0,
+      "invalidations": 0,
+      "active": true,
+      "lastBuild": {
+        "ms": 180.5,
+        "bytes": 2457600,
+        "filter": "blur(28px) saturate(1.1)",
+        "bitmap": true
+      }
+    }
+  },
+  {
+    "mode": "base",
+    "run": 26,
+    "nav": {
+      "taskMs": 265.27200000000005,
+      "styleMs": 74.824,
+      "layoutMs": 0,
+      "elapsed": 1194.6981879999948,
+      "p95": 16.799999999999272,
+      "max": 16.800000000000182,
+      "frames": 72
+    },
+    "art": {
+      "taskMs": 2606.7090000000003,
+      "styleMs": 173.96,
+      "layoutMs": 0.1539999999999979,
+      "elapsed": 3735.8105490000016,
+      "p95": 100,
+      "max": 166.59999999999854,
+      "frames": 72
+    },
+    "trace": {
+      "nav": {
+        "PrePaint": {
+          "calls": 72,
+          "ms": 8.508999999999999,
+          "threadMs": 8.32,
+          "threadSamples": 72
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 38.86300000000001,
+          "threadMs": 38.482,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 28.076999999999995,
+          "threadMs": 26.113000000000003,
+          "threadSamples": 72
+        },
+        "UpdateLayoutTree": {
+          "calls": 71,
+          "ms": 71.94999999999999,
+          "threadMs": 73.86999999999999,
+          "threadSamples": 71
+        },
+        "Paint": {
+          "calls": 212,
+          "ms": 30.85799999999999,
+          "threadMs": 30.67999999999999,
+          "threadSamples": 212
+        },
+        "RasterTask": {
+          "calls": 212,
+          "ms": 223.91800000000023,
+          "threadMs": 221.75400000000002,
+          "threadSamples": 212
+        }
+      },
+      "art": {
+        "UpdateLayoutTree": {
+          "calls": 72,
+          "ms": 174.35300000000004,
+          "threadMs": 173.99100000000004,
+          "threadSamples": 72
+        },
+        "Layout": {
+          "calls": 1,
+          "ms": 0.143,
+          "threadMs": 0.143,
+          "threadSamples": 1
+        },
+        "PrePaint": {
+          "calls": 73,
+          "ms": 68.95599999999996,
+          "threadMs": 68.64800000000001,
+          "threadSamples": 73
+        },
+        "Paint": {
+          "calls": 145,
+          "ms": 85.25300000000004,
+          "threadMs": 84.29799999999994,
+          "threadSamples": 145
+        },
+        "Layerize": {
+          "calls": 72,
+          "ms": 347.0779999999999,
+          "threadMs": 343.92100000000005,
+          "threadSamples": 72
+        },
+        "Commit": {
+          "calls": 72,
+          "ms": 129.307,
+          "threadMs": 125.07400000000001,
+          "threadSamples": 72
+        },
+        "RasterTask": {
+          "calls": 2194,
+          "ms": 12233.168000000005,
+          "threadMs": 11944.151000000013,
+          "threadSamples": 2194
+        }
+      }
+    },
+    "cache": null
+  }
+]

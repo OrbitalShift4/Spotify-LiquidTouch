@@ -1,0 +1,250 @@
+{
+  "drag": {
+    "FireAnimationFrame": {
+      "calls": 108,
+      "ms": 52.70599999999998,
+      "threadMs": 48.96799999999999,
+      "threadSamples": 108
+    },
+    "FunctionCall": {
+      "calls": 314,
+      "ms": 77.64000000000003,
+      "threadMs": 72.92800000000005,
+      "threadSamples": 314
+    },
+    "PrePaint": {
+      "calls": 96,
+      "ms": 24.25400000000001,
+      "threadMs": 22.764999999999997,
+      "threadSamples": 96
+    },
+    "Layerize": {
+      "calls": 85,
+      "ms": 110.83500000000005,
+      "threadMs": 111.32000000000001,
+      "threadSamples": 85
+    },
+    "Commit": {
+      "calls": 85,
+      "ms": 207.67299999999986,
+      "threadMs": 117.07599999999996,
+      "threadSamples": 85
+    },
+    "EventDispatch": {
+      "calls": 78,
+      "ms": 21.308,
+      "threadMs": 19.916,
+      "threadSamples": 78
+    },
+    "UpdateLayoutTree": {
+      "calls": 127,
+      "ms": 68.71799999999998,
+      "threadMs": 68.11999999999998,
+      "threadSamples": 127
+    },
+    "Layout": {
+      "calls": 6,
+      "ms": 14.231000000000002,
+      "threadMs": 12.709,
+      "threadSamples": 6
+    },
+    "Paint": {
+      "calls": 196,
+      "ms": 44.947999999999986,
+      "threadMs": 43.769000000000005,
+      "threadSamples": 196
+    },
+    "RasterTask": {
+      "calls": 245,
+      "ms": 756.705000000001,
+      "threadMs": 731.5380000000007,
+      "threadSamples": 245
+    }
+  },
+  "swipes": {
+    "FireAnimationFrame": {
+      "calls": 103,
+      "ms": 64.342,
+      "threadMs": 61.580999999999996,
+      "threadSamples": 103
+    },
+    "FunctionCall": {
+      "calls": 298,
+      "ms": 272.08199999999977,
+      "threadMs": 268.1679999999997,
+      "threadSamples": 298
+    },
+    "PrePaint": {
+      "calls": 111,
+      "ms": 44.830999999999996,
+      "threadMs": 43.358000000000004,
+      "threadSamples": 111
+    },
+    "Layerize": {
+      "calls": 83,
+      "ms": 89.08900000000003,
+      "threadMs": 87.20900000000007,
+      "threadSamples": 83
+    },
+    "Commit": {
+      "calls": 83,
+      "ms": 337.8950000000002,
+      "threadMs": 188.74,
+      "threadSamples": 83
+    },
+    "EventDispatch": {
+      "calls": 93,
+      "ms": 154.27300000000008,
+      "threadMs": 154.99300000000008,
+      "threadSamples": 91
+    },
+    "UpdateLayoutTree": {
+      "calls": 113,
+      "ms": 147.05399999999997,
+      "threadMs": 144.431,
+      "threadSamples": 113
+    },
+    "Layout": {
+      "calls": 22,
+      "ms": 57.7,
+      "threadMs": 57.64199999999999,
+      "threadSamples": 22
+    },
+    "Paint": {
+      "calls": 178,
+      "ms": 64.32400000000001,
+      "threadMs": 63.07400000000004,
+      "threadSamples": 178
+    },
+    "RasterTask": {
+      "calls": 271,
+      "ms": 2108.7809999999995,
+      "threadMs": 2060.3630000000003,
+      "threadSamples": 271
+    }
+  },
+  "player": {
+    "FireAnimationFrame": {
+      "calls": 102,
+      "ms": 151.60899999999995,
+      "threadMs": 148.58499999999998,
+      "threadSamples": 102
+    },
+    "FunctionCall": {
+      "calls": 337,
+      "ms": 387.78900000000016,
+      "threadMs": 381.785,
+      "threadSamples": 337
+    },
+    "UpdateLayoutTree": {
+      "calls": 62,
+      "ms": 230.40499999999997,
+      "threadMs": 228.13999999999993,
+      "threadSamples": 62
+    },
+    "Layout": {
+      "calls": 22,
+      "ms": 80.24400000000001,
+      "threadMs": 79.05399999999999,
+      "threadSamples": 22
+    },
+    "PrePaint": {
+      "calls": 76,
+      "ms": 41.399000000000015,
+      "threadMs": 40.81699999999999,
+      "threadSamples": 74
+    },
+    "Paint": {
+      "calls": 96,
+      "ms": 120.73700000000004,
+      "threadMs": 119.48700000000001,
+      "threadSamples": 96
+    },
+    "Layerize": {
+      "calls": 41,
+      "ms": 143.887,
+      "threadMs": 141,
+      "threadSamples": 41
+    },
+    "Commit": {
+      "calls": 41,
+      "ms": 58.01799999999999,
+      "threadMs": 41.173999999999985,
+      "threadSamples": 41
+    },
+    "RasterTask": {
+      "calls": 819,
+      "ms": 7541.690999999999,
+      "threadMs": 7435.04800000001,
+      "threadSamples": 819
+    },
+    "EventDispatch": {
+      "calls": 142,
+      "ms": 299.412,
+      "threadMs": 297.5879999999996,
+      "threadSamples": 138
+    }
+  },
+  "vertical": {
+    "FireAnimationFrame": {
+      "calls": 92,
+      "ms": 33.17799999999998,
+      "threadMs": 32.974,
+      "threadSamples": 92
+    },
+    "FunctionCall": {
+      "calls": 255,
+      "ms": 167.6749999999996,
+      "threadMs": 166.8939999999995,
+      "threadSamples": 255
+    },
+    "UpdateLayoutTree": {
+      "calls": 24,
+      "ms": 105.15800000000002,
+      "threadMs": 104.429,
+      "threadSamples": 24
+    },
+    "PrePaint": {
+      "calls": 98,
+      "ms": 29.65600000000002,
+      "threadMs": 29.351000000000045,
+      "threadSamples": 98
+    },
+    "Layerize": {
+      "calls": 92,
+      "ms": 101.18800000000002,
+      "threadMs": 101.399,
+      "threadSamples": 88
+    },
+    "Commit": {
+      "calls": 92,
+      "ms": 39.068000000000005,
+      "threadMs": 37.46500000000001,
+      "threadSamples": 92
+    },
+    "EventDispatch": {
+      "calls": 48,
+      "ms": 131.08300000000003,
+      "threadMs": 130.638,
+      "threadSamples": 47
+    },
+    "Layout": {
+      "calls": 2,
+      "ms": 24.980999999999998,
+      "threadMs": 24.977,
+      "threadSamples": 2
+    },
+    "Paint": {
+      "calls": 39,
+      "ms": 45.553,
+      "threadMs": 44.395999999999994,
+      "threadSamples": 39
+    },
+    "RasterTask": {
+      "calls": 459,
+      "ms": 3361.687999999999,
+      "threadMs": 3352.626999999998,
+      "threadSamples": 459
+    }
+  }
+}

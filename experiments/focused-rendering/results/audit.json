@@ -1,0 +1,473 @@
+[
+  {
+    "mode": "base",
+    "run": 40,
+    "audit": {
+      "presets": [
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "glass",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "minimal",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "oled",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "immersion",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "performance",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "glass",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "minimal",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "oled",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "immersion",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "performance",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "lifecycle": null,
+      "navigation": true
+    }
+  },
+  {
+    "mode": "candidate-group-combined",
+    "run": 41,
+    "audit": {
+      "presets": [
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "glass",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "minimal",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "oled",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "immersion",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 1024,
+          "h": 600,
+          "preset": "performance",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "glass",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "minimal",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "oled",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "immersion",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "w": 600,
+          "h": 1024,
+          "preset": "performance",
+          "nav": [
+            {
+              "label": "Home",
+              "page": "page",
+              "buttons": 0
+            },
+            {
+              "label": "Search",
+              "page": null,
+              "buttons": 0
+            },
+            {
+              "label": "Your Library",
+              "page": null,
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "lifecycle": {
+        "released": true,
+        "resize": {
+          "ms": 127.20000000018626,
+          "bytes": 1980000,
+          "filter": "blur(28px) saturate(1.1)",
+          "bitmap": true
+        },
+        "retainedAcrossReopen": true,
+        "lowMemoryFallback": true,
+        "destroyed": true
+      },
+      "navigation": true
+    }
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "mode": "cross-origin",
+    "nav": {
+      "group": true,
+      "weight": "",
+      "scale": 130
+    },
+    "art": {
+      "cache": true,
+      "visible": "hidden",
+      "builds": 1,
+      "dpr": 1
+    },
+    "ok": true
+  },
+  {
+    "mode": "unsupported",
+    "nav": {
+      "group": false,
+      "weight": "0.5",
+      "scale": 130
+    },
+    "art": {
+      "cache": false,
+      "visible": "visible",
+      "builds": 0,
+      "error": "bitmaprenderer unavailable",
+      "dpr": 1
+    },
+    "ok": true
+  },
+  {
+    "mode": "compact",
+    "nav": {
+      "group": false,
+      "weight": "0.5",
+      "scale": 130
+    },
+    "art": {
+      "cache": true,
+      "visible": "hidden",
+      "builds": 1,
+      "dpr": 1
+    },
+    "ok": true
+  },
+  {
+    "mode": "hi-dpi",
+    "nav": {
+      "group": true,
+      "weight": "",
+      "scale": 130
+    },
+    "art": {
+      "cache": false,
+      "visible": "visible",
+      "builds": 0,
+      "dpr": 2
+    },
+    "ok": true
+  },
+  {
+    "mode": "extreme-scale",
+    "nav": {
+      "group": false,
+      "weight": "0.5",
+      "scale": 180
+    },
+    "art": {
+      "cache": true,
+      "visible": "hidden",
+      "builds": 1,
+      "dpr": 1
+    },
+    "ok": true
+  }
+]

@@ -1,0 +1,466 @@
+[
+  {
+    "base": "audit-base-1024-glass-art-full.png",
+    "candidate": "audit-candidate-group-combined-1024-glass-art-full.png",
+    "mean": 0.16714192708333334,
+    "p99": 1.0,
+    "max": 5,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-1024-glass-art-partial.png",
+    "candidate": "audit-candidate-group-combined-1024-glass-art-partial.png",
+    "mean": 0.09197102864583333,
+    "p99": 1.0,
+    "max": 2,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-1024-glass-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-1024-glass-nav-0.25.png",
+    "mean": 0.04947348484848485,
+    "p99": 1.0,
+    "max": 11,
+    "pixelsAbove5Pct": 0.01590909090909091
+  },
+  {
+    "base": "audit-base-1024-glass-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-1024-glass-nav-0.5.png",
+    "mean": 0.043143939393939394,
+    "p99": 1.0,
+    "max": 4,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-1024-glass-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-1024-glass-nav-1.5.png",
+    "mean": 0.04734090909090909,
+    "p99": 1.0,
+    "max": 3,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-1024-glass-nav-1.png",
+    "candidate": "audit-candidate-group-combined-1024-glass-nav-1.png",
+    "mean": 0.030007575757575757,
+    "p99": 1.0,
+    "max": 11,
+    "pixelsAbove5Pct": 0.013636363636363637
+  },
+  {
+    "base": "audit-base-1024-glass-nav-2.png",
+    "candidate": "audit-candidate-group-combined-1024-glass-nav-2.png",
+    "mean": 0.02808333333333333,
+    "p99": 1.0,
+    "max": 3,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-1024-immersion-art-full.png",
+    "candidate": "audit-candidate-group-combined-1024-immersion-art-full.png",
+    "mean": 0.19370876736111112,
+    "p99": 1.0,
+    "max": 9,
+    "pixelsAbove5Pct": 0.0006510416666666667
+  },
+  {
+    "base": "audit-base-1024-immersion-art-partial.png",
+    "candidate": "audit-candidate-group-combined-1024-immersion-art-partial.png",
+    "mean": 0.11487250434027778,
+    "p99": 1.0,
+    "max": 3,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-1024-immersion-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-1024-immersion-nav-0.25.png",
+    "mean": 0.048231060606060604,
+    "p99": 1.0,
+    "max": 8,
+    "pixelsAbove5Pct": 0.004545454545454545
+  },
+  {
+    "base": "audit-base-1024-immersion-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-1024-immersion-nav-0.5.png",
+    "mean": 0.042147727272727274,
+    "p99": 1.0,
+    "max": 3,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-1024-immersion-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-1024-immersion-nav-1.5.png",
+    "mean": 0.04628409090909091,
+    "p99": 1.0,
+    "max": 4,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-1024-immersion-nav-1.png",
+    "candidate": "audit-candidate-group-combined-1024-immersion-nav-1.png",
+    "mean": 0.030386363636363635,
+    "p99": 1.0,
+    "max": 8,
+    "pixelsAbove5Pct": 0.004545454545454545
+  },
+  {
+    "base": "audit-base-1024-immersion-nav-2.png",
+    "candidate": "audit-candidate-group-combined-1024-immersion-nav-2.png",
+    "mean": 0.02831060606060606,
+    "p99": 1.0,
+    "max": 3,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-1024-minimal-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-1024-minimal-nav-0.25.png",
+    "mean": 0.04803030303030303,
+    "p99": 1.0,
+    "max": 10,
+    "pixelsAbove5Pct": 0.006818181818181819
+  },
+  {
+    "base": "audit-base-1024-minimal-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-1024-minimal-nav-0.5.png",
+    "mean": 0.043954545454545454,
+    "p99": 1.0,
+    "max": 10,
+    "pixelsAbove5Pct": 0.004545454545454545
+  },
+  {
+    "base": "audit-base-1024-minimal-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-1024-minimal-nav-1.5.png",
+    "mean": 0.049106060606060604,
+    "p99": 1.0,
+    "max": 10,
+    "pixelsAbove5Pct": 0.013636363636363637
+  },
+  {
+    "base": "audit-base-1024-minimal-nav-1.png",
+    "candidate": "audit-candidate-group-combined-1024-minimal-nav-1.png",
+    "mean": 0.030609848484848486,
+    "p99": 1.0,
+    "max": 9,
+    "pixelsAbove5Pct": 0.006818181818181819
+  },
+  {
+    "base": "audit-base-1024-minimal-nav-2.png",
+    "candidate": "audit-candidate-group-combined-1024-minimal-nav-2.png",
+    "mean": 0.032,
+    "p99": 1.0,
+    "max": 9,
+    "pixelsAbove5Pct": 0.0125
+  },
+  {
+    "base": "audit-base-1024-oled-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-1024-oled-nav-0.25.png",
+    "mean": 0.03078030303030303,
+    "p99": 1.0,
+    "max": 18,
+    "pixelsAbove5Pct": 0.03181818181818182
+  },
+  {
+    "base": "audit-base-1024-oled-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-1024-oled-nav-0.5.png",
+    "mean": 0.023393939393939394,
+    "p99": 1.0,
+    "max": 29,
+    "pixelsAbove5Pct": 0.010227272727272727
+  },
+  {
+    "base": "audit-base-1024-oled-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-1024-oled-nav-1.5.png",
+    "mean": 0.040613636363636366,
+    "p99": 1.0,
+    "max": 29,
+    "pixelsAbove5Pct": 0.038636363636363635
+  },
+  {
+    "base": "audit-base-1024-oled-nav-1.png",
+    "candidate": "audit-candidate-group-combined-1024-oled-nav-1.png",
+    "mean": 0.011833333333333333,
+    "p99": 0.0,
+    "max": 18,
+    "pixelsAbove5Pct": 0.03295454545454545
+  },
+  {
+    "base": "audit-base-1024-oled-nav-2.png",
+    "candidate": "audit-candidate-group-combined-1024-oled-nav-2.png",
+    "mean": 0.020545454545454544,
+    "p99": 1.0,
+    "max": 18,
+    "pixelsAbove5Pct": 0.05113636363636364
+  },
+  {
+    "base": "audit-base-1024-performance-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-1024-performance-nav-0.25.png",
+    "mean": 0.04764015151515152,
+    "p99": 1.0,
+    "max": 10,
+    "pixelsAbove5Pct": 0.0011363636363636363
+  },
+  {
+    "base": "audit-base-1024-performance-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-1024-performance-nav-0.5.png",
+    "mean": 0.043560606060606064,
+    "p99": 1.0,
+    "max": 8,
+    "pixelsAbove5Pct": 0.0011363636363636363
+  },
+  {
+    "base": "audit-base-1024-performance-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-1024-performance-nav-1.5.png",
+    "mean": 0.04461363636363636,
+    "p99": 1.0,
+    "max": 9,
+    "pixelsAbove5Pct": 0.0011363636363636363
+  },
+  {
+    "base": "audit-base-1024-performance-nav-1.png",
+    "candidate": "audit-candidate-group-combined-1024-performance-nav-1.png",
+    "mean": 0.029655303030303032,
+    "p99": 1.0,
+    "max": 8,
+    "pixelsAbove5Pct": 0.0011363636363636363
+  },
+  {
+    "base": "audit-base-1024-performance-nav-2.png",
+    "candidate": "audit-candidate-group-combined-1024-performance-nav-2.png",
+    "mean": 0.03022348484848485,
+    "p99": 1.0,
+    "max": 10,
+    "pixelsAbove5Pct": 0.0011363636363636363
+  },
+  {
+    "base": "audit-base-600-glass-art-full.png",
+    "candidate": "audit-candidate-group-combined-600-glass-art-full.png",
+    "mean": 0.14789388020833333,
+    "p99": 1.0,
+    "max": 2,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-600-glass-art-partial.png",
+    "candidate": "audit-candidate-group-combined-600-glass-art-partial.png",
+    "mean": 0.10212239583333334,
+    "p99": 1.0,
+    "max": 12,
+    "pixelsAbove5Pct": 0.09749348958333333
+  },
+  {
+    "base": "audit-base-600-glass-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-600-glass-nav-0.25.png",
+    "mean": 0.07849084716900809,
+    "p99": 1.0,
+    "max": 19,
+    "pixelsAbove5Pct": 0.031928480204342274
+  },
+  {
+    "base": "audit-base-600-glass-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-600-glass-nav-0.5.png",
+    "mean": 0.07201867816091954,
+    "p99": 1.0,
+    "max": 10,
+    "pixelsAbove5Pct": 0.005986590038314176
+  },
+  {
+    "base": "audit-base-600-glass-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-600-glass-nav-1.5.png",
+    "mean": 0.07633567475521498,
+    "p99": 1.0,
+    "max": 10,
+    "pixelsAbove5Pct": 0.007982120051085569
+  },
+  {
+    "base": "audit-base-600-glass-nav-1.png",
+    "candidate": "audit-candidate-group-combined-600-glass-nav-1.png",
+    "mean": 0.052828331204767986,
+    "p99": 1.0,
+    "max": 19,
+    "pixelsAbove5Pct": 0.023946360153256702
+  },
+  {
+    "base": "audit-base-600-glass-nav-2.png",
+    "candidate": "audit-candidate-group-combined-600-glass-nav-2.png",
+    "mean": 0.05334051724137931,
+    "p99": 1.0,
+    "max": 19,
+    "pixelsAbove5Pct": 0.023946360153256702
+  },
+  {
+    "base": "audit-base-600-immersion-art-full.png",
+    "candidate": "audit-candidate-group-combined-600-immersion-art-full.png",
+    "mean": 0.16830729166666666,
+    "p99": 1.0,
+    "max": 3,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-600-immersion-art-partial.png",
+    "candidate": "audit-candidate-group-combined-600-immersion-art-partial.png",
+    "mean": 0.15498155381944445,
+    "p99": 1.0,
+    "max": 3,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-600-immersion-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-600-immersion-nav-0.25.png",
+    "mean": 0.0836060557684121,
+    "p99": 1.0,
+    "max": 12,
+    "pixelsAbove5Pct": 0.00997765006385696
+  },
+  {
+    "base": "audit-base-600-immersion-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-600-immersion-nav-0.5.png",
+    "mean": 0.07522482971477225,
+    "p99": 1.0,
+    "max": 11,
+    "pixelsAbove5Pct": 0.005986590038314176
+  },
+  {
+    "base": "audit-base-600-immersion-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-600-immersion-nav-1.5.png",
+    "mean": 0.07858397190293742,
+    "p99": 1.0,
+    "max": 12,
+    "pixelsAbove5Pct": 0.007982120051085569
+  },
+  {
+    "base": "audit-base-600-immersion-nav-1.png",
+    "candidate": "audit-candidate-group-combined-600-immersion-nav-1.png",
+    "mean": 0.05830273520647084,
+    "p99": 1.0,
+    "max": 12,
+    "pixelsAbove5Pct": 0.00997765006385696
+  },
+  {
+    "base": "audit-base-600-immersion-nav-2.png",
+    "candidate": "audit-candidate-group-combined-600-immersion-nav-2.png",
+    "mean": 0.05808987867177522,
+    "p99": 1.0,
+    "max": 12,
+    "pixelsAbove5Pct": 0.007982120051085569
+  },
+  {
+    "base": "audit-base-600-minimal-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-600-minimal-nav-0.25.png",
+    "mean": 0.07117390378884632,
+    "p99": 1.0,
+    "max": 4,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-600-minimal-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-600-minimal-nav-0.5.png",
+    "mean": 0.06864623243933589,
+    "p99": 1.0,
+    "max": 4,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-600-minimal-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-600-minimal-nav-1.5.png",
+    "mean": 0.0719055981268625,
+    "p99": 1.0,
+    "max": 4,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-600-minimal-nav-1.png",
+    "candidate": "audit-candidate-group-combined-600-minimal-nav-1.png",
+    "mean": 0.04725415070242656,
+    "p99": 1.0,
+    "max": 3,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-600-minimal-nav-2.png",
+    "candidate": "audit-candidate-group-combined-600-minimal-nav-2.png",
+    "mean": 0.05173078969774372,
+    "p99": 1.0,
+    "max": 8,
+    "pixelsAbove5Pct": 0.013968710089399743
+  },
+  {
+    "base": "audit-base-600-oled-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-600-oled-nav-0.25.png",
+    "mean": 0.03936515538527033,
+    "p99": 1.0,
+    "max": 3,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-600-oled-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-600-oled-nav-0.5.png",
+    "mean": 0.03738958067262665,
+    "p99": 1.0,
+    "max": 32,
+    "pixelsAbove5Pct": 0.035919540229885055
+  },
+  {
+    "base": "audit-base-600-oled-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-600-oled-nav-1.5.png",
+    "mean": 0.05914750957854406,
+    "p99": 1.0,
+    "max": 25,
+    "pixelsAbove5Pct": 0.05587484035759897
+  },
+  {
+    "base": "audit-base-600-oled-nav-1.png",
+    "candidate": "audit-candidate-group-combined-600-oled-nav-1.png",
+    "mean": 0.01253858024691358,
+    "p99": 1.0,
+    "max": 2,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "base": "audit-base-600-oled-nav-2.png",
+    "candidate": "audit-candidate-group-combined-600-oled-nav-2.png",
+    "mean": 0.03381093018305662,
+    "p99": 1.0,
+    "max": 30,
+    "pixelsAbove5Pct": 0.057870370370370364
+  },
+  {
+    "base": "audit-base-600-performance-nav-0.25.png",
+    "candidate": "audit-candidate-group-combined-600-performance-nav-0.25.png",
+    "mean": 0.07265724776500639,
+    "p99": 1.0,
+    "max": 24,
+    "pixelsAbove5Pct": 0.013968710089399743
+  },
+  {
+    "base": "audit-base-600-performance-nav-0.5.png",
+    "candidate": "audit-candidate-group-combined-600-performance-nav-0.5.png",
+    "mean": 0.06877261600681141,
+    "p99": 1.0,
+    "max": 24,
+    "pixelsAbove5Pct": 0.00997765006385696
+  },
+  {
+    "base": "audit-base-600-performance-nav-1.5.png",
+    "candidate": "audit-candidate-group-combined-600-performance-nav-1.5.png",
+    "mean": 0.06859301830566199,
+    "p99": 1.0,
+    "max": 21,
+    "pixelsAbove5Pct": 0.011973180076628351
+  },
+  {
+    "base": "audit-base-600-performance-nav-1.png",
+    "candidate": "audit-candidate-group-combined-600-performance-nav-1.png",
+    "mean": 0.049575617283950615,
+    "p99": 1.0,
+    "max": 21,
+    "pixelsAbove5Pct": 0.007982120051085569
+  },
+  {
+    "base": "audit-base-600-performance-nav-2.png",
+    "candidate": "audit-candidate-group-combined-600-performance-nav-2.png",
+    "mean": 0.05081949765857812,
+    "p99": 1.0,
+    "max": 24,
+    "pixelsAbove5Pct": 0.013968710089399743
+  }
+]

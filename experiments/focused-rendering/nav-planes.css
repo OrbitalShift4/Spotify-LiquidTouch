@@ -1,0 +1,9 @@
+/* Preserve layout, icon geometry, typography, text shadow and original
+   interpolated endpoint colors. Only alpha changes on these planes. */
+.lt-nav .lt-nav-plane-pair {position:relative;isolation:isolate;display:grid;grid-template-columns:max-content;grid-template-rows:auto;}
+.lt-nav .lt-nav-plane-pair > .lt-nav-plane {grid-area:1/1;pointer-events:none;will-change:opacity;mix-blend-mode:plus-lighter;}
+.lt-nav .lt-nav-plane-pair > .lt-nav-plane-base {color:var(--lt-muted)!important;}
+.lt-nav .lt-nav-label-pair > .lt-nav-plane-active {color:var(--lt-ink)!important;}
+.lt-nav .lt-icon > .lt-nav-plane-active {color:var(--lt-accent)!important;}
+/* Original cascade: aria-current label stays at --lt-ink until route commit. */
+.lt-nav > button[aria-current="page"] .lt-nav-label-pair > .lt-nav-plane-base {color:var(--lt-ink)!important;}

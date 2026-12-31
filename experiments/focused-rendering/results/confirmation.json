@@ -1,0 +1,514 @@
+[
+  {
+    "mode": "base",
+    "scale": 1,
+    "run": 30,
+    "caps": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "previews": 1,
+    "reveal": {
+      "open": true,
+      "progress": 0.6531510416666666,
+      "clip": "inset(208.109px 0px 0px)"
+    },
+    "drag": {
+      "elapsed": 1384.067529,
+      "taskMs": 529.01,
+      "scriptMs": 35.194,
+      "styleMs": 98.08600000000001,
+      "layoutMs": 13.58,
+      "p95": 33.30000000000018,
+      "max": 166.80000000000018,
+      "frames": 69
+    },
+    "swipes": {
+      "elapsed": 2187.3196660000003,
+      "taskMs": 913.1189999999999,
+      "scriptMs": 103.182,
+      "styleMs": 117.625,
+      "layoutMs": 42.37,
+      "p95": 66.69999999999982,
+      "max": 166.60000000000036,
+      "frames": 90
+    },
+    "player": {
+      "elapsed": 2339.9334560000007,
+      "taskMs": 1755.795,
+      "scriptMs": 107.85600000000001,
+      "styleMs": 216.069,
+      "layoutMs": 75.67700000000002,
+      "p95": 133.29999999999927,
+      "max": 166.60000000000036,
+      "frames": 41
+    },
+    "vertical": {
+      "elapsed": 1623.068217,
+      "taskMs": 251.22900000000038,
+      "scriptMs": 33.65399999999996,
+      "styleMs": 42.41100000000003,
+      "layoutMs": 9.147999999999989,
+      "p95": 49.900000000001455,
+      "max": 66.59999999999854,
+      "frames": 77
+    },
+    "calls": {
+      "paintPlaybackProgress": {
+        "calls": 29,
+        "ms": 6.299999998882413
+      },
+      "render": {
+        "calls": 29,
+        "ms": 116.99999999720603
+      },
+      "placeNavigation": {
+        "calls": 79,
+        "ms": 64.6000000005588
+      },
+      "setPlayerReveal": {
+        "calls": 93,
+        "ms": 15
+      },
+      "preparePlayer": {
+        "calls": 4,
+        "ms": 217.50000000093132
+      },
+      "renderBrowse": {
+        "calls": 6,
+        "ms": 77.59999999962747
+      },
+      "previewView": {
+        "calls": 3,
+        "ms": 5.7999999998137355
+      },
+      "drawPagePreview": {
+        "calls": 39,
+        "ms": 85.10000000149012
+      },
+      "settlePageGesture": {
+        "calls": 2,
+        "ms": 95.20000000018626
+      }
+    },
+    "trace": null,
+    "cache": null,
+    "counts": {
+      "documents": 1,
+      "nodes": 3887,
+      "jsEventListeners": 351
+    },
+    "jsHeap": 5055872
+  },
+  {
+    "mode": "candidate-group-combined",
+    "scale": 1,
+    "run": 31,
+    "caps": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "previews": 1,
+    "reveal": {
+      "open": true,
+      "progress": 0.6531360371907551,
+      "clip": "inset(208.118px 0px 0px)"
+    },
+    "drag": {
+      "elapsed": 1404.9775469999986,
+      "taskMs": 278.59000000000003,
+      "scriptMs": 54.927,
+      "styleMs": 34.092,
+      "layoutMs": 8.338,
+      "p95": 33.400000000000546,
+      "max": 66.59999999999991,
+      "frames": 62
+    },
+    "swipes": {
+      "elapsed": 1700.7575270000016,
+      "taskMs": 646.043,
+      "scriptMs": 83.105,
+      "styleMs": 96.5,
+      "layoutMs": 46.196,
+      "p95": 50,
+      "max": 133.30000000000018,
+      "frames": 70
+    },
+    "player": {
+      "elapsed": 2016.851281000003,
+      "taskMs": 1094.936,
+      "scriptMs": 93.10700000000003,
+      "styleMs": 178.043,
+      "layoutMs": 48.147999999999996,
+      "p95": 133.5,
+      "max": 283.39999999999964,
+      "frames": 41
+    },
+    "vertical": {
+      "elapsed": 1087.659940999998,
+      "taskMs": 173.44500000000008,
+      "scriptMs": 23.885999999999964,
+      "styleMs": 38.58799999999996,
+      "layoutMs": 11.649000000000006,
+      "p95": 50,
+      "max": 50,
+      "frames": 52
+    },
+    "calls": {
+      "placeNavigation": {
+        "calls": 79,
+        "ms": 67.99999999813735
+      },
+      "setPlayerReveal": {
+        "calls": 107,
+        "ms": 8.400000001303852
+      },
+      "paintPlaybackProgress": {
+        "calls": 26,
+        "ms": 3.5999999986961484
+      },
+      "render": {
+        "calls": 26,
+        "ms": 94.59999999869615
+      },
+      "preparePlayer": {
+        "calls": 4,
+        "ms": 194.79999999981374
+      },
+      "renderBrowse": {
+        "calls": 6,
+        "ms": 72.19999999925494
+      },
+      "previewView": {
+        "calls": 3,
+        "ms": 6.999999999068677
+      },
+      "drawPagePreview": {
+        "calls": 39,
+        "ms": 49
+      },
+      "settlePageGesture": {
+        "calls": 2,
+        "ms": 94.6000000005588
+      }
+    },
+    "trace": null,
+    "cache": {
+      "builds": 1,
+      "hits": 3,
+      "invalidations": 0,
+      "active": true,
+      "lastBuild": {
+        "ms": 59.19999999925494,
+        "bytes": 2457600,
+        "filter": "blur(28px) saturate(1.1)",
+        "bitmap": true
+      }
+    },
+    "counts": {
+      "documents": 1,
+      "nodes": 3917,
+      "jsEventListeners": 354
+    },
+    "jsHeap": 5862248
+  },
+  {
+    "mode": "candidate-group-combined",
+    "scale": 1,
+    "run": 32,
+    "caps": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "previews": 1,
+    "reveal": {
+      "open": true,
+      "progress": 0.6530508422851562,
+      "clip": "inset(208.169px 0px 0px)"
+    },
+    "drag": {
+      "elapsed": 1103.9554339999995,
+      "taskMs": 243.97599999999997,
+      "scriptMs": 39.498,
+      "styleMs": 28.766,
+      "layoutMs": 6.191000000000001,
+      "p95": 33.30000000000018,
+      "max": 33.400000000000546,
+      "frames": 60
+    },
+    "swipes": {
+      "elapsed": 2064.613056999995,
+      "taskMs": 636.0799999999999,
+      "scriptMs": 76.21700000000001,
+      "styleMs": 90.68799999999999,
+      "layoutMs": 53.589999999999996,
+      "p95": 66.69999999999982,
+      "max": 150,
+      "frames": 72
+    },
+    "player": {
+      "elapsed": 2029.4364079999941,
+      "taskMs": 1045.251,
+      "scriptMs": 94.026,
+      "styleMs": 167.519,
+      "layoutMs": 54.00299999999999,
+      "p95": 149.89999999999964,
+      "max": 166.6999999999989,
+      "frames": 54
+    },
+    "vertical": {
+      "elapsed": 1090.784510999998,
+      "taskMs": 168.93099999999973,
+      "scriptMs": 25.663999999999966,
+      "styleMs": 36.73599999999999,
+      "layoutMs": 8.884000000000004,
+      "p95": 50,
+      "max": 66.60000000000036,
+      "frames": 45
+    },
+    "calls": {
+      "paintPlaybackProgress": {
+        "calls": 26,
+        "ms": 3.8999999994412065
+      },
+      "render": {
+        "calls": 26,
+        "ms": 94.89999999757856
+      },
+      "placeNavigation": {
+        "calls": 79,
+        "ms": 28.39999999757856
+      },
+      "setPlayerReveal": {
+        "calls": 121,
+        "ms": 6.400000001303852
+      },
+      "preparePlayer": {
+        "calls": 4,
+        "ms": 218.29999999981374
+      },
+      "renderBrowse": {
+        "calls": 6,
+        "ms": 74.20000000018626
+      },
+      "previewView": {
+        "calls": 3,
+        "ms": 5.7000000001862645
+      },
+      "drawPagePreview": {
+        "calls": 39,
+        "ms": 31.800000000745058
+      },
+      "settlePageGesture": {
+        "calls": 2,
+        "ms": 88.30000000074506
+      }
+    },
+    "trace": null,
+    "cache": {
+      "builds": 1,
+      "hits": 3,
+      "invalidations": 0,
+      "active": true,
+      "lastBuild": {
+        "ms": 82.5,
+        "bytes": 2457600,
+        "filter": "blur(28px) saturate(1.1)",
+        "bitmap": true
+      }
+    },
+    "counts": {
+      "documents": 1,
+      "nodes": 3917,
+      "jsEventListeners": 354
+    },
+    "jsHeap": 6662620
+  },
+  {
+    "mode": "base",
+    "scale": 1,
+    "run": 33,
+    "caps": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "previews": 1,
+    "reveal": {
+      "open": true,
+      "progress": 0.6531360371907551,
+      "clip": "inset(208.118px 0px 0px)"
+    },
+    "drag": {
+      "elapsed": 1830.0331339999975,
+      "taskMs": 585.561,
+      "scriptMs": 57.374,
+      "styleMs": 96.28699999999999,
+      "layoutMs": 14.164,
+      "p95": 33.40000000000009,
+      "max": 133.4000000000001,
+      "frames": 86
+    },
+    "swipes": {
+      "elapsed": 2579.544781999997,
+      "taskMs": 1183.789,
+      "scriptMs": 175.96,
+      "styleMs": 180.479,
+      "layoutMs": 75.898,
+      "p95": 83.39999999999964,
+      "max": 200,
+      "frames": 87
+    },
+    "player": {
+      "elapsed": 2226.0007190000033,
+      "taskMs": 1835.7520000000002,
+      "scriptMs": 125.03000000000003,
+      "styleMs": 197.53300000000002,
+      "layoutMs": 70.18299999999999,
+      "p95": 166.59999999999854,
+      "max": 166.6999999999989,
+      "frames": 30
+    },
+    "vertical": {
+      "elapsed": 1615.3591240000023,
+      "taskMs": 296.93799999999993,
+      "scriptMs": 44.791000000000025,
+      "styleMs": 71.114,
+      "layoutMs": 12.80400000000001,
+      "p95": 50,
+      "max": 83.30000000000109,
+      "frames": 79
+    },
+    "calls": {
+      "paintPlaybackProgress": {
+        "calls": 30,
+        "ms": 5.500000000931323
+      },
+      "render": {
+        "calls": 30,
+        "ms": 179.39999999757856
+      },
+      "placeNavigation": {
+        "calls": 79,
+        "ms": 86.90000000223517
+      },
+      "setPlayerReveal": {
+        "calls": 85,
+        "ms": 9.800000000745058
+      },
+      "preparePlayer": {
+        "calls": 4,
+        "ms": 254.6000000005588
+      },
+      "renderBrowse": {
+        "calls": 6,
+        "ms": 99.69999999832362
+      },
+      "previewView": {
+        "calls": 3,
+        "ms": 10.400000000372529
+      },
+      "drawPagePreview": {
+        "calls": 39,
+        "ms": 96.70000000018626
+      },
+      "settlePageGesture": {
+        "calls": 2,
+        "ms": 152.5
+      }
+    },
+    "trace": null,
+    "cache": null,
+    "counts": {
+      "documents": 1,
+      "nodes": 3887,
+      "jsEventListeners": 351
+    },
+    "jsHeap": 4469368
+  },
+  {
+    "mode": "base",
+    "scale": 1,
+    "run": 34,
+    "caps": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "previews": 1,
+    "reveal": {
+      "open": true,
+      "progress": 0.653135986328125,
+      "clip": "inset(208.118px 0px 0px)"
+    },
+    "drag": {
+      "elapsed": 1933.9998929999929,
+      "taskMs": 480.10499999999996,
+      "scriptMs": 58.391999999999996,
+      "styleMs": 63.437999999999995,
+      "layoutMs": 6.0920000000000005,
+      "p95": 33.30000000000018,
+      "max": 150,
+      "frames": 99
+    },
+    "swipes": {
+      "elapsed": 2191.0314579999977,
+      "taskMs": 816.0859999999999,
+      "scriptMs": 86.17099999999999,
+      "styleMs": 136.917,
+      "layoutMs": 50.558,
+      "p95": 66.69999999999982,
+      "max": 116.70000000000073,
+      "frames": 90
+    },
+    "player": {
+      "elapsed": 2544.787615000001,
+      "taskMs": 2075.695,
+      "scriptMs": 143.62900000000005,
+      "styleMs": 188.494,
+      "layoutMs": 74.437,
+      "p95": 166.59999999999854,
+      "max": 300,
+      "frames": 36
+    },
+    "vertical": {
+      "elapsed": 1725.414238999998,
+      "taskMs": 275.6770000000004,
+      "scriptMs": 35.51200000000004,
+      "styleMs": 56.20799999999998,
+      "layoutMs": 17.895999999999994,
+      "p95": 50,
+      "max": 83.19999999999891,
+      "frames": 80
+    },
+    "calls": {
+      "paintPlaybackProgress": {
+        "calls": 31,
+        "ms": 5.399999998509884
+      },
+      "render": {
+        "calls": 31,
+        "ms": 131.59999999869615
+      },
+      "placeNavigation": {
+        "calls": 79,
+        "ms": 67.80000000353903
+      },
+      "setPlayerReveal": {
+        "calls": 85,
+        "ms": 17.600000000558794
+      },
+      "preparePlayer": {
+        "calls": 4,
+        "ms": 257.3999999994412
+      },
+      "renderBrowse": {
+        "calls": 6,
+        "ms": 94.70000000204891
+      },
+      "previewView": {
+        "calls": 3,
+        "ms": 5.700000001117587
+      },
+      "drawPagePreview": {
+        "calls": 39,
+        "ms": 76.69999999832362
+      },
+      "settlePageGesture": {
+        "calls": 2,
+        "ms": 116.5
+      }
+    },
+    "trace": null,
+    "cache": null,
+    "counts": {
+      "documents": 1,
+      "nodes": 3887,
+      "jsEventListeners": 351
+    },
+    "jsHeap": 5272428
+  }
+]
