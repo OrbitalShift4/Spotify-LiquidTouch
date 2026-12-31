@@ -1,22 +1,24 @@
-# LiquidTouch Renderer Experiment 1.1.0 — Windows PowerShell 5.1 / PowerShell 7
+# LiquidTouch Renderer Experiment 1.1.1 — Windows PowerShell 5.1 / PowerShell 7
 # Run without administrator rights. No installation, downloads or credentials.
 # Read this file before running. Only sanitized statistics are written to the ZIP.
 # Usage: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\LiquidTouch-Renderer-Experiment.ps1
-# Options: -SelfTest (pure privacy checks, no Spotify). No persistent update.
+# Options: -SelfTest; -SyncFolder "G:\My Drive\LiquidTouch Diagnostics"; -LocalOnly. No persistent update.
 # Results: Desktop/LiquidTouch-Renderer-Experiment-YYYYMMDD-HHMMSS.zip (TEMP if no desktop).
 # Automated tests: normally several minutes, longer on slow machines. Do not interact.
 # Audible double beep before action prompts; completion has a distinct triple beep.
 # Trace data is summarized in memory; no raw trace is written. No data is uploaded.
 # A native comparison retains the installed Spicetify theme and other extensions.
-# At completion quit Spotify completely and reopen normally to remove the debug listener.
+# At completion the diagnostic Spotify instance closes completely and is not relaunched.
+# If a Google Drive sync root is detected, the final ZIP is copied and verified automatically.
+# Drive for desktop must be installed, signed in and syncing for cloud upload.
 # If canceled/crashed: quit and restart Spotify normally; this restores page-only changes.
 # References: https://spicetify.app/docs/development/spotify-cli-flags
 # https://chromedevtools.github.io/devtools-protocol/
 [CmdletBinding()]
-param([switch]$SelfTest)
+param([switch]$SelfTest,[string]$SyncFolder,[switch]$LocalOnly)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$Version = '1.1.0-renderer-experiment'
+$Version = '1.1.1-renderer-experiment'
 $ExpectedBuild = '2026-12-04-alpha.3.r4'
 $script:Socket = $null
 $script:NextId = 0
@@ -506,6 +508,7 @@ function Connect-Spotify {
     if (Get-Process -Name Spotify -ErrorAction SilentlyContinue) { Warn 'SPOTIFY_STILL_RUNNING';return $false }
     $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
     $listener.Start();$script:Port=([Net.IPEndPoint]$listener.LocalEndpoint).Port;$listener.Stop()
+    $script:LaunchTime=Get-Date
     try {Start-Process -FilePath $exe -ArgumentList @("--remote-debugging-port=$script:Port",'--remote-debugging-address=127.0.0.1');$script:Launched=$true}
     catch {Warn 'SPOTIFY_LAUNCH_FAILED';return $false}
     $found=$false
@@ -513,8 +516,7 @@ function Connect-Spotify {
         try {if (Check-Listener) {$found=$true;break}} catch {
             # Do not use a listener bound outside loopback or a port owned by another process.
             Warn 'UNSAFE_DEBUG_LISTENER_CLOSE_SPOTIFY_NOW'
-            Write-Host 'Quit Spotify immediately; the diagnostic will not connect to this endpoint.' -ForegroundColor Red
-            [void](Read-DiagnosticAction 'Press Enter after quitting Spotify')
+            Write-Host 'The diagnostic will not connect to this endpoint. Closing its Spotify instance during cleanup.' -ForegroundColor Red
             return $false
         }
         Start-Sleep -Seconds 1
@@ -538,6 +540,90 @@ function Connect-Spotify {
         }
         throw 'LT_NOT_FOUND'
     } catch {Warn 'CDP_CONNECTION_OR_TARGET_FAILED';return $false}
+}
+# Only processes from the same interactive session, exact executable path and
+# current diagnostic launch are eligible for automatic shutdown.
+function Get-ExperimentSpotifyProcesses {
+    if (!$script:Launched -or !$script:SpotifyExe -or !$script:LaunchTime) {return}
+    $session=[Diagnostics.Process]::GetCurrentProcess().SessionId
+    foreach ($p in @(Get-Process -Name Spotify -ErrorAction SilentlyContinue)) {
+        try {
+            if ($p.SessionId -eq $session -and $p.Path -ieq $script:SpotifyExe -and $p.StartTime -ge $script:LaunchTime.AddSeconds(-1)) { $p }
+        } catch {}
+    }
+}
+function Close-ExperimentSpotify {
+    if (!$script:Launched) {return @{attempted=$false;closed=$null;forced=$false;debug_listener_closed=$null}}
+    Write-Host 'Closing the diagnostic Spotify session (no restart)...'
+    $forced=$false
+    foreach ($p in @(Get-ExperimentSpotifyProcesses)) {
+        try {if ($p.MainWindowHandle -ne [IntPtr]::Zero) {[void]$p.CloseMainWindow()}} catch {}
+    }
+    for ($i=0;$i -lt 16;$i++) {
+        if (@(Get-ExperimentSpotifyProcesses).Count -eq 0) {break}
+        Start-Sleep -Milliseconds 500
+    }
+    # Spotify may minimize to its tray rather than exit on a window close.
+    # Stop only matching diagnostic processes, never arbitrary processes by name.
+    for ($attempt=0;$attempt -lt 3;$attempt++) {
+        $remaining=@(Get-ExperimentSpotifyProcesses)
+        if (!$remaining.Count) {break}
+        $forced=$true
+        foreach ($p in $remaining) {try {Stop-Process -InputObject $p -Force -ErrorAction Stop} catch {}}
+        Start-Sleep -Milliseconds 800
+    }
+    $session=[Diagnostics.Process]::GetCurrentProcess().SessionId
+    $closed=@(Get-Process -Name Spotify -ErrorAction SilentlyContinue | Where-Object {$_.SessionId -eq $session}).Count -eq 0
+    $listenerClosed=$false
+    try {$listenerClosed=!(Check-Listener)} catch {}
+    if (!$closed -or !$listenerClosed) {Warn 'SPOTIFY_AUTO_CLOSE_NOT_CONFIRMED'}
+    return @{attempted=$true;closed=$closed;forced=$forced;debug_listener_closed=$listenerClosed}
+}
+# A sync client owns authentication and network transfer; no tokens, API keys,
+# share-link changes, or direct network uploads are performed by this utility.
+function Resolve-SyncFolder {
+    if ($LocalOnly) {return $null}
+    $choice=$SyncFolder
+    if (!$choice) {
+        $roots=@()
+        foreach ($d in @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue)) {
+            try {$r=Join-Path $d.Root 'My Drive';if (Test-Path -LiteralPath $r -PathType Container) {$roots+=$r}} catch {}
+        }
+        foreach ($r in @((Join-Path $env:USERPROFILE 'My Drive'),(Join-Path $env:USERPROFILE 'Google Drive\My Drive'))) {if (Test-Path -LiteralPath $r -PathType Container) {$roots+=$r}}
+        $roots=@($roots | Sort-Object -Unique)
+        if ($roots.Count -eq 1) {
+            $choice=Join-Path $roots[0] 'LiquidTouch Diagnostics'
+            Write-Host "Automatic Drive destination: $choice" -ForegroundColor Cyan
+        } else {
+            Write-Host 'Google Drive for desktop must be signed in. If using Dropbox, enter its synced directory instead.'
+            if ($roots.Count) {Write-Host ('Detected Drive roots: '+($roots -join '; '))}
+            $choice=Read-DiagnosticAction 'Enter the synced report folder path (or Enter for local-only)'
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($choice)) {return $null}
+    try {
+        $choice=$choice.Trim().Trim('"')
+        $choice=[IO.Path]::GetFullPath($choice)
+        if (!(Test-Path -LiteralPath $choice -PathType Container)) {[void](New-Item -ItemType Directory -Path $choice -Force)}
+        if (!(Test-Path -LiteralPath $choice -PathType Container)) {throw 'SYNC_FOLDER_UNAVAILABLE'}
+        return $choice
+    } catch {Write-Host 'Sync folder unavailable; the Desktop ZIP will still be saved.' -ForegroundColor Yellow;Warn 'SYNC_FOLDER_UNAVAILABLE';return $null}
+}
+function Copy-ToSyncFolder([string]$Zip,[string]$Folder) {
+    if (!$Folder) {return $false}
+    $target=Join-Path $Folder ([IO.Path]::GetFileName($Zip))
+    $temp=$target+'.partial-'+[Guid]::NewGuid().ToString('N')
+    try {
+        if (Test-Path -LiteralPath $target) {throw 'SYNC_TARGET_ALREADY_EXISTS'}
+        Copy-Item -LiteralPath $Zip -Destination $temp -ErrorAction Stop
+        if ((Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash) {throw 'SYNC_COPY_HASH_MISMATCH'}
+        [IO.File]::Move($temp,$target)
+        Write-Host "Verified copy queued for cloud sync: $target" -ForegroundColor Green
+        return $true
+    } catch {
+        Write-Host 'Sync copy failed; your original Desktop ZIP is safe.' -ForegroundColor Yellow
+        return $false
+    } finally {if (Test-Path -LiteralPath $temp) {Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue}}
 }
 function Restore-Page {
     if ($script:Removed -and $script:Socket -and $script:Socket.State -eq 'Open') {
@@ -687,28 +773,27 @@ if ($SelfTest) {
 }
 if ($env:OS -ne 'Windows_NT') {throw 'Run this utility on Windows, using Windows PowerShell or PowerShell 7.'}
 Write-Host "LiquidTouch Renderer Experiment $Version" -ForegroundColor Cyan
-Write-Host 'Local-only diagnostic. No upload takes place. No administrator rights needed.'
+Write-Host 'No administrator rights needed. The final ZIP can be copied to your signed-in cloud-sync folder automatically.'
 Write-Host 'The report contains hardware names, driver/version information, numeric performance metrics and process/thread IDs.'
 Write-Host 'It does not collect screenshots, track titles, credentials, cookies, storage, raw traces or command-line arguments.'
 $confirm=Read-DiagnosticAction 'Generate a report? [Y/N]'
 if ($confirm -notmatch '^(y|yes)$') {exit 0}
+$resolvedSync=Resolve-SyncFolder
 $base=Join-Path ([Environment]::GetFolderPath('Desktop')) ("LiquidTouch-Renderer-Experiment-"+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 if (!(Test-Path -LiteralPath (Split-Path $base))) {$base=Join-Path $env:TEMP ("LiquidTouch-Renderer-Experiment-"+(Get-Date -Format 'yyyyMMdd-HHmmss'))}
 $script:Out=$base+'-work';New-Item -ItemType Directory -Path $script:Out | Out-Null
 $control=Join-Path $script:Out 'control';New-Item -ItemType Directory -Path $control | Out-Null
 $script:PhaseFile=Join-Path $control 'phase';$stop=Join-Path $control 'stop';$ready=Join-Path $control 'ready'
 Set-Phase 'setup'
-$script:Launched=$false;$script:Removed=$false;$script:RestoredState=$null;$script:SpotifyExe=$null;$script:InitialRoute=$null
+$script:Launched=$false;$script:LaunchTime=$null;$script:Removed=$false;$script:RestoredState=$null;$script:SpotifyExe=$null;$script:InitialRoute=$null
 $job=$null
 try {
     Save-Json (Hardware-Info) 'hardware.json'
     $auto=$false
      $auto=Connect-Spotify
     if (!$auto -and $script:Launched) {
-        Write-Host 'Automated connection unavailable. Quit this Spotify instance and launch Spotify normally; no experiment was applied.'
-        [void](Read-DiagnosticAction 'Press Enter after restarting Spotify normally, or Ctrl+C to stop')
-        # Retain the launched flag for final cleanup advice unless original debug listener is gone.
-        try {if (!(Check-Listener)) {$script:Launched=$false} else {throw 'DEBUG_PORT_STILL_OPEN'}} catch {throw 'DEBUG_PORT_NOT_CLOSED'}
+        Write-Host 'Automated connection unavailable; the diagnostic Spotify instance will close during cleanup.'
+        Warn 'AUTOMATED_EXPERIMENT_NOT_RUN'
     }
     $job=Start-Job -ScriptBlock $Sampler -ArgumentList @($script:PhaseFile,$stop,(Join-Path $script:Out 'process-samples.csv'),(Join-Path $script:Out 'gpu-engines.csv'),(Join-Path $script:Out 'gpu-memory.csv'),$ready,[Environment]::ProcessorCount)
     for ($i=0;$i -lt 30 -and !(Test-Path $ready);$i++) {Start-Sleep -Milliseconds 500}
@@ -735,22 +820,26 @@ finally {
         if ($job.State -ne 'Completed') {Warn 'SAMPLER_INCOMPLETE'}
         Remove-Job -Job $job -Force
     }
+    $shutdown=Close-ExperimentSpotify
     if (Test-Path $control) {Remove-Item -LiteralPath $control -Recurse -Force}
     $gpuFile=Join-Path $script:Out 'gpu-engines.csv'
     if (!(Test-Path $gpuFile) -or @(Get-Content -LiteralPath $gpuFile -TotalCount 2).Count -lt 2) {Warn 'NO_GPU_ENGINE_SAMPLES'}
     $gmFile=Join-Path $script:Out 'gpu-memory.csv'
     if (!(Test-Path $gmFile) -or @(Get-Content -LiteralPath $gmFile -TotalCount 2).Count -lt 2) {Warn 'NO_GPU_MEMORY_SAMPLES'}
     Save-Json @($script:Results.ToArray()) 'benchmarks.json'
-    Save-Json @{utility=$Version;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=$script:Launched;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','base_a/base_b are identical instrumented R4 control runs; combined_a/combined_b test candidate with same instrumentation. Hidden-native is diagnostic-only and excluded from combined.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
+    Save-Json @{utility=$Version;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=($script:Launched -and !$shutdown.debug_listener_closed);spotify_shutdown=$shutdown;sync_folder_requested=[bool]$resolvedSync;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','base_a/base_b are identical instrumented R4 control runs; combined_a/combined_b test candidate with same instrumentation. Hidden-native is diagnostic-only and excluded from combined.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
     Compress-Archive -Path (Join-Path $script:Out '*') -DestinationPath ($base+'.zip') -CompressionLevel Optimal
     if (Test-Path ($base+'.zip')) {
         Write-Host "Report saved: $base.zip" -ForegroundColor Green
         Remove-Item -LiteralPath $script:Out -Recurse -Force
-        Write-Host 'Inspect the ZIP if desired, then upload only the ZIP to ChatGPT.'
+        if ($resolvedSync) {
+            $synced=Copy-ToSyncFolder ($base+'.zip') $resolvedSync
+            if ($synced) {Write-Host 'No manual upload needed if your sync client is online. Tell ChatGPT to check Drive.'}
+            else {Write-Host 'Upload the Desktop ZIP manually if the sync destination failed.'}
+        } else {Write-Host 'No sync folder selected. Upload the Desktop ZIP to ChatGPT.'}
     } else {Write-Host "ZIP failed; sanitized files remain at $script:Out"}
-    if ($script:Launched) {
-        Write-Host 'IMPORTANT: Quit Spotify completely (tray included) and open it normally now to remove the temporary debugging port.' -ForegroundColor Yellow
-        [void](Read-DiagnosticAction 'Press Enter once Spotify has been closed and restarted normally' -Complete)
-        try {if (Check-Listener) {Write-Host 'Debugging port is still open. Quit Spotify again.' -ForegroundColor Red; Write-DiagnosticCue}} catch {Write-Host 'Could not verify port closure. Quit Spotify fully.' -ForegroundColor Yellow; Write-DiagnosticCue}
-    } else { Write-DiagnosticCue -Complete }
+    if ($shutdown.attempted -and (!$shutdown.closed -or !$shutdown.debug_listener_closed)) {
+        Write-Host 'Automatic Spotify closure could not be confirmed. Quit Spotify fully if still running.' -ForegroundColor Yellow
+    } elseif ($shutdown.closed) {Write-Host 'Spotify is closed. It will not restart.' -ForegroundColor Green}
+    Write-DiagnosticCue -Complete
 }
