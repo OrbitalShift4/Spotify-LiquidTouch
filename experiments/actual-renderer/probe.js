@@ -1,6 +1,11 @@
 // Private experiment observer: aggregates numeric data only, no media/account info.
-const ltExperimentMethods=['drawPagePreview','previewView','placeNavigation','setPlayerReveal','animatePlayerReveal','preparePlayer','renderBrowse','settlePageGesture','finishPageTransition','captureNativeCatalog','collectNativeEntities','refreshNative','measureNativeLayout','updateLayoutMetrics','queueCatalogRefresh','routeChanged','render','updatePlaybackProgress','applyLyricsLayout','showKeyboard','syncNavigation'];
+const ltExperimentMethods=['drawPagePreview','previewView','placeNavigation','setPlayerReveal','animatePlayerReveal','preparePlayer','renderBrowse','settlePageGesture','finishPageTransition','captureNativeCatalog','collectNativeEntities','refreshNative','measureNativeLayout','updateLayoutMetrics','queueCatalogRefresh','routeChanged','render','updatePlaybackProgress','applyLyricsLayout','showKeyboard','syncNavigation','snapshotView','hideSearchPreview','showQuickSearch','showKeyboard','updateSearchPreviewBounds','openDialog','updateTimingControls','warmAdjacentArtwork','paintPlaybackProgress','nativeTrackDetails','prefetchNextLyrics','paintQuickPreferences','loadLyrics'];
 let ltExperimentCounts=Object.create(null),ltExperimentController=null;
+function ltExperimentStep(key,fn){
+ const start=performance.now();
+ try{return fn();}
+ finally{const a=ltExperimentCounts[key]||={calls:0,total_ms:0,max_ms:0};const d=performance.now()-start;a.calls++;a.total_ms+=d;a.max_ms=Math.max(a.max_ms,d);}
+}
 for(const method of ltExperimentMethods){
  const original=LiquidTouchController.prototype[method];
  if(typeof original!=='function')continue;

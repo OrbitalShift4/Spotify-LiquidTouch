@@ -1,4 +1,4 @@
-# LiquidTouch Renderer Experiment 1.1.3 — Windows PowerShell 5.1 / PowerShell 7
+# LiquidTouch Renderer Experiment 1.2.0 — Windows PowerShell 5.1 / PowerShell 7
 # Run without administrator rights. No installation, downloads or credentials.
 # Read this file before running. Only sanitized statistics are written to the ZIP.
 # Usage: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\LiquidTouch-Renderer-Experiment.ps1
@@ -16,7 +16,7 @@
 param([switch]$SelfTest)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$Version = '1.1.3-renderer-experiment'
+$Version = '1.2.0-renderer-experiment'
 $ExpectedBuild = '2026-12-04-alpha.3.r4'
 $script:Socket = $null
 $script:NextId = 0
@@ -30,6 +30,7 @@ $script:Warnings = New-Object 'System.Collections.Generic.List[string]'
 $script:Stage='startup'
 $script:Failure=$null
 $script:ExpectedPhases=28
+$script:PassMemory=New-Object 'System.Collections.Generic.List[object]'
 $script:Results = New-Object 'System.Collections.Generic.List[object]'
 $script:AllowedEvents = @('Layout','UpdateLayoutTree','RecalculateStyles','PrePaint','Paint','RasterTask','Rasterize','Layerize','Commit','DrawFrame','CompositeLayers','FunctionCall','EvaluateScript','EventDispatch','FireAnimationFrame','Animation','BeginMainThreadFrame','BeginFrame','ActivateLayerTree','SubmitCompositorFrame','GPUTask','TaskQueueManager::ProcessTaskFromWorkQueue','RunTask','ImageDecodeTask','Decode Image','PaintImage','SwapBuffers','DrawAndSwap','PipelineReporter')
 function Warn([string]$Code) { $script:Warnings.Add($Code); Write-Host "Note: $Code" -ForegroundColor Yellow }
@@ -671,7 +672,7 @@ function Get-ExperimentSource([string]$Variant) {
 }
 function Summarize-Profile($CpuProfileData) {
     # Never output URLs, script IDs, source text, line numbers or raw stacks.
-    $allow=@('drawPagePreview','previewView','placeNavigation','setPlayerReveal','animatePlayerReveal','preparePlayer','renderBrowse','settlePageGesture','finishPageTransition','captureNativeCatalog','collectNativeEntities','refreshNative','measureNativeLayout','updateLayoutMetrics','queueCatalogRefresh','routeChanged','render','applyLyricsLayout','showKeyboard','syncNavigation','(idle)','(program)','(garbage collector)')
+    $allow=@('drawPagePreview','previewView','placeNavigation','setPlayerReveal','animatePlayerReveal','preparePlayer','renderBrowse','settlePageGesture','finishPageTransition','captureNativeCatalog','collectNativeEntities','refreshNative','measureNativeLayout','updateLayoutMetrics','queueCatalogRefresh','routeChanged','render','applyLyricsLayout','showKeyboard','syncNavigation','snapshotView','hideSearchPreview','showQuickSearch','updateSearchPreviewBounds','openDialog','updateTimingControls','warmAdjacentArtwork','paintPlaybackProgress','nativeTrackDetails','prefetchNextLyrics','paintQuickPreferences','loadLyrics','ltExperimentStep','(idle)','(program)','(garbage collector)')
     $names=@{};$parents=@{}
     foreach ($n in $CpuProfileData.nodes) {
         $fn=[string]$n.callFrame.functionName
@@ -734,10 +735,32 @@ function Load-Experiment([string]$Variant) {
     [void](Committed-Swipes)
     Home-Library
 }
+# Normalize JS heap between passes, never during a measured gesture. Record
+# natural pre-GC and post-GC memory so delayed collection cannot masquerade as
+# a leak or improvement. No process trimming or cache deletion is performed.
+function Read-PassMemory {
+    $processes=@(Get-ExperimentSpotifyProcesses)
+    $private=0.0;$working=0.0
+    foreach($p in $processes){try{$private+=$p.PrivateMemorySize64;$working+=$p.WorkingSet64}catch{}}
+    return @{metrics=(Performance-Metrics);private_bytes=$private;working_set_bytes=$working;process_count=$processes.Count}
+}
+function Record-PassMemory([string]$Label,[string]$Point) {
+    Set-Phase 'between'
+    Set-ExperimentStage "memory_$Point"
+    $before=Read-PassMemory
+    $collected=$false
+    try {[void](Cdp 'HeapProfiler.collectGarbage' @{} $script:Socket 30000);$collected=$true}
+    catch {Warn 'HEAP_COLLECTION_UNAVAILABLE'}
+    Start-Sleep -Milliseconds 700
+    $after=Read-PassMemory
+    $script:PassMemory.Add(@{pass=$Label;point=$Point;gc_completed=$collected;before=$before;after=$after})
+    Save-Json @($script:PassMemory.ToArray()) 'pass-memory.json'
+}
 function Run-ExperimentPass([string]$Variant,[string]$Label,[string[]]$Tests,[switch]$WithCpuProfile) {
     $script:CurrentPass=$Label
     Write-Host "Experiment $Label ($Variant)"
     Load-Experiment $Variant
+    Record-PassMemory $Label 'start'
     foreach ($test in $Tests) {
         Set-ExperimentStage "prepare_$test"
         Home-Library
@@ -753,6 +776,7 @@ function Run-ExperimentPass([string]$Variant,[string]$Label,[string[]]$Tests,[sw
         else {Run-Phase $phase $action}
         if ($script:Socket.State -ne 'Open') {throw 'CDP_CONNECTION_LOST'}
     }
+    Record-PassMemory $Label 'end'
 }
 function Run-Automated {
     $initial=State
@@ -769,16 +793,16 @@ function Run-Automated {
     $nav=@('held_swipe','committed_swipes')
     $player=@('player_cycles','held_player')
     Run-ExperimentPass 'base' 'base_a' $all
-    Run-ExperimentPass 'hidden-native' 'hidden_native' $nav
-    Run-ExperimentPass 'lifecycle' 'lifecycle' $nav
+    Run-ExperimentPass 'player-prep' 'player_prep' $player
+    Run-ExperimentPass 'player-paint' 'player_paint' $player
+    Run-ExperimentPass 'player-focused' 'player_focused' $player
     Run-ExperimentPass 'local-colors' 'local_colors' $nav
-    Run-ExperimentPass 'animation' 'animation' $player
-    Run-ExperimentPass 'combined' 'combined_a' $all
+    Run-ExperimentPass 'refined' 'refined_a' $all
     Run-ExperimentPass 'base' 'base_b' $all
-    Run-ExperimentPass 'combined' 'combined_b' $all
+    Run-ExperimentPass 'refined' 'refined_b' $all
     # Separate attribution runs: not included in unprofiled comparisons.
     Run-ExperimentPass 'base' 'profile_base' @('committed_swipes','held_player') -WithCpuProfile
-    Run-ExperimentPass 'combined' 'profile_combined' @('committed_swipes','held_player') -WithCpuProfile
+    Run-ExperimentPass 'refined' 'profile_refined' @('committed_swipes','held_player') -WithCpuProfile
 }
 # Pure privacy regression test; runs without Spotify or Windows APIs.
 if ($SelfTest) {
@@ -858,7 +882,7 @@ finally {
     $validCount=@($script:Results.ToArray() | Where-Object {$_.valid}).Count
     $allPassed=(!$script:Failure -and $validCount -eq $script:ExpectedPhases -and $script:Results.Count -eq $script:ExpectedPhases)
     if (!$allPassed) {Warn 'BENCHMARKS_INCOMPLETE'}
-    Save-Json @{utility=$Version;expected_phases=$script:ExpectedPhases;recorded_phases=$script:Results.Count;valid_phases=$validCount;benchmark_complete=$allPassed;failure=$script:Failure;reload_failure=$script:ReloadFailure;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=($script:Launched -and !$shutdown.debug_listener_closed);spotify_shutdown=$shutdown;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','base_a/base_b are identical instrumented R4 control runs; combined_a/combined_b test candidate with same instrumentation. Hidden-native is diagnostic-only and excluded from combined.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
+    Save-Json @{utility=$Version;expected_phases=$script:ExpectedPhases;recorded_phases=$script:Results.Count;valid_phases=$validCount;benchmark_complete=$allPassed;failure=$script:Failure;reload_failure=$script:ReloadFailure;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=($script:Launched -and !$shutdown.debug_listener_closed);spotify_shutdown=$shutdown;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','base_a/base_b are identical instrumented R4 controls; refined_a/refined_b combine previous CSS/lifecycle candidates with player preparation and paint optimization. The original animation is retained. Player prep and paint are tested separately and together.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','pass-memory records process totals and renderer heap before and after attempted GC outside measured phases; compare natural and retained memory separately. No GC during benchmarks.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
     Compress-Archive -Path (Join-Path $script:Out '*') -DestinationPath ($base+'.zip') -CompressionLevel Optimal
     if (Test-Path ($base+'.zip')) {
         Write-Host "Report saved: $base.zip" -ForegroundColor Green

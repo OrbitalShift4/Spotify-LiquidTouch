@@ -9,7 +9,8 @@ function replace(s,a,b){if(s.split(a).length!==2)throw Error('R4 source mismatch
 const probe=fs.readFileSync(path.join(__dirname,'probe.js'),'utf8');
 function build(variant='base'){
  let js=base.javascript,css='';
- const has=(...names)=>names.includes(variant)||variant==='combined';
+ const groups={combined:['state','catalog','lifecycle','local-colors','animation'],'player-focused':['player-prep','player-paint'],refined:['state','catalog','lifecycle','local-colors','player-prep','player-paint']};
+ const has=(...names)=>names.some(name=>name===variant || groups[variant]?.includes(name));
  if(has('state','lifecycle')){
   // A speculative incoming preview is detached until it is complete. Its own
   // render must not toggle the real native page or invalidate global selectors.
@@ -62,8 +63,48 @@ function build(variant='base'){
     }
 `+js.slice(b);
  }
+ if(has('player-prep')){
+  // Hidden search results are measured immediately when shown (queueLiveSearch).
+  // Avoid forcing a style/layout flush against an invisible panel during modal entry.
+  js=replace(js,"const panel=this.$('lt-search-preview');if(!panel?.isConnected)return;","const panel=this.$('lt-search-preview');if(!panel?.isConnected || panel.hidden)return;");
+  js=replace(js,"panel.style.setProperty('--lt-preview-room',room+'px');panel.dataset.noRoom=String(room<64);","if(panel.style.getPropertyValue('--lt-preview-room')!==room+'px')panel.style.setProperty('--lt-preview-room',room+'px');if(panel.dataset.noRoom!==String(room<64))panel.dataset.noRoom=String(room<64);");
+  js=replace(js,"this.quickOpen=show;this.$('lt-quick-search').hidden=!show;document.body.dataset.ltQuick=String(show);","this.quickOpen=show;const quick=this.$('lt-quick-search');if(quick.hidden===show)quick.hidden=!show;if(document.body.dataset.ltQuick!==String(show))document.body.dataset.ltQuick=String(show);");
+  js=replace(js,"hideSearchPreview(){clearTimeout(this.searchDebounce);this.$('lt-search-preview').hidden=true;this.liveSearchToken++;}","hideSearchPreview(){clearTimeout(this.searchDebounce);const panel=this.$('lt-search-preview');if(!panel.hidden)panel.hidden=true;this.liveSearchToken++;}");
+  js=replace(js,"document.body.dataset.ltHistoryKeyboard=String(Boolean(history));\n      keyboard.classList.toggle('lt-history-keyboard',Boolean(history));\n      const changed=this.$('lt-keyboard').hidden===show;\n      this.$(\"lt-keyboard\").hidden = !show;","if(document.body.dataset.ltHistoryKeyboard!==String(Boolean(history)))document.body.dataset.ltHistoryKeyboard=String(Boolean(history));\n      if(keyboard.classList.contains('lt-history-keyboard')!==Boolean(history))keyboard.classList.toggle('lt-history-keyboard',Boolean(history));\n      const changed=keyboard.hidden===show;\n      if(changed)keyboard.hidden=!show;");
+  js=replace(js,"document.body.dataset.ltKeyboard = String(show);\n      this.shell.querySelector('[data-action=\"keyboard\"]').setAttribute(\"aria-expanded\", String(show));","if(document.body.dataset.ltKeyboard!==String(show))document.body.dataset.ltKeyboard=String(show);\n      const toggle=this.shell.querySelector('[data-action=\"keyboard\"]');if(toggle.getAttribute('aria-expanded')!==String(show))toggle.setAttribute('aria-expanded',String(show));");
+  js=replace(js,"else this.historyPage.style.removeProperty('--lt-history-keyboard-height');","else if(this.historyPage.style.getPropertyValue('--lt-history-keyboard-height'))this.historyPage.style.removeProperty('--lt-history-keyboard-height');");
+  // Keep all three close calls and cancellation/focus/history logic; make redundant writes inert.
+  js=replace(js,"this.nowPlaying.dataset.lyrics=String(enabled);this.$('lt-lyrics-panel').hidden=!enabled;this.lastLyricsLayout=enabled;","if(this.nowPlaying.dataset.lyrics!==String(enabled))this.nowPlaying.dataset.lyrics=String(enabled);const panel=this.$('lt-lyrics-panel');if(panel.hidden===enabled)panel.hidden=!enabled;this.lastLyricsLayout=enabled;");
+  js=replace(js,"b?.setAttribute('aria-pressed',String(enabled));","if(b && b.getAttribute('aria-pressed')!==String(enabled))b.setAttribute('aria-pressed',String(enabled));");
+  js=replace(js,"this.nowPlaying.style.clipPath=progress>=.9999 ? '' : `inset(${offset}px 0 0 0)`;","const clip=progress>=.9999 ? '' : `inset(${offset}px 0 0 0)`;if(this.nowPlaying.style.clipPath!==clip)this.nowPlaying.style.clipPath=clip;");
+  js=replace(js,"this.motionAnimations.get(target)?.cancel();target.style.transform=progress>=.9999 ? '' : `translate3d(0,${offset}px,0)`;","this.motionAnimations.get(target)?.cancel();if(progress<.9999)target.style.transform=`translate3d(0,${offset}px,0)`;else if(target.style.transform)target.style.transform='';");
+  // Unchanged textContent setters replace text nodes and trigger mutation observers.
+  // Preserve all labels, timing state, seek restrictions and live lyric updates.
+  js=replace(js,"this.$('lt-timing-value').textContent=offset ? `${(Math.abs(offset)/1000).toFixed(2)} s ${offset>0 ? 'earlier' : 'later'}` : 'Original timing';","this.setText('lt-timing-value',offset ? `${(Math.abs(offset)/1000).toFixed(2)} s ${offset>0 ? 'earlier' : 'later'}` : 'Original timing');");
+  js=replace(js,"this.$('lt-timing-note').textContent='Saved for this recording.';","this.setText('lt-timing-note','Saved for this recording.');");
+  js=replace(js,"this.$('lt-timing-help').textContent=this.matchLyricLine ? 'Tap the line you hear now. This adjusts timing without moving playback.' : ready ? 'Lyrics late? Tap Earlier. Or choose Match a line, then tap the line you hear.' : 'Timing controls become available with synced lyrics.';","this.setText('lt-timing-help',this.matchLyricLine ? 'Tap the line you hear now. This adjusts timing without moving playback.' : ready ? 'Lyrics late? Tap Earlier. Or choose Match a line, then tap the line you hear.' : 'Timing controls become available with synced lyrics.');");
+  js=replace(js,"for(const action of ['lyricsEarlier','lyricsLater','lyricsTimingReset','lyricsMatchLine']){const button=this.nowPlaying.querySelector(`[data-action=\"${action}\"]`);button.disabled=!ready;}\n      this.nowPlaying.querySelector('[data-action=\"lyricsEarlier\"]').disabled=!ready || offset>=15000;\n      this.nowPlaying.querySelector('[data-action=\"lyricsLater\"]').disabled=!ready || offset<=-15000;","for(const action of ['lyricsEarlier','lyricsLater','lyricsTimingReset','lyricsMatchLine']){const button=this.nowPlaying.querySelector(`[data-action=\"${action}\"]`),disabled=!ready || action==='lyricsEarlier' && offset>=15000 || action==='lyricsLater' && offset<=-15000;if(button.disabled!==disabled)button.disabled=disabled;}");
+  js=replace(js,"this.nowPlaying.querySelector('[data-action=\"lyricsMatchLine\"]').setAttribute('aria-pressed',String(Boolean(this.matchLyricLine)));","const match=this.nowPlaying.querySelector('[data-action=\"lyricsMatchLine\"]');if(match.getAttribute('aria-pressed')!==String(Boolean(this.matchLyricLine)))match.setAttribute('aria-pressed',String(Boolean(this.matchLyricLine)));");
+  js=replace(js,"if(this.matchLyricLine)this.$('lt-lyrics-status').textContent='Tap the line you hear now to match timing.';\n      else if(this.lyricState==='ready')this.$('lt-lyrics-status').textContent=(this.lyricTimed ? '' : 'Text-only lyrics \u00b7 seeking unavailable');","if(this.matchLyricLine)this.setText('lt-lyrics-status','Tap the line you hear now to match timing.');\n      else if(this.lyricState==='ready')this.setText('lt-lyrics-status',this.lyricTimed ? '' : 'Text-only lyrics \u00b7 seeking unavailable');");
+  js=replace(js,"b.disabled=!this.lyricTimed || !line || line.at<0 || !this.matchLyricLine && this.seek.disabled;if(line)b.setAttribute('aria-label',`${this.matchLyricLine ? 'Match current playback to' : 'Seek to '+time(line.at-offset)+':'} ${line.text}`);","const disabled=!this.lyricTimed || !line || line.at<0 || !this.matchLyricLine && this.seek.disabled;if(b.disabled!==disabled)b.disabled=disabled;if(line){const label=`${this.matchLyricLine ? 'Match current playback to' : 'Seek to '+time(line.at-offset)+':'} ${line.text}`;if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);}");
+ }
+ if(has('player-paint')){
+  // Visibility alone is not a media-metadata/control change. All controls remain
+  // painted while closed; paintPlaybackProgress already updates the open seek bar.
+  // Preserve explicit signature invalidations for preference/utility changes.
+  js=replace(js,"artistKeys,m.artist_uri,this.nowPlaying.open]);","artistKeys,m.artist_uri]);const visibilityChanged=this.lastPlayerVisibility!==this.nowPlaying.open;this.lastPlayerVisibility=this.nowPlaying.open;");
+  js=replace(js,"subtitle:artist,image},playing,progress);\n        return;","subtitle:artist,image,...(visibilityChanged ? {artistLinks:this.currentPlayingEntry?.artistLinks} : {})},playing,progress);\n        return;");
+ }
+ if(variant==='refined'){
+  // Keep identical route behaviour but avoid writes to already-correct page chrome.
+  js=replace(js,"this.browse.hidden=!kind;","if(this.browse.hidden===Boolean(kind))this.browse.hidden=!kind;");
+  js=replace(js,"this.$(\"lt-page-title\").textContent = this.libraryOpen ? \"Your Library\" : path === \"/\" ? \"Home\" : path.startsWith(\"/queue\") ? \"Queue\" : path.startsWith(\"/search\") ? \"Search\" : \"Your music\";","this.setText(\"lt-page-title\",this.libraryOpen ? \"Your Library\" : path === \"/\" ? \"Home\" : path.startsWith(\"/queue\") ? \"Queue\" : path.startsWith(\"/search\") ? \"Search\" : \"Your music\");");
+  js=replace(js,"this.$(\"lt-heading\").hidden = tab === \"search\";\n      this.$(\"lt-search-form\").hidden = tab !== \"search\";","const heading=this.$(\"lt-heading\"),form=this.$(\"lt-search-form\");if(heading.hidden!==(tab===\"search\"))heading.hidden=tab===\"search\";if(form.hidden!==(tab!==\"search\"))form.hidden=tab!==\"search\";");
+  js=replace(js,"if (node.dataset.action === tab) node.setAttribute(\"aria-current\", \"page\");\n        else node.removeAttribute(\"aria-current\");","if(node.dataset.action===tab){if(node.getAttribute(\"aria-current\")!==\"page\")node.setAttribute(\"aria-current\",\"page\");}\n        else if(node.hasAttribute(\"aria-current\"))node.removeAttribute(\"aria-current\");");
+ }
  // Hidden native suppression: diagnostic only, never combined by default.
  if(variant==='hidden-native')css+='\nbody.lt-active[data-lt-custom-page]:not([data-lt-custom-page=""]):not([data-lt-native-modal="true"])[data-lt-gesture="tab"] [data-lt-native="main"]{content-visibility:hidden!important;}\n';
+ js=replace(js,'dialog.showModal();if(dialog!==this.nowPlaying)this.animateSurface(dialog);',"if(dialog===this.nowPlaying)ltExperimentStep('playerShowModal',()=>dialog.showModal());else dialog.showModal();if(dialog!==this.nowPlaying)this.animateSurface(dialog);");
  js=replace(js,'  let cancelled = false, booting = false, startupTimer, statusNode, controller;',probe+'\n  let cancelled = false, booting = false, startupTimer, statusNode, controller;');
  return {js,css};
 }
