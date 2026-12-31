@@ -1,24 +1,22 @@
-# LiquidTouch Renderer Experiment 1.1.1 — Windows PowerShell 5.1 / PowerShell 7
+# LiquidTouch Renderer Experiment 1.1.2 — Windows PowerShell 5.1 / PowerShell 7
 # Run without administrator rights. No installation, downloads or credentials.
 # Read this file before running. Only sanitized statistics are written to the ZIP.
 # Usage: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\LiquidTouch-Renderer-Experiment.ps1
-# Options: -SelfTest; -SyncFolder "G:\My Drive\LiquidTouch Diagnostics"; -LocalOnly. No persistent update.
+# Options: -SelfTest (pure privacy checks, no Spotify). No persistent update.
 # Results: Desktop/LiquidTouch-Renderer-Experiment-YYYYMMDD-HHMMSS.zip (TEMP if no desktop).
 # Automated tests: normally several minutes, longer on slow machines. Do not interact.
 # Audible double beep before action prompts; completion has a distinct triple beep.
 # Trace data is summarized in memory; no raw trace is written. No data is uploaded.
 # A native comparison retains the installed Spicetify theme and other extensions.
 # At completion the diagnostic Spotify instance closes completely and is not relaunched.
-# If a Google Drive sync root is detected, the final ZIP is copied and verified automatically.
-# Drive for desktop must be installed, signed in and syncing for cloud upload.
 # If canceled/crashed: quit and restart Spotify normally; this restores page-only changes.
 # References: https://spicetify.app/docs/development/spotify-cli-flags
 # https://chromedevtools.github.io/devtools-protocol/
 [CmdletBinding()]
-param([switch]$SelfTest,[string]$SyncFolder,[switch]$LocalOnly)
+param([switch]$SelfTest)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$Version = '1.1.1-renderer-experiment'
+$Version = '1.1.2-renderer-experiment'
 $ExpectedBuild = '2026-12-04-alpha.3.r4'
 $script:Socket = $null
 $script:NextId = 0
@@ -579,52 +577,6 @@ function Close-ExperimentSpotify {
     if (!$closed -or !$listenerClosed) {Warn 'SPOTIFY_AUTO_CLOSE_NOT_CONFIRMED'}
     return @{attempted=$true;closed=$closed;forced=$forced;debug_listener_closed=$listenerClosed}
 }
-# A sync client owns authentication and network transfer; no tokens, API keys,
-# share-link changes, or direct network uploads are performed by this utility.
-function Resolve-SyncFolder {
-    if ($LocalOnly) {return $null}
-    $choice=$SyncFolder
-    if (!$choice) {
-        $roots=@()
-        foreach ($d in @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue)) {
-            try {$r=Join-Path $d.Root 'My Drive';if (Test-Path -LiteralPath $r -PathType Container) {$roots+=$r}} catch {}
-        }
-        foreach ($r in @((Join-Path $env:USERPROFILE 'My Drive'),(Join-Path $env:USERPROFILE 'Google Drive\My Drive'))) {if (Test-Path -LiteralPath $r -PathType Container) {$roots+=$r}}
-        $roots=@($roots | Sort-Object -Unique)
-        if ($roots.Count -eq 1) {
-            $choice=Join-Path $roots[0] 'LiquidTouch Diagnostics'
-            Write-Host "Automatic Drive destination: $choice" -ForegroundColor Cyan
-        } else {
-            Write-Host 'Google Drive for desktop must be signed in. If using Dropbox, enter its synced directory instead.'
-            if ($roots.Count) {Write-Host ('Detected Drive roots: '+($roots -join '; '))}
-            $choice=Read-DiagnosticAction 'Enter the synced report folder path (or Enter for local-only)'
-        }
-    }
-    if ([string]::IsNullOrWhiteSpace($choice)) {return $null}
-    try {
-        $choice=$choice.Trim().Trim('"')
-        $choice=[IO.Path]::GetFullPath($choice)
-        if (!(Test-Path -LiteralPath $choice -PathType Container)) {[void](New-Item -ItemType Directory -Path $choice -Force)}
-        if (!(Test-Path -LiteralPath $choice -PathType Container)) {throw 'SYNC_FOLDER_UNAVAILABLE'}
-        return $choice
-    } catch {Write-Host 'Sync folder unavailable; the Desktop ZIP will still be saved.' -ForegroundColor Yellow;Warn 'SYNC_FOLDER_UNAVAILABLE';return $null}
-}
-function Copy-ToSyncFolder([string]$Zip,[string]$Folder) {
-    if (!$Folder) {return $false}
-    $target=Join-Path $Folder ([IO.Path]::GetFileName($Zip))
-    $temp=$target+'.partial-'+[Guid]::NewGuid().ToString('N')
-    try {
-        if (Test-Path -LiteralPath $target) {throw 'SYNC_TARGET_ALREADY_EXISTS'}
-        Copy-Item -LiteralPath $Zip -Destination $temp -ErrorAction Stop
-        if ((Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash) {throw 'SYNC_COPY_HASH_MISMATCH'}
-        [IO.File]::Move($temp,$target)
-        Write-Host "Verified copy queued for cloud sync: $target" -ForegroundColor Green
-        return $true
-    } catch {
-        Write-Host 'Sync copy failed; your original Desktop ZIP is safe.' -ForegroundColor Yellow
-        return $false
-    } finally {if (Test-Path -LiteralPath $temp) {Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue}}
-}
 function Restore-Page {
     if ($script:Removed -and $script:Socket -and $script:Socket.State -eq 'Open') {
         try {
@@ -773,12 +725,11 @@ if ($SelfTest) {
 }
 if ($env:OS -ne 'Windows_NT') {throw 'Run this utility on Windows, using Windows PowerShell or PowerShell 7.'}
 Write-Host "LiquidTouch Renderer Experiment $Version" -ForegroundColor Cyan
-Write-Host 'No administrator rights needed. The final ZIP can be copied to your signed-in cloud-sync folder automatically.'
+Write-Host 'Local-only diagnostic. No upload takes place. No administrator rights needed.'
 Write-Host 'The report contains hardware names, driver/version information, numeric performance metrics and process/thread IDs.'
 Write-Host 'It does not collect screenshots, track titles, credentials, cookies, storage, raw traces or command-line arguments.'
 $confirm=Read-DiagnosticAction 'Generate a report? [Y/N]'
 if ($confirm -notmatch '^(y|yes)$') {exit 0}
-$resolvedSync=Resolve-SyncFolder
 $base=Join-Path ([Environment]::GetFolderPath('Desktop')) ("LiquidTouch-Renderer-Experiment-"+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 if (!(Test-Path -LiteralPath (Split-Path $base))) {$base=Join-Path $env:TEMP ("LiquidTouch-Renderer-Experiment-"+(Get-Date -Format 'yyyyMMdd-HHmmss'))}
 $script:Out=$base+'-work';New-Item -ItemType Directory -Path $script:Out | Out-Null
@@ -827,16 +778,12 @@ finally {
     $gmFile=Join-Path $script:Out 'gpu-memory.csv'
     if (!(Test-Path $gmFile) -or @(Get-Content -LiteralPath $gmFile -TotalCount 2).Count -lt 2) {Warn 'NO_GPU_MEMORY_SAMPLES'}
     Save-Json @($script:Results.ToArray()) 'benchmarks.json'
-    Save-Json @{utility=$Version;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=($script:Launched -and !$shutdown.debug_listener_closed);spotify_shutdown=$shutdown;sync_folder_requested=[bool]$resolvedSync;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','base_a/base_b are identical instrumented R4 control runs; combined_a/combined_b test candidate with same instrumentation. Hidden-native is diagnostic-only and excluded from combined.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
+    Save-Json @{utility=$Version;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=($script:Launched -and !$shutdown.debug_listener_closed);spotify_shutdown=$shutdown;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','base_a/base_b are identical instrumented R4 control runs; combined_a/combined_b test candidate with same instrumentation. Hidden-native is diagnostic-only and excluded from combined.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
     Compress-Archive -Path (Join-Path $script:Out '*') -DestinationPath ($base+'.zip') -CompressionLevel Optimal
     if (Test-Path ($base+'.zip')) {
         Write-Host "Report saved: $base.zip" -ForegroundColor Green
         Remove-Item -LiteralPath $script:Out -Recurse -Force
-        if ($resolvedSync) {
-            $synced=Copy-ToSyncFolder ($base+'.zip') $resolvedSync
-            if ($synced) {Write-Host 'No manual upload needed if your sync client is online. Tell ChatGPT to check Drive.'}
-            else {Write-Host 'Upload the Desktop ZIP manually if the sync destination failed.'}
-        } else {Write-Host 'No sync folder selected. Upload the Desktop ZIP to ChatGPT.'}
+        Write-Host 'Transfer the ZIP manually to your trusted PC and upload it to ChatGPT when ready.'
     } else {Write-Host "ZIP failed; sanitized files remain at $script:Out"}
     if ($shutdown.attempted -and (!$shutdown.closed -or !$shutdown.debug_listener_closed)) {
         Write-Host 'Automatic Spotify closure could not be confirmed. Quit Spotify fully if still running.' -ForegroundColor Yellow
