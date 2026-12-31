@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "app": "LiquidTouch",
-  "version": "2.0.0-alpha.4",
-  "revision": 2,
-  "build": "2026-12-31-alpha.4.r2-renderer",
+  "version": "2.0.0-alpha.3",
+  "revision": 4,
+  "build": "2026-12-04-alpha.3.r4",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.4-r2.json",
-  "sha256": "6076c3b673c3801e7ddec4cfbf9b04a7c15a088d3746e995c77005e6c1bda25d",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r4.json",
+  "sha256": "7abfa1efb8b38b17dd29e4c1bab5e68bdd8a73008a48b543884a2028de98af64",
   "summary": [
-    "Single-page swipes and lighter glass during transitions; full glass restored immediately afterward.",
-    "Bounded detached pages, smaller initial card batches and artwork caches; all content remains accessible.",
-    "Original Spotify/Spicetify integration, settings and update channel retained."
+    "Queue drag and Move use the revisioned queue exposed by Spotify desktop.",
+    "Queue playback uses Spotify’s existing occurrences and stays in the current context.",
+    "Queue taps survive background refreshes and feedback stays visible while scrolling."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
