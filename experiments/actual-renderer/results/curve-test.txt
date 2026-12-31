@@ -1,0 +1,72 @@
+1024 600 base 0.25 {
+  clip: 'inset(450px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 450)'
+}
+1024 600 base 0.5 {
+  clip: 'inset(300px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 300)'
+}
+1024 600 base 0.75 {
+  clip: 'inset(150px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 150)'
+}
+1024 600 animation 0.25 {
+  clip: 'inset(450px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 450)'
+}
+1024 600 animation 0.5 {
+  clip: 'inset(300px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 300)'
+}
+1024 600 animation 0.75 {
+  clip: 'inset(150px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 150)'
+}
+600 1024 base 0.25 {
+  clip: 'inset(768px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 768)'
+}
+600 1024 base 0.5 {
+  clip: 'inset(512px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 512)'
+}
+600 1024 base 0.75 {
+  clip: 'inset(256px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 256)'
+}
+600 1024 animation 0.25 {
+  clip: 'inset(768px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 768)'
+}
+600 1024 animation 0.5 {
+  clip: 'inset(512px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 512)'
+}
+600 1024 animation 0.75 {
+  clip: 'inset(256px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 256)'
+}
+1123 657 base 0.25 {
+  clip: 'inset(492.75px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 492.75)'
+}
+1123 657 base 0.5 {
+  clip: 'inset(328.5px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 328.5)'
+}
+1123 657 base 0.75 {
+  clip: 'inset(164.25px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 164.25)'
+}
+1123 657 animation 0.25 {
+  clip: 'inset(492.75px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 492.75)'
+}
+1123 657 animation 0.5 {
+  clip: 'inset(328.5px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 328.5)'
+}
+1123 657 animation 0.75 {
+  clip: 'inset(164.25px 0px 0px)',
+  transform: 'matrix(1, 0, 0, 1, 0, 164.25)'
+}

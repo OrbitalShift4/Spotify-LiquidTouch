@@ -1,0 +1,3845 @@
+[
+  {
+    "v": "base",
+    "i": 0,
+    "held": {
+      "elapsed": 2077,
+      "task_ms": 708.0669999999999,
+      "style_ms": 90.79799999999999,
+      "layout_ms": 5.714000000000004,
+      "frame": {
+        "count": 103,
+        "p95": 33.30000000000018,
+        "p99": 66.69999999999982
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 19,
+            "total_ms": 23.90000000037253,
+            "max_ms": 6.900000000372529
+          },
+          "syncNavigation": {
+            "calls": 2,
+            "total_ms": 9.200000001117587,
+            "max_ms": 6.900000000372529
+          },
+          "renderBrowse:preview": {
+            "calls": 1,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "previewView": {
+            "calls": 1,
+            "total_ms": 0.6999999992549419,
+            "max_ms": 0.6999999992549419
+          },
+          "drawPagePreview": {
+            "calls": 17,
+            "total_ms": 38.500000001862645,
+            "max_ms": 13.599999999627471
+          },
+          "render": {
+            "calls": 4,
+            "total_ms": 21.400000002235174,
+            "max_ms": 8.200000001117587
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 71
+        },
+        "builds": 4,
+        "reuses": 0,
+        "nativeScans": 4,
+        "ready": true
+      }
+    },
+    "committed": {
+      "elapsed": 3256,
+      "task_ms": 1247.2340000000002,
+      "style_ms": 218.93800000000002,
+      "layout_ms": 135.265,
+      "frame": {
+        "count": 162,
+        "p95": 33.30000000000018,
+        "p99": 116.70000000000073
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 4,
+            "total_ms": 9.199999999254942,
+            "max_ms": 8.400000000372529
+          },
+          "placeNavigation": {
+            "calls": 30,
+            "total_ms": 23.999999998137355,
+            "max_ms": 2.899999998509884
+          },
+          "syncNavigation": {
+            "calls": 10,
+            "total_ms": 3.900000000372529,
+            "max_ms": 1.200000001117587
+          },
+          "renderBrowse:preview": {
+            "calls": 2,
+            "total_ms": 7.100000001490116,
+            "max_ms": 6.700000001117587
+          },
+          "previewView": {
+            "calls": 2,
+            "total_ms": 8.900000000372529,
+            "max_ms": 8.5
+          },
+          "drawPagePreview": {
+            "calls": 20,
+            "total_ms": 59.600000001490116,
+            "max_ms": 24.300000000745058
+          },
+          "render": {
+            "calls": 7,
+            "total_ms": 37.40000000409782,
+            "max_ms": 8.5
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 7.800000000745058,
+            "max_ms": 6
+          },
+          "setPlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.30000000074505806,
+            "max_ms": 0.30000000074505806
+          },
+          "queueCatalogRefresh": {
+            "calls": 3,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "renderBrowse": {
+            "calls": 2,
+            "total_ms": 81,
+            "max_ms": 73.30000000074506
+          },
+          "routeChanged": {
+            "calls": 2,
+            "total_ms": 91.99999999813735,
+            "max_ms": 80.19999999925494
+          },
+          "settlePageGesture": {
+            "calls": 2,
+            "total_ms": 200.59999999962747,
+            "max_ms": 116
+          },
+          "measureNativeLayout": {
+            "calls": 2,
+            "total_ms": 0.10000000149011612,
+            "max_ms": 0.10000000149011612
+          },
+          "collectNativeEntities": {
+            "calls": 4,
+            "total_ms": 47.5,
+            "max_ms": 15.900000000372529
+          },
+          "captureNativeCatalog": {
+            "calls": 2,
+            "total_ms": 66.79999999888241,
+            "max_ms": 34.899999998509884
+          },
+          "updateLayoutMetrics": {
+            "calls": 2,
+            "total_ms": 0.2000000011175871,
+            "max_ms": 0.10000000149011612
+          },
+          "refreshNative": {
+            "calls": 2,
+            "total_ms": 67.20000000111759,
+            "max_ms": 35.100000001490116
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 6,
+        "ready": true
+      }
+    },
+    "player": {
+      "elapsed": 2085,
+      "task_ms": 1270.2169999999996,
+      "style_ms": 206.165,
+      "layout_ms": 78.94500000000002,
+      "frame": {
+        "count": 119,
+        "p95": 100,
+        "p99": 116.70000000000073
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 5,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 6,
+            "total_ms": 1.699999999254942,
+            "max_ms": 1.199999999254942
+          },
+          "syncNavigation": {
+            "calls": 6,
+            "total_ms": 1.800000000745058,
+            "max_ms": 1.199999999254942
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 1.400000000372529,
+            "max_ms": 0.900000000372529
+          },
+          "setPlayerReveal": {
+            "calls": 20,
+            "total_ms": 6.999999998137355,
+            "max_ms": 3.5
+          },
+          "render": {
+            "calls": 5,
+            "total_ms": 56.500000001862645,
+            "max_ms": 15.300000000745058
+          },
+          "applyLyricsLayout": {
+            "calls": 2,
+            "total_ms": 22.90000000037253,
+            "max_ms": 21.800000000745058
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 102.5,
+            "max_ms": 102.5
+          },
+          "animatePlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0.2000000011175871,
+            "max_ms": 0.2000000011175871
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 33.69999999925494,
+            "max_ms": 21.399999998509884
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 39.29999999888241,
+            "max_ms": 39.29999999888241
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 1.300000000745058,
+            "max_ms": 1.300000000745058
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 40.80000000074506,
+            "max_ms": 40.80000000074506
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 7,
+        "ready": true
+      }
+    },
+    "vertical": {
+      "elapsed": 2430,
+      "task_ms": 788.5589999999997,
+      "style_ms": 119.33899999999997,
+      "layout_ms": 35.03200000000001,
+      "frame": {
+        "count": 107,
+        "p95": 50,
+        "p99": 66.70000000000073
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 130,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 4,
+            "total_ms": 3.099999999627471,
+            "max_ms": 2.5
+          },
+          "syncNavigation": {
+            "calls": 4,
+            "total_ms": 3.099999999627471,
+            "max_ms": 2.5
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 2,
+            "max_ms": 1.099999999627471
+          },
+          "setPlayerReveal": {
+            "calls": 25,
+            "total_ms": 7.300000000745058,
+            "max_ms": 2.699999999254942
+          },
+          "render": {
+            "calls": 6,
+            "total_ms": 31.400000002235174,
+            "max_ms": 8.200000001117587
+          },
+          "applyLyricsLayout": {
+            "calls": 1,
+            "total_ms": 0.2000000011175871,
+            "max_ms": 0.2000000011175871
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 78.19999999925494,
+            "max_ms": 78.19999999925494
+          },
+          "animatePlayerReveal": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 16.900000002235174,
+            "max_ms": 10.700000001117587
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 20.100000001490116,
+            "max_ms": 20.100000001490116
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 20.300000000745058,
+            "max_ms": 20.300000000745058
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 8,
+        "ready": true
+      }
+    }
+  },
+  {
+    "v": "combined",
+    "i": 0,
+    "held": {
+      "elapsed": 2180,
+      "task_ms": 713.7439999999999,
+      "style_ms": 98.177,
+      "layout_ms": 11.755999999999995,
+      "frame": {
+        "count": 85,
+        "p95": 83.30000000000018,
+        "p99": 83.40000000000009
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 2,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "placeNavigation": {
+            "calls": 19,
+            "total_ms": 7.5,
+            "max_ms": 1.800000000745058
+          },
+          "syncNavigation": {
+            "calls": 2,
+            "total_ms": 1.299999998882413,
+            "max_ms": 1.099999999627471
+          },
+          "renderBrowse:preview": {
+            "calls": 1,
+            "total_ms": 0.40000000037252903,
+            "max_ms": 0.40000000037252903
+          },
+          "previewView": {
+            "calls": 1,
+            "total_ms": 1.099999999627471,
+            "max_ms": 1.099999999627471
+          },
+          "drawPagePreview": {
+            "calls": 17,
+            "total_ms": 15.799999998882413,
+            "max_ms": 7.5
+          },
+          "render": {
+            "calls": 4,
+            "total_ms": 17.899999998509884,
+            "max_ms": 6.5
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 71
+        },
+        "builds": 4,
+        "reuses": 0,
+        "nativeScans": 4,
+        "ready": true
+      }
+    },
+    "committed": {
+      "elapsed": 3521,
+      "task_ms": 1205.255,
+      "style_ms": 241.32999999999998,
+      "layout_ms": 160.04600000000002,
+      "frame": {
+        "count": 162,
+        "p95": 50,
+        "p99": 100
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 4,
+            "total_ms": 8.199999997392297,
+            "max_ms": 7.099999999627471
+          },
+          "placeNavigation": {
+            "calls": 30,
+            "total_ms": 12.400000002235174,
+            "max_ms": 3.400000000372529
+          },
+          "syncNavigation": {
+            "calls": 10,
+            "total_ms": 6.000000001862645,
+            "max_ms": 1.299999998882413
+          },
+          "renderBrowse:preview": {
+            "calls": 2,
+            "total_ms": 4.800000000745058,
+            "max_ms": 4.800000000745058
+          },
+          "previewView": {
+            "calls": 2,
+            "total_ms": 5.900000000372529,
+            "max_ms": 5.699999999254942
+          },
+          "drawPagePreview": {
+            "calls": 20,
+            "total_ms": 27.799999997019768,
+            "max_ms": 16.59999999962747
+          },
+          "render": {
+            "calls": 7,
+            "total_ms": 30.499999998137355,
+            "max_ms": 5.900000000372529
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 15.700000001117587,
+            "max_ms": 12.400000000372529
+          },
+          "setPlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "queueCatalogRefresh": {
+            "calls": 6,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "renderBrowse": {
+            "calls": 2,
+            "total_ms": 151.7000000011176,
+            "max_ms": 148.80000000074506
+          },
+          "routeChanged": {
+            "calls": 2,
+            "total_ms": 166.30000000074506,
+            "max_ms": 162.5
+          },
+          "settlePageGesture": {
+            "calls": 2,
+            "total_ms": 249.40000000037253,
+            "max_ms": 168.09999999962747
+          },
+          "measureNativeLayout": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 4,
+            "total_ms": 76.5,
+            "max_ms": 38.19999999925494
+          },
+          "captureNativeCatalog": {
+            "calls": 2,
+            "total_ms": 90.5,
+            "max_ms": 57.19999999925494
+          },
+          "updateLayoutMetrics": {
+            "calls": 2,
+            "total_ms": 4.5,
+            "max_ms": 3.400000000372529
+          },
+          "refreshNative": {
+            "calls": 2,
+            "total_ms": 95,
+            "max_ms": 60.59999999962747
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 6,
+        "ready": true
+      }
+    },
+    "player": {
+      "elapsed": 2136,
+      "task_ms": 1483.123,
+      "style_ms": 207.42899999999997,
+      "layout_ms": 89.033,
+      "frame": {
+        "count": 66,
+        "p95": 116.69999999999891,
+        "p99": 266.60000000000036
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 5,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 6,
+            "total_ms": 7.399999996647239,
+            "max_ms": 5.900000000372529
+          },
+          "syncNavigation": {
+            "calls": 6,
+            "total_ms": 7.399999996647239,
+            "max_ms": 5.900000000372529
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 1.0000000018626451,
+            "max_ms": 0.8000000007450581
+          },
+          "setPlayerReveal": {
+            "calls": 4,
+            "total_ms": 18.100000001490116,
+            "max_ms": 11.800000000745058
+          },
+          "render": {
+            "calls": 6,
+            "total_ms": 58.59999999962747,
+            "max_ms": 17.5
+          },
+          "applyLyricsLayout": {
+            "calls": 2,
+            "total_ms": 47.1999999973923,
+            "max_ms": 28.399999998509884
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 112.5,
+            "max_ms": 112.5
+          },
+          "animatePlayerReveal": {
+            "calls": 2,
+            "total_ms": 5.300000000745058,
+            "max_ms": 4.900000000372529
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 73.70000000111759,
+            "max_ms": 48.59999999962747
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 81.20000000111759,
+            "max_ms": 81.20000000111759
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 1.3999999985098839,
+            "max_ms": 1.3999999985098839
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 82.69999999925494,
+            "max_ms": 82.69999999925494
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 7,
+        "ready": true
+      }
+    },
+    "vertical": {
+      "elapsed": 2526,
+      "task_ms": 854.6199999999997,
+      "style_ms": 149.116,
+      "layout_ms": 57.45699999999998,
+      "frame": {
+        "count": 112,
+        "p95": 50,
+        "p99": 83.29999999999927
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 130,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 4,
+            "total_ms": 1.699999999254942,
+            "max_ms": 1.1000000014901161
+          },
+          "syncNavigation": {
+            "calls": 4,
+            "total_ms": 1.800000000745058,
+            "max_ms": 1.1000000014901161
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 2.5,
+            "max_ms": 1.800000000745058
+          },
+          "setPlayerReveal": {
+            "calls": 18,
+            "total_ms": 2.900000000372529,
+            "max_ms": 1.300000000745058
+          },
+          "render": {
+            "calls": 6,
+            "total_ms": 35.79999999888241,
+            "max_ms": 13.799999998882413
+          },
+          "applyLyricsLayout": {
+            "calls": 1,
+            "total_ms": 4.299999998882413,
+            "max_ms": 4.299999998882413
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 132.2999999988824,
+            "max_ms": 132.2999999988824
+          },
+          "animatePlayerReveal": {
+            "calls": 1,
+            "total_ms": 0.7000000011175871,
+            "max_ms": 0.7000000011175871
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 53.20000000111759,
+            "max_ms": 44.40000000037253
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 71,
+            "max_ms": 71
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 1.699999999254942,
+            "max_ms": 1.699999999254942
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 72.69999999925494,
+            "max_ms": 72.69999999925494
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 8,
+        "ready": true
+      }
+    }
+  },
+  {
+    "v": "hidden-native",
+    "i": 0,
+    "held": {
+      "elapsed": 2055,
+      "task_ms": 616.7439999999999,
+      "style_ms": 59.350000000000016,
+      "layout_ms": 5.211,
+      "frame": {
+        "count": 99,
+        "p95": 33.40000000000009,
+        "p99": 133.29999999999973
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 19,
+            "total_ms": 15.500000001862645,
+            "max_ms": 2.200000001117587
+          },
+          "syncNavigation": {
+            "calls": 2,
+            "total_ms": 2.800000002607703,
+            "max_ms": 2.200000001117587
+          },
+          "renderBrowse:preview": {
+            "calls": 1,
+            "total_ms": 0.30000000074505806,
+            "max_ms": 0.30000000074505806
+          },
+          "previewView": {
+            "calls": 1,
+            "total_ms": 0.900000000372529,
+            "max_ms": 0.900000000372529
+          },
+          "drawPagePreview": {
+            "calls": 17,
+            "total_ms": 30.800000000745058,
+            "max_ms": 7.099999999627471
+          },
+          "render": {
+            "calls": 4,
+            "total_ms": 25.5,
+            "max_ms": 11.599999999627471
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 71
+        },
+        "builds": 4,
+        "reuses": 0,
+        "nativeScans": 4,
+        "ready": true
+      }
+    },
+    "committed": {
+      "elapsed": 3216,
+      "task_ms": 1114.5550000000003,
+      "style_ms": 195.62300000000002,
+      "layout_ms": 99.25900000000001,
+      "frame": {
+        "count": 158,
+        "p95": 33.399999999999636,
+        "p99": 133.30000000000018
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 4,
+            "total_ms": 7.199999999254942,
+            "max_ms": 6.099999999627471
+          },
+          "placeNavigation": {
+            "calls": 30,
+            "total_ms": 25.299999995157123,
+            "max_ms": 2.199999999254942
+          },
+          "syncNavigation": {
+            "calls": 10,
+            "total_ms": 9.299999997019768,
+            "max_ms": 2.199999999254942
+          },
+          "renderBrowse:preview": {
+            "calls": 2,
+            "total_ms": 2.500000001862645,
+            "max_ms": 2.300000000745058
+          },
+          "previewView": {
+            "calls": 2,
+            "total_ms": 3.500000001862645,
+            "max_ms": 3.200000001117587
+          },
+          "drawPagePreview": {
+            "calls": 20,
+            "total_ms": 41.79999999888241,
+            "max_ms": 12.399999998509884
+          },
+          "render": {
+            "calls": 7,
+            "total_ms": 25.199999999254942,
+            "max_ms": 7.899999998509884
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 2.5,
+            "max_ms": 1.199999999254942
+          },
+          "setPlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.30000000074505806,
+            "max_ms": 0.30000000074505806
+          },
+          "queueCatalogRefresh": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "renderBrowse": {
+            "calls": 2,
+            "total_ms": 65.30000000074506,
+            "max_ms": 62.20000000111759
+          },
+          "routeChanged": {
+            "calls": 2,
+            "total_ms": 67.90000000037253,
+            "max_ms": 64.19999999925494
+          },
+          "settlePageGesture": {
+            "calls": 2,
+            "total_ms": 151.7999999988824,
+            "max_ms": 79.09999999962747
+          },
+          "measureNativeLayout": {
+            "calls": 2,
+            "total_ms": 0.5,
+            "max_ms": 0.40000000037252903
+          },
+          "collectNativeEntities": {
+            "calls": 4,
+            "total_ms": 45.19999999925494,
+            "max_ms": 14.700000001117587
+          },
+          "captureNativeCatalog": {
+            "calls": 2,
+            "total_ms": 65,
+            "max_ms": 40.40000000037253
+          },
+          "updateLayoutMetrics": {
+            "calls": 2,
+            "total_ms": 1.300000000745058,
+            "max_ms": 0.7000000011175871
+          },
+          "refreshNative": {
+            "calls": 2,
+            "total_ms": 66.90000000037253,
+            "max_ms": 41.30000000074506
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 6,
+        "ready": true
+      }
+    },
+    "player": {
+      "elapsed": 2227,
+      "task_ms": 1506.342,
+      "style_ms": 202.22400000000002,
+      "layout_ms": 66.34299999999999,
+      "frame": {
+        "count": 55,
+        "p95": 133.3000000000011,
+        "p99": 233.3000000000011
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 5,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "placeNavigation": {
+            "calls": 6,
+            "total_ms": 21.90000000037253,
+            "max_ms": 20.799999998882413
+          },
+          "syncNavigation": {
+            "calls": 6,
+            "total_ms": 22.90000000037253,
+            "max_ms": 21.699999999254942
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 1.5,
+            "max_ms": 1.199999999254942
+          },
+          "setPlayerReveal": {
+            "calls": 18,
+            "total_ms": 2,
+            "max_ms": 0.40000000037252903
+          },
+          "render": {
+            "calls": 5,
+            "total_ms": 39.70000000111759,
+            "max_ms": 14.200000001117587
+          },
+          "applyLyricsLayout": {
+            "calls": 2,
+            "total_ms": 14.299999998882413,
+            "max_ms": 13.199999999254942
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 70.90000000037253,
+            "max_ms": 70.90000000037253
+          },
+          "animatePlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.7999999988824129,
+            "max_ms": 0.7999999988824129
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0.10000000149011612,
+            "max_ms": 0.10000000149011612
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 67.3000000026077,
+            "max_ms": 55.70000000111759
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 70,
+            "max_ms": 70
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.6999999992549419,
+            "max_ms": 0.6999999992549419
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 70.80000000074506,
+            "max_ms": 70.80000000074506
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 7,
+        "ready": true
+      }
+    },
+    "vertical": {
+      "elapsed": 2689,
+      "task_ms": 1167.7280000000003,
+      "style_ms": 180.349,
+      "layout_ms": 51.642000000000024,
+      "frame": {
+        "count": 108,
+        "p95": 50.100000000000364,
+        "p99": 83.30000000000109
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 130,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 4,
+            "total_ms": 4.800000000745058,
+            "max_ms": 3.5
+          },
+          "syncNavigation": {
+            "calls": 4,
+            "total_ms": 4.800000000745058,
+            "max_ms": 3.5
+          },
+          "render": {
+            "calls": 7,
+            "total_ms": 77.40000000037253,
+            "max_ms": 19.300000000745058
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 0.7000000011175871,
+            "max_ms": 0.40000000037252903
+          },
+          "setPlayerReveal": {
+            "calls": 24,
+            "total_ms": 6.700000001117587,
+            "max_ms": 3.900000000372529
+          },
+          "applyLyricsLayout": {
+            "calls": 1,
+            "total_ms": 3.300000000745058,
+            "max_ms": 3.300000000745058
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 64.09999999962747,
+            "max_ms": 64.09999999962747
+          },
+          "animatePlayerReveal": {
+            "calls": 1,
+            "total_ms": 0.2000000011175871,
+            "max_ms": 0.2000000011175871
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 29.699999999254942,
+            "max_ms": 19
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 31.90000000037253,
+            "max_ms": 31.90000000037253
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.599999999627471,
+            "max_ms": 0.599999999627471
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 32.5,
+            "max_ms": 32.5
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 8,
+        "ready": true
+      }
+    }
+  },
+  {
+    "v": "state",
+    "i": 1,
+    "held": {
+      "elapsed": 2016,
+      "task_ms": 647.104,
+      "style_ms": 66.269,
+      "layout_ms": 3.535,
+      "frame": {
+        "count": 83,
+        "p95": 50.09999999999991,
+        "p99": 150
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 19,
+            "total_ms": 3.099999999627471,
+            "max_ms": 0.900000000372529
+          },
+          "syncNavigation": {
+            "calls": 2,
+            "total_ms": 1.099999999627471,
+            "max_ms": 1
+          },
+          "renderBrowse:preview": {
+            "calls": 1,
+            "total_ms": 0.40000000037252903,
+            "max_ms": 0.40000000037252903
+          },
+          "previewView": {
+            "calls": 1,
+            "total_ms": 1,
+            "max_ms": 1
+          },
+          "drawPagePreview": {
+            "calls": 17,
+            "total_ms": 10.49999999627471,
+            "max_ms": 4.199999999254942
+          },
+          "render": {
+            "calls": 4,
+            "total_ms": 14.299999998882413,
+            "max_ms": 5.599999999627471
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 71
+        },
+        "builds": 4,
+        "reuses": 0,
+        "nativeScans": 4,
+        "ready": true
+      }
+    },
+    "committed": {
+      "elapsed": 3314,
+      "task_ms": 816.5100000000001,
+      "style_ms": 164.769,
+      "layout_ms": 64.057,
+      "frame": {
+        "count": 165,
+        "p95": 33.399999999999636,
+        "p99": 66.70000000000073
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 4,
+            "total_ms": 7.300000000745058,
+            "max_ms": 6.200000001117587
+          },
+          "placeNavigation": {
+            "calls": 30,
+            "total_ms": 8.900000000372529,
+            "max_ms": 1.6000000014901161
+          },
+          "syncNavigation": {
+            "calls": 10,
+            "total_ms": 5.499999998137355,
+            "max_ms": 1.6000000014901161
+          },
+          "renderBrowse:preview": {
+            "calls": 2,
+            "total_ms": 3.600000001490116,
+            "max_ms": 3.400000000372529
+          },
+          "previewView": {
+            "calls": 2,
+            "total_ms": 5.199999999254942,
+            "max_ms": 4.599999999627471
+          },
+          "drawPagePreview": {
+            "calls": 20,
+            "total_ms": 19.500000001862645,
+            "max_ms": 10.5
+          },
+          "render": {
+            "calls": 7,
+            "total_ms": 20,
+            "max_ms": 3.599999999627471
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 3.700000001117587,
+            "max_ms": 2.900000000372529
+          },
+          "setPlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "queueCatalogRefresh": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "renderBrowse": {
+            "calls": 2,
+            "total_ms": 52.80000000074506,
+            "max_ms": 49.40000000037253
+          },
+          "routeChanged": {
+            "calls": 2,
+            "total_ms": 57.79999999888241,
+            "max_ms": 53.79999999888241
+          },
+          "settlePageGesture": {
+            "calls": 2,
+            "total_ms": 113.09999999962747,
+            "max_ms": 58.899999998509884
+          },
+          "measureNativeLayout": {
+            "calls": 2,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "collectNativeEntities": {
+            "calls": 4,
+            "total_ms": 33.399999998509884,
+            "max_ms": 12.599999999627471
+          },
+          "captureNativeCatalog": {
+            "calls": 2,
+            "total_ms": 37.19999999925494,
+            "max_ms": 20.40000000037253
+          },
+          "updateLayoutMetrics": {
+            "calls": 2,
+            "total_ms": 2.299999998882413,
+            "max_ms": 1.799999998882413
+          },
+          "refreshNative": {
+            "calls": 2,
+            "total_ms": 40,
+            "max_ms": 22.299999998882413
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 6,
+        "ready": true
+      }
+    },
+    "player": {
+      "elapsed": 1999,
+      "task_ms": 1406.6100000000001,
+      "style_ms": 197.177,
+      "layout_ms": 75.942,
+      "frame": {
+        "count": 29,
+        "p95": 233.30000000000018,
+        "p99": 283.2999999999993
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 5,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 6,
+            "total_ms": 7.399999998509884,
+            "max_ms": 6.299999998882413
+          },
+          "syncNavigation": {
+            "calls": 6,
+            "total_ms": 7.499999998137355,
+            "max_ms": 6.299999998882413
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 1.199999999254942,
+            "max_ms": 0.599999999627471
+          },
+          "setPlayerReveal": {
+            "calls": 15,
+            "total_ms": 2.2999999970197678,
+            "max_ms": 1.099999999627471
+          },
+          "render": {
+            "calls": 5,
+            "total_ms": 41.899999998509884,
+            "max_ms": 17.699999999254942
+          },
+          "applyLyricsLayout": {
+            "calls": 2,
+            "total_ms": 18,
+            "max_ms": 16.5
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 74.20000000111759,
+            "max_ms": 74.20000000111759
+          },
+          "animatePlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 30.899999998509884,
+            "max_ms": 21.09999999962747
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 31.699999999254942,
+            "max_ms": 31.699999999254942
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.30000000074505806,
+            "max_ms": 0.30000000074505806
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 32,
+            "max_ms": 32
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 7,
+        "ready": true
+      }
+    },
+    "vertical": {
+      "elapsed": 2412,
+      "task_ms": 1120.3140000000005,
+      "style_ms": 191.72400000000007,
+      "layout_ms": 42.83400000000001,
+      "frame": {
+        "count": 93,
+        "p95": 99.89999999999964,
+        "p99": 166.60000000000036
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 130,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 3,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "placeNavigation": {
+            "calls": 4,
+            "total_ms": 5.900000000372529,
+            "max_ms": 3
+          },
+          "syncNavigation": {
+            "calls": 4,
+            "total_ms": 6,
+            "max_ms": 3
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 1.099999999627471,
+            "max_ms": 0.5
+          },
+          "setPlayerReveal": {
+            "calls": 24,
+            "total_ms": 3.700000001117587,
+            "max_ms": 2.5
+          },
+          "render": {
+            "calls": 6,
+            "total_ms": 58.399999998509884,
+            "max_ms": 12
+          },
+          "applyLyricsLayout": {
+            "calls": 1,
+            "total_ms": 0.40000000037252903,
+            "max_ms": 0.40000000037252903
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 82.5,
+            "max_ms": 82.5
+          },
+          "animatePlayerReveal": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 34.90000000037253,
+            "max_ms": 24.300000000745058
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 39,
+            "max_ms": 39
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.2000000011175871,
+            "max_ms": 0.2000000011175871
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 39.30000000074506,
+            "max_ms": 39.30000000074506
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 8,
+        "ready": true
+      }
+    }
+  },
+  {
+    "v": "catalog",
+    "i": 1,
+    "held": {
+      "elapsed": 1730,
+      "task_ms": 714.1030000000001,
+      "style_ms": 69.53700000000002,
+      "layout_ms": 5.891000000000007,
+      "frame": {
+        "count": 79,
+        "p95": 33.40000000000009,
+        "p99": 216.70000000000027
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 19,
+            "total_ms": 17.60000000335276,
+            "max_ms": 4.400000000372529
+          },
+          "syncNavigation": {
+            "calls": 2,
+            "total_ms": 1.299999998882413,
+            "max_ms": 1.099999999627471
+          },
+          "renderBrowse:preview": {
+            "calls": 1,
+            "total_ms": 0.30000000074505806,
+            "max_ms": 0.30000000074505806
+          },
+          "previewView": {
+            "calls": 1,
+            "total_ms": 0.5,
+            "max_ms": 0.5
+          },
+          "drawPagePreview": {
+            "calls": 17,
+            "total_ms": 36.10000000335276,
+            "max_ms": 9.5
+          },
+          "render": {
+            "calls": 3,
+            "total_ms": 24.5,
+            "max_ms": 10
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 71
+        },
+        "builds": 4,
+        "reuses": 0,
+        "nativeScans": 4,
+        "ready": true
+      }
+    },
+    "committed": {
+      "elapsed": 2929,
+      "task_ms": 957.8089999999999,
+      "style_ms": 166.914,
+      "layout_ms": 57.93099999999998,
+      "frame": {
+        "count": 153,
+        "p95": 33.30000000000018,
+        "p99": 66.69999999999982
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 4,
+            "total_ms": 6.399999998509884,
+            "max_ms": 5.099999999627471
+          },
+          "placeNavigation": {
+            "calls": 30,
+            "total_ms": 26.000000001862645,
+            "max_ms": 3.099999999627471
+          },
+          "syncNavigation": {
+            "calls": 10,
+            "total_ms": 4.200000001117587,
+            "max_ms": 1.200000001117587
+          },
+          "renderBrowse:preview": {
+            "calls": 2,
+            "total_ms": 2.999999998137355,
+            "max_ms": 2.399999998509884
+          },
+          "previewView": {
+            "calls": 2,
+            "total_ms": 5.699999999254942,
+            "max_ms": 4.599999999627471
+          },
+          "drawPagePreview": {
+            "calls": 20,
+            "total_ms": 48.60000000335276,
+            "max_ms": 12
+          },
+          "render": {
+            "calls": 6,
+            "total_ms": 18,
+            "max_ms": 4.5
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 2.800000000745058,
+            "max_ms": 1.699999999254942
+          },
+          "setPlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.2000000011175871,
+            "max_ms": 0.2000000011175871
+          },
+          "queueCatalogRefresh": {
+            "calls": 5,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "renderBrowse": {
+            "calls": 2,
+            "total_ms": 43.3000000026077,
+            "max_ms": 33.100000001490116
+          },
+          "routeChanged": {
+            "calls": 2,
+            "total_ms": 46.499999998137355,
+            "max_ms": 35.69999999925494
+          },
+          "settlePageGesture": {
+            "calls": 2,
+            "total_ms": 97.90000000037253,
+            "max_ms": 57.69999999925494
+          },
+          "measureNativeLayout": {
+            "calls": 2,
+            "total_ms": 0.2999999988824129,
+            "max_ms": 0.19999999925494194
+          },
+          "collectNativeEntities": {
+            "calls": 4,
+            "total_ms": 29.699999999254942,
+            "max_ms": 11.400000000372529
+          },
+          "captureNativeCatalog": {
+            "calls": 2,
+            "total_ms": 40.40000000037253,
+            "max_ms": 25.300000000745058
+          },
+          "updateLayoutMetrics": {
+            "calls": 2,
+            "total_ms": 0.8999999985098839,
+            "max_ms": 0.6999999992549419
+          },
+          "refreshNative": {
+            "calls": 2,
+            "total_ms": 42.599999997764826,
+            "max_ms": 27.199999999254942
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 6,
+        "ready": true
+      }
+    },
+    "player": {
+      "elapsed": 2012,
+      "task_ms": 1553.8819999999998,
+      "style_ms": 207.15099999999998,
+      "layout_ms": 99.831,
+      "frame": {
+        "count": 40,
+        "p95": 133.39999999999964,
+        "p99": 266.59999999999945
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 5,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "placeNavigation": {
+            "calls": 6,
+            "total_ms": 8.199999999254942,
+            "max_ms": 7.200000001117587
+          },
+          "syncNavigation": {
+            "calls": 6,
+            "total_ms": 8.300000000745058,
+            "max_ms": 7.200000001117587
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 0.8000000007450581,
+            "max_ms": 0.40000000037252903
+          },
+          "setPlayerReveal": {
+            "calls": 18,
+            "total_ms": 6.799999998882413,
+            "max_ms": 5.199999999254942
+          },
+          "render": {
+            "calls": 5,
+            "total_ms": 41.69999999925494,
+            "max_ms": 13.200000001117587
+          },
+          "applyLyricsLayout": {
+            "calls": 2,
+            "total_ms": 28.500000001862645,
+            "max_ms": 27.300000000745058
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 99.59999999962747,
+            "max_ms": 99.59999999962747
+          },
+          "animatePlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.20000000298023224,
+            "max_ms": 0.10000000149011612
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 23.59999999962747,
+            "max_ms": 15
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 25.299999998882413,
+            "max_ms": 25.299999998882413
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 1.300000000745058,
+            "max_ms": 1.300000000745058
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 26.59999999962747,
+            "max_ms": 26.59999999962747
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 7,
+        "ready": true
+      }
+    },
+    "vertical": {
+      "elapsed": 2206,
+      "task_ms": 715.1380000000005,
+      "style_ms": 133.239,
+      "layout_ms": 37.159,
+      "frame": {
+        "count": 91,
+        "p95": 66.60000000000036,
+        "p99": 116.60000000000036
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 130,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 4,
+            "total_ms": 3.800000000745058,
+            "max_ms": 2.300000000745058
+          },
+          "syncNavigation": {
+            "calls": 4,
+            "total_ms": 3.900000000372529,
+            "max_ms": 2.300000000745058
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 1.200000001117587,
+            "max_ms": 0.8000000007450581
+          },
+          "setPlayerReveal": {
+            "calls": 26,
+            "total_ms": 2.7999999932944775,
+            "max_ms": 0.40000000037252903
+          },
+          "render": {
+            "calls": 6,
+            "total_ms": 35.100000001490116,
+            "max_ms": 9.300000000745058
+          },
+          "applyLyricsLayout": {
+            "calls": 1,
+            "total_ms": 0.2999999988824129,
+            "max_ms": 0.2999999988824129
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 90.40000000037253,
+            "max_ms": 90.40000000037253
+          },
+          "animatePlayerReveal": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 16.700000001117587,
+            "max_ms": 10.600000001490116
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 19.200000001117587,
+            "max_ms": 19.200000001117587
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.900000000372529,
+            "max_ms": 0.900000000372529
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 20.40000000037253,
+            "max_ms": 20.40000000037253
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 8,
+        "ready": true
+      }
+    }
+  },
+  {
+    "v": "local-colors",
+    "i": 1,
+    "held": {
+      "elapsed": 1894,
+      "task_ms": 542.2099999999999,
+      "style_ms": 90.82900000000002,
+      "layout_ms": 3.8419999999999983,
+      "frame": {
+        "count": 91,
+        "p95": 33.40000000000009,
+        "p99": 150
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 19,
+            "total_ms": 20.499999994412065,
+            "max_ms": 6.700000001117587
+          },
+          "syncNavigation": {
+            "calls": 2,
+            "total_ms": 1.9999999981373549,
+            "max_ms": 1.8999999985098839
+          },
+          "renderBrowse:preview": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "previewView": {
+            "calls": 1,
+            "total_ms": 2.300000000745058,
+            "max_ms": 2.300000000745058
+          },
+          "drawPagePreview": {
+            "calls": 17,
+            "total_ms": 40.09999999962747,
+            "max_ms": 13.5
+          },
+          "render": {
+            "calls": 4,
+            "total_ms": 11.900000002235174,
+            "max_ms": 4.700000001117587
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 71
+        },
+        "builds": 4,
+        "reuses": 0,
+        "nativeScans": 4,
+        "ready": true
+      }
+    },
+    "committed": {
+      "elapsed": 3280,
+      "task_ms": 908.0200000000001,
+      "style_ms": 206.37,
+      "layout_ms": 90.371,
+      "frame": {
+        "count": 154,
+        "p95": 50.099999999999454,
+        "p99": 99.89999999999964
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 4,
+            "total_ms": 10.599999999627471,
+            "max_ms": 6.699999999254942
+          },
+          "placeNavigation": {
+            "calls": 30,
+            "total_ms": 17.200000004842877,
+            "max_ms": 1.6000000014901161
+          },
+          "syncNavigation": {
+            "calls": 10,
+            "total_ms": 2.800000000745058,
+            "max_ms": 0.900000000372529
+          },
+          "renderBrowse:preview": {
+            "calls": 2,
+            "total_ms": 5,
+            "max_ms": 4.400000000372529
+          },
+          "previewView": {
+            "calls": 2,
+            "total_ms": 5.599999999627471,
+            "max_ms": 5
+          },
+          "drawPagePreview": {
+            "calls": 20,
+            "total_ms": 41.60000000335276,
+            "max_ms": 12.199999999254942
+          },
+          "render": {
+            "calls": 7,
+            "total_ms": 20.800000000745058,
+            "max_ms": 4.400000000372529
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 4.500000001862645,
+            "max_ms": 2.200000001117587
+          },
+          "setPlayerReveal": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "queueCatalogRefresh": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "renderBrowse": {
+            "calls": 2,
+            "total_ms": 84.69999999925494,
+            "max_ms": 80.29999999888241
+          },
+          "routeChanged": {
+            "calls": 2,
+            "total_ms": 89.69999999925494,
+            "max_ms": 84.5
+          },
+          "settlePageGesture": {
+            "calls": 2,
+            "total_ms": 152.69999999925494,
+            "max_ms": 92.89999999850988
+          },
+          "measureNativeLayout": {
+            "calls": 2,
+            "total_ms": 0.40000000037252903,
+            "max_ms": 0.40000000037252903
+          },
+          "collectNativeEntities": {
+            "calls": 4,
+            "total_ms": 51.19999999925494,
+            "max_ms": 31.300000000745058
+          },
+          "captureNativeCatalog": {
+            "calls": 2,
+            "total_ms": 56.59999999962747,
+            "max_ms": 41.90000000037253
+          },
+          "updateLayoutMetrics": {
+            "calls": 2,
+            "total_ms": 3.699999999254942,
+            "max_ms": 3.699999999254942
+          },
+          "refreshNative": {
+            "calls": 2,
+            "total_ms": 60.79999999888241,
+            "max_ms": 46
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 6,
+        "ready": true
+      }
+    },
+    "player": {
+      "elapsed": 1801,
+      "task_ms": 1201.6149999999998,
+      "style_ms": 206.35699999999997,
+      "layout_ms": 74.08800000000001,
+      "frame": {
+        "count": 38,
+        "p95": 133.30000000000018,
+        "p99": 133.30000000000018
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 5,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 6,
+            "total_ms": 9.999999998137355,
+            "max_ms": 8.399999998509884
+          },
+          "syncNavigation": {
+            "calls": 6,
+            "total_ms": 9.999999998137355,
+            "max_ms": 8.399999998509884
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 0.900000000372529,
+            "max_ms": 0.5
+          },
+          "setPlayerReveal": {
+            "calls": 19,
+            "total_ms": 7.700000001117587,
+            "max_ms": 3.699999999254942
+          },
+          "render": {
+            "calls": 4,
+            "total_ms": 48.90000000037253,
+            "max_ms": 14.700000001117587
+          },
+          "applyLyricsLayout": {
+            "calls": 2,
+            "total_ms": 23.5,
+            "max_ms": 22.59999999962747
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 96.30000000074506,
+            "max_ms": 96.30000000074506
+          },
+          "animatePlayerReveal": {
+            "calls": 2,
+            "total_ms": 2.899999998509884,
+            "max_ms": 2.5
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 37.600000001490116,
+            "max_ms": 19.200000001117587
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 40.80000000074506,
+            "max_ms": 40.80000000074506
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.900000000372529,
+            "max_ms": 0.900000000372529
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 42,
+            "max_ms": 42
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 7,
+        "ready": true
+      }
+    },
+    "vertical": {
+      "elapsed": 2010,
+      "task_ms": 596.7670000000003,
+      "style_ms": 120.83200000000005,
+      "layout_ms": 27.11199999999997,
+      "frame": {
+        "count": 88,
+        "p95": 50,
+        "p99": 83.39999999999964
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 130,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 4,
+            "total_ms": 3.299999998882413,
+            "max_ms": 2.299999998882413
+          },
+          "syncNavigation": {
+            "calls": 4,
+            "total_ms": 3.499999998137355,
+            "max_ms": 2.299999998882413
+          },
+          "render": {
+            "calls": 5,
+            "total_ms": 26.800000000745058,
+            "max_ms": 8.5
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 1,
+            "max_ms": 0.599999999627471
+          },
+          "setPlayerReveal": {
+            "calls": 27,
+            "total_ms": 3.5,
+            "max_ms": 0.5
+          },
+          "applyLyricsLayout": {
+            "calls": 1,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 64.5,
+            "max_ms": 64.5
+          },
+          "animatePlayerReveal": {
+            "calls": 1,
+            "total_ms": 0.599999999627471,
+            "max_ms": 0.599999999627471
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 13,
+            "max_ms": 8.399999998509884
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 15,
+            "max_ms": 15
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 15.199999999254942,
+            "max_ms": 15.199999999254942
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 8,
+        "ready": true
+      }
+    }
+  },
+  {
+    "v": "animation",
+    "i": 1,
+    "held": {
+      "elapsed": 1958,
+      "task_ms": 537.6830000000001,
+      "style_ms": 61.349000000000004,
+      "layout_ms": 3.5740000000000007,
+      "frame": {
+        "count": 100,
+        "p95": 33.399999999999636,
+        "p99": 83.40000000000009
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 19,
+            "total_ms": 19.30000000447035,
+            "max_ms": 1.800000000745058
+          },
+          "syncNavigation": {
+            "calls": 2,
+            "total_ms": 2.400000000372529,
+            "max_ms": 1.900000000372529
+          },
+          "renderBrowse:preview": {
+            "calls": 1,
+            "total_ms": 0.6000000014901161,
+            "max_ms": 0.6000000014901161
+          },
+          "previewView": {
+            "calls": 1,
+            "total_ms": 0.8000000007450581,
+            "max_ms": 0.8000000007450581
+          },
+          "drawPagePreview": {
+            "calls": 17,
+            "total_ms": 32.000000001862645,
+            "max_ms": 5.300000000745058
+          },
+          "render": {
+            "calls": 4,
+            "total_ms": 11.699999999254942,
+            "max_ms": 4.299999998882413
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 71
+        },
+        "builds": 4,
+        "reuses": 0,
+        "nativeScans": 4,
+        "ready": true
+      }
+    },
+    "committed": {
+      "elapsed": 2979,
+      "task_ms": 985.6719999999999,
+      "style_ms": 186.311,
+      "layout_ms": 74.84100000000001,
+      "frame": {
+        "count": 311,
+        "p95": 16.799999999999272,
+        "p99": 50.100000000000364
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 4,
+            "total_ms": 6.299999998882413,
+            "max_ms": 4.900000000372529
+          },
+          "placeNavigation": {
+            "calls": 30,
+            "total_ms": 35.39999999664724,
+            "max_ms": 4.5
+          },
+          "syncNavigation": {
+            "calls": 10,
+            "total_ms": 7.499999998137355,
+            "max_ms": 2.899999998509884
+          },
+          "renderBrowse:preview": {
+            "calls": 2,
+            "total_ms": 5,
+            "max_ms": 4.799999998882413
+          },
+          "previewView": {
+            "calls": 2,
+            "total_ms": 7.900000000372529,
+            "max_ms": 7.299999998882413
+          },
+          "drawPagePreview": {
+            "calls": 20,
+            "total_ms": 68,
+            "max_ms": 18.899999998509884
+          },
+          "render": {
+            "calls": 6,
+            "total_ms": 32.000000001862645,
+            "max_ms": 15.699999999254942
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 3.499999998137355,
+            "max_ms": 2.599999999627471
+          },
+          "setPlayerReveal": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "queueCatalogRefresh": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "renderBrowse": {
+            "calls": 2,
+            "total_ms": 40.40000000037253,
+            "max_ms": 35.40000000037253
+          },
+          "routeChanged": {
+            "calls": 2,
+            "total_ms": 44.40000000037253,
+            "max_ms": 38.70000000111759
+          },
+          "settlePageGesture": {
+            "calls": 2,
+            "total_ms": 121.20000000111759,
+            "max_ms": 74.90000000037253
+          },
+          "measureNativeLayout": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 4,
+            "total_ms": 37.899999998509884,
+            "max_ms": 15.399999998509884
+          },
+          "captureNativeCatalog": {
+            "calls": 2,
+            "total_ms": 44.19999999925494,
+            "max_ms": 29.799999998882413
+          },
+          "updateLayoutMetrics": {
+            "calls": 2,
+            "total_ms": 0.900000000372529,
+            "max_ms": 0.6999999992549419
+          },
+          "refreshNative": {
+            "calls": 2,
+            "total_ms": 45.40000000037253,
+            "max_ms": 30.200000001117587
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 6,
+        "ready": true
+      }
+    },
+    "player": {
+      "elapsed": 1602,
+      "task_ms": 632.9010000000002,
+      "style_ms": 92.86100000000003,
+      "layout_ms": 32.45000000000001,
+      "frame": {
+        "count": 209,
+        "p95": 33.30000000000018,
+        "p99": 66.69999999999982
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 5,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "placeNavigation": {
+            "calls": 6,
+            "total_ms": 3,
+            "max_ms": 2.099999999627471
+          },
+          "syncNavigation": {
+            "calls": 6,
+            "total_ms": 3.200000001117587,
+            "max_ms": 2.099999999627471
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 1.300000000745058,
+            "max_ms": 0.7000000011175871
+          },
+          "setPlayerReveal": {
+            "calls": 4,
+            "total_ms": 0.8000000007450581,
+            "max_ms": 0.40000000037252903
+          },
+          "render": {
+            "calls": 4,
+            "total_ms": 19,
+            "max_ms": 6.900000000372529
+          },
+          "applyLyricsLayout": {
+            "calls": 2,
+            "total_ms": 11.599999999627471,
+            "max_ms": 10.700000001117587
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 60,
+            "max_ms": 60
+          },
+          "animatePlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.5999999977648258,
+            "max_ms": 0.3999999985098839
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 14.599999999627471,
+            "max_ms": 9.300000000745058
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 18.699999999254942,
+            "max_ms": 18.699999999254942
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.7000000011175871,
+            "max_ms": 0.7000000011175871
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 19.59999999962747,
+            "max_ms": 19.59999999962747
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 7,
+        "ready": true
+      }
+    },
+    "vertical": {
+      "elapsed": 2025,
+      "task_ms": 508.302,
+      "style_ms": 89.74299999999997,
+      "layout_ms": 23.239999999999984,
+      "frame": {
+        "count": 367,
+        "p95": 16.80000000000109,
+        "p99": 50
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 130,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 4,
+            "total_ms": 3.900000000372529,
+            "max_ms": 2.400000000372529
+          },
+          "syncNavigation": {
+            "calls": 4,
+            "total_ms": 3.900000000372529,
+            "max_ms": 2.400000000372529
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 0.2999999988824129,
+            "max_ms": 0.19999999925494194
+          },
+          "setPlayerReveal": {
+            "calls": 18,
+            "total_ms": 2.900000000372529,
+            "max_ms": 0.599999999627471
+          },
+          "render": {
+            "calls": 5,
+            "total_ms": 17.199999999254942,
+            "max_ms": 6.300000000745058
+          },
+          "applyLyricsLayout": {
+            "calls": 1,
+            "total_ms": 0.2999999988824129,
+            "max_ms": 0.2999999988824129
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 43.59999999962747,
+            "max_ms": 43.59999999962747
+          },
+          "animatePlayerReveal": {
+            "calls": 1,
+            "total_ms": 0.8000000007450581,
+            "max_ms": 0.8000000007450581
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 17.09999999962747,
+            "max_ms": 11.200000001117587
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 19.09999999962747,
+            "max_ms": 19.09999999962747
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.6000000014901161,
+            "max_ms": 0.6000000014901161
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 19.800000000745058,
+            "max_ms": 19.800000000745058
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 8,
+        "ready": true
+      }
+    }
+  },
+  {
+    "v": "base",
+    "i": 1,
+    "held": {
+      "elapsed": 1659,
+      "task_ms": 625.0170000000002,
+      "style_ms": 68.17799999999998,
+      "layout_ms": 14.162,
+      "frame": {
+        "count": 82,
+        "p95": 33.40000000000009,
+        "p99": 83.40000000000009
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 19,
+            "total_ms": 18.59999999962747,
+            "max_ms": 1.800000000745058
+          },
+          "syncNavigation": {
+            "calls": 2,
+            "total_ms": 1.900000000372529,
+            "max_ms": 1.800000000745058
+          },
+          "renderBrowse:preview": {
+            "calls": 1,
+            "total_ms": 0.5,
+            "max_ms": 0.5
+          },
+          "previewView": {
+            "calls": 1,
+            "total_ms": 2.899999998509884,
+            "max_ms": 2.899999998509884
+          },
+          "drawPagePreview": {
+            "calls": 17,
+            "total_ms": 45.09999999590218,
+            "max_ms": 15.599999999627471
+          },
+          "render": {
+            "calls": 3,
+            "total_ms": 14.799999997019768,
+            "max_ms": 7.099999999627471
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 71
+        },
+        "builds": 4,
+        "reuses": 0,
+        "nativeScans": 4,
+        "ready": true
+      }
+    },
+    "committed": {
+      "elapsed": 3311,
+      "task_ms": 983.3879999999999,
+      "style_ms": 197.354,
+      "layout_ms": 90.787,
+      "frame": {
+        "count": 323,
+        "p95": 33.30000000000018,
+        "p99": 66.69999999999982
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "render": {
+            "calls": 7,
+            "total_ms": 25.899999998509884,
+            "max_ms": 7
+          },
+          "finishPageTransition": {
+            "calls": 4,
+            "total_ms": 5.899999998509884,
+            "max_ms": 4.799999998882413
+          },
+          "placeNavigation": {
+            "calls": 30,
+            "total_ms": 23.500000001862645,
+            "max_ms": 3.399999998509884
+          },
+          "syncNavigation": {
+            "calls": 10,
+            "total_ms": 5.599999999627471,
+            "max_ms": 3.399999998509884
+          },
+          "renderBrowse:preview": {
+            "calls": 2,
+            "total_ms": 4.200000001117587,
+            "max_ms": 3.5
+          },
+          "previewView": {
+            "calls": 2,
+            "total_ms": 8.5,
+            "max_ms": 7.699999999254942
+          },
+          "drawPagePreview": {
+            "calls": 20,
+            "total_ms": 49.999999994412065,
+            "max_ms": 16
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 5.100000001490116,
+            "max_ms": 4.5
+          },
+          "setPlayerReveal": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "queueCatalogRefresh": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "renderBrowse": {
+            "calls": 2,
+            "total_ms": 76.09999999962747,
+            "max_ms": 72.30000000074506
+          },
+          "routeChanged": {
+            "calls": 2,
+            "total_ms": 82.09999999962747,
+            "max_ms": 77.5
+          },
+          "settlePageGesture": {
+            "calls": 2,
+            "total_ms": 129.60000000149012,
+            "max_ms": 84.20000000111759
+          },
+          "measureNativeLayout": {
+            "calls": 2,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.09999999962747097
+          },
+          "collectNativeEntities": {
+            "calls": 4,
+            "total_ms": 47.6999999973923,
+            "max_ms": 15.699999999254942
+          },
+          "captureNativeCatalog": {
+            "calls": 2,
+            "total_ms": 59.70000000111759,
+            "max_ms": 32.59999999962747
+          },
+          "updateLayoutMetrics": {
+            "calls": 2,
+            "total_ms": 0.30000000074505806,
+            "max_ms": 0.19999999925494194
+          },
+          "refreshNative": {
+            "calls": 2,
+            "total_ms": 60.20000000111759,
+            "max_ms": 32.80000000074506
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 6,
+        "ready": true
+      }
+    },
+    "player": {
+      "elapsed": 1796,
+      "task_ms": 1175.2820000000002,
+      "style_ms": 192.58700000000002,
+      "layout_ms": 74.48299999999999,
+      "frame": {
+        "count": 41,
+        "p95": 116.60000000000036,
+        "p99": 133.39999999999964
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 5,
+            "total_ms": 0.2000000011175871,
+            "max_ms": 0.10000000149011612
+          },
+          "placeNavigation": {
+            "calls": 6,
+            "total_ms": 1.3000000026077032,
+            "max_ms": 0.8000000007450581
+          },
+          "syncNavigation": {
+            "calls": 6,
+            "total_ms": 2.400000002235174,
+            "max_ms": 0.8999999985098839
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 2.099999999627471,
+            "max_ms": 1.5
+          },
+          "setPlayerReveal": {
+            "calls": 19,
+            "total_ms": 4.199999995529652,
+            "max_ms": 1
+          },
+          "render": {
+            "calls": 5,
+            "total_ms": 44.999999998137355,
+            "max_ms": 11.400000000372529
+          },
+          "applyLyricsLayout": {
+            "calls": 2,
+            "total_ms": 23.700000001117587,
+            "max_ms": 22.200000001117587
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 89.69999999925494,
+            "max_ms": 89.69999999925494
+          },
+          "animatePlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.5,
+            "max_ms": 0.40000000037252903
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0.2999999988824129,
+            "max_ms": 0.2999999988824129
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 30.699999999254942,
+            "max_ms": 20.199999999254942
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 35.69999999925494,
+            "max_ms": 35.69999999925494
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.6000000014901161,
+            "max_ms": 0.6000000014901161
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 36.40000000037253,
+            "max_ms": 36.40000000037253
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 7,
+        "ready": true
+      }
+    },
+    "vertical": {
+      "elapsed": 2156,
+      "task_ms": 999.7600000000002,
+      "style_ms": 154.10299999999998,
+      "layout_ms": 40.29299999999999,
+      "frame": {
+        "count": 94,
+        "p95": 50.099999999998545,
+        "p99": 133.39999999999964
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 130,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 4,
+            "total_ms": 10.199999997392297,
+            "max_ms": 7.599999999627471
+          },
+          "syncNavigation": {
+            "calls": 4,
+            "total_ms": 10.599999999627471,
+            "max_ms": 7.900000000372529
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 0.6000000014901161,
+            "max_ms": 0.30000000074505806
+          },
+          "setPlayerReveal": {
+            "calls": 26,
+            "total_ms": 9.499999994412065,
+            "max_ms": 4
+          },
+          "render": {
+            "calls": 5,
+            "total_ms": 38.5,
+            "max_ms": 10.699999999254942
+          },
+          "applyLyricsLayout": {
+            "calls": 1,
+            "total_ms": 1.599999999627471,
+            "max_ms": 1.599999999627471
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 66.40000000037253,
+            "max_ms": 66.40000000037253
+          },
+          "animatePlayerReveal": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 26.300000000745058,
+            "max_ms": 15.400000000372529
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 31.40000000037253,
+            "max_ms": 31.40000000037253
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.6000000014901161,
+            "max_ms": 0.6000000014901161
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 32.100000001490116,
+            "max_ms": 32.100000001490116
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 8,
+        "ready": true
+      }
+    }
+  },
+  {
+    "v": "combined",
+    "i": 1,
+    "held": {
+      "elapsed": 1788,
+      "task_ms": 726.07,
+      "style_ms": 85.831,
+      "layout_ms": 9.283,
+      "frame": {
+        "count": 73,
+        "p95": 50,
+        "p99": 116.59999999999991
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 2,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 19,
+            "total_ms": 9.099999997764826,
+            "max_ms": 3.599999999627471
+          },
+          "syncNavigation": {
+            "calls": 2,
+            "total_ms": 3.899999998509884,
+            "max_ms": 3.599999999627471
+          },
+          "renderBrowse:preview": {
+            "calls": 1,
+            "total_ms": 0.19999999925494194,
+            "max_ms": 0.19999999925494194
+          },
+          "previewView": {
+            "calls": 1,
+            "total_ms": 1.299999998882413,
+            "max_ms": 1.299999998882413
+          },
+          "drawPagePreview": {
+            "calls": 17,
+            "total_ms": 18.10000000335276,
+            "max_ms": 8.800000000745058
+          },
+          "render": {
+            "calls": 3,
+            "total_ms": 21.199999999254942,
+            "max_ms": 10.199999999254942
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 71
+        },
+        "builds": 4,
+        "reuses": 0,
+        "nativeScans": 4,
+        "ready": true
+      }
+    },
+    "committed": {
+      "elapsed": 3273,
+      "task_ms": 1046.205,
+      "style_ms": 204.33499999999998,
+      "layout_ms": 93.36299999999999,
+      "frame": {
+        "count": 160,
+        "p95": 33.400000000000546,
+        "p99": 100
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 71
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 4,
+            "total_ms": 6.899999998509884,
+            "max_ms": 5.899999998509884
+          },
+          "placeNavigation": {
+            "calls": 30,
+            "total_ms": 9.49999999627471,
+            "max_ms": 3
+          },
+          "syncNavigation": {
+            "calls": 10,
+            "total_ms": 9.799999997019768,
+            "max_ms": 3.199999999254942
+          },
+          "renderBrowse:preview": {
+            "calls": 2,
+            "total_ms": 3.5,
+            "max_ms": 2.300000000745058
+          },
+          "previewView": {
+            "calls": 2,
+            "total_ms": 4.699999999254942,
+            "max_ms": 3.400000000372529
+          },
+          "drawPagePreview": {
+            "calls": 20,
+            "total_ms": 20.49999999627471,
+            "max_ms": 12.800000000745058
+          },
+          "render": {
+            "calls": 7,
+            "total_ms": 33.70000000298023,
+            "max_ms": 6.400000000372529
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 8.000000001862645,
+            "max_ms": 6.400000000372529
+          },
+          "setPlayerReveal": {
+            "calls": 2,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "queueCatalogRefresh": {
+            "calls": 5,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "renderBrowse": {
+            "calls": 2,
+            "total_ms": 63.5,
+            "max_ms": 59
+          },
+          "routeChanged": {
+            "calls": 2,
+            "total_ms": 74.59999999776483,
+            "max_ms": 69.39999999850988
+          },
+          "settlePageGesture": {
+            "calls": 2,
+            "total_ms": 133.59999999776483,
+            "max_ms": 77.69999999925494
+          },
+          "measureNativeLayout": {
+            "calls": 2,
+            "total_ms": 0.30000000074505806,
+            "max_ms": 0.30000000074505806
+          },
+          "collectNativeEntities": {
+            "calls": 4,
+            "total_ms": 66.5,
+            "max_ms": 20.199999999254942
+          },
+          "captureNativeCatalog": {
+            "calls": 2,
+            "total_ms": 72.70000000111759,
+            "max_ms": 42
+          },
+          "updateLayoutMetrics": {
+            "calls": 2,
+            "total_ms": 4.599999999627471,
+            "max_ms": 3.5
+          },
+          "refreshNative": {
+            "calls": 2,
+            "total_ms": 77.70000000111759,
+            "max_ms": 43.5
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 125,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 6,
+        "ready": true
+      }
+    },
+    "player": {
+      "elapsed": 1775,
+      "task_ms": 908.766,
+      "style_ms": 132.50100000000003,
+      "layout_ms": 67.76800000000003,
+      "frame": {
+        "count": 61,
+        "p95": 83.30000000000018,
+        "p99": 149.89999999999964
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 125,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 5,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "placeNavigation": {
+            "calls": 6,
+            "total_ms": 12.900000000372529,
+            "max_ms": 9.099999999627471
+          },
+          "syncNavigation": {
+            "calls": 6,
+            "total_ms": 12.900000000372529,
+            "max_ms": 9.099999999627471
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 0.5000000018626451,
+            "max_ms": 0.30000000074505806
+          },
+          "setPlayerReveal": {
+            "calls": 4,
+            "total_ms": 1.099999999627471,
+            "max_ms": 0.599999999627471
+          },
+          "render": {
+            "calls": 4,
+            "total_ms": 46.70000000111759,
+            "max_ms": 29
+          },
+          "applyLyricsLayout": {
+            "calls": 2,
+            "total_ms": 17,
+            "max_ms": 15
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 112.90000000037253,
+            "max_ms": 112.90000000037253
+          },
+          "animatePlayerReveal": {
+            "calls": 2,
+            "total_ms": 32.79999999888241,
+            "max_ms": 31.59999999962747
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0.09999999962747097,
+            "max_ms": 0.09999999962747097
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 34.500000001862645,
+            "max_ms": 23.40000000037253
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 38.80000000074506,
+            "max_ms": 38.80000000074506
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 0.3999999985098839,
+            "max_ms": 0.3999999985098839
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 39.29999999888241,
+            "max_ms": 39.29999999888241
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 7,
+        "ready": true
+      }
+    },
+    "vertical": {
+      "elapsed": 2389,
+      "task_ms": 1003.9230000000003,
+      "style_ms": 153.55400000000003,
+      "layout_ms": 39.824999999999974,
+      "frame": {
+        "count": 207,
+        "p95": 33.399999999999636,
+        "p99": 99.89999999999964
+      },
+      "beforeNodes": {
+        "nativeMain": 49,
+        "nativeLibrary": 22,
+        "shell": 1095,
+        "player": 130,
+        "ownedBrowse": 947,
+        "preview": 0,
+        "cachedPages": 76
+      },
+      "probe": {
+        "calls": {
+          "finishPageTransition": {
+            "calls": 3,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "placeNavigation": {
+            "calls": 4,
+            "total_ms": 5.900000002235174,
+            "max_ms": 2.300000000745058
+          },
+          "syncNavigation": {
+            "calls": 4,
+            "total_ms": 5.900000002235174,
+            "max_ms": 2.300000000745058
+          },
+          "render": {
+            "calls": 6,
+            "total_ms": 48.400000002235174,
+            "max_ms": 12.700000001117587
+          },
+          "showKeyboard": {
+            "calls": 3,
+            "total_ms": 2.899999998509884,
+            "max_ms": 2
+          },
+          "setPlayerReveal": {
+            "calls": 18,
+            "total_ms": 3.700000001117587,
+            "max_ms": 1.300000000745058
+          },
+          "applyLyricsLayout": {
+            "calls": 1,
+            "total_ms": 0.40000000037252903,
+            "max_ms": 0.40000000037252903
+          },
+          "preparePlayer": {
+            "calls": 1,
+            "total_ms": 80.69999999925494,
+            "max_ms": 80.69999999925494
+          },
+          "animatePlayerReveal": {
+            "calls": 1,
+            "total_ms": 0.6000000014901161,
+            "max_ms": 0.6000000014901161
+          },
+          "queueCatalogRefresh": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "measureNativeLayout": {
+            "calls": 1,
+            "total_ms": 0,
+            "max_ms": 0
+          },
+          "collectNativeEntities": {
+            "calls": 2,
+            "total_ms": 37.899999998509884,
+            "max_ms": 21.5
+          },
+          "captureNativeCatalog": {
+            "calls": 1,
+            "total_ms": 39.09999999962747,
+            "max_ms": 39.09999999962747
+          },
+          "updateLayoutMetrics": {
+            "calls": 1,
+            "total_ms": 2.100000001490116,
+            "max_ms": 2.100000001490116
+          },
+          "refreshNative": {
+            "calls": 1,
+            "total_ms": 41.20000000111759,
+            "max_ms": 41.20000000111759
+          }
+        },
+        "nodes": {
+          "nativeMain": 49,
+          "nativeLibrary": 22,
+          "shell": 1095,
+          "player": 130,
+          "ownedBrowse": 947,
+          "preview": 0,
+          "cachedPages": 76
+        },
+        "builds": 5,
+        "reuses": 1,
+        "nativeScans": 8,
+        "ready": true
+      }
+    }
+  }
+]

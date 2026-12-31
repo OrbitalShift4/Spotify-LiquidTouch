@@ -1,0 +1,104 @@
+[
+  {
+    "state": "curve-1024x600-base-0.25",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "curve-1024x600-base-0.5",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "curve-1024x600-base-0.75",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "curve-1123x657-base-0.25",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "curve-1123x657-base-0.5",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "curve-1123x657-base-0.75",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "curve-600x1024-base-0.25",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "curve-600x1024-base-0.5",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "curve-600x1024-base-0.75",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "combined-library",
+    "mean_channel_error": 0.0010866970486111112,
+    "pixel_fraction_over_5": 1.7903645833333333e-05,
+    "max_channel_error": 185
+  },
+  {
+    "state": "hidden-native-library",
+    "mean_channel_error": 0.00012044270833333334,
+    "pixel_fraction_over_5": 1.1393229166666667e-05,
+    "max_channel_error": 20
+  },
+  {
+    "state": "combined-held",
+    "mean_channel_error": 0.0008045789930555556,
+    "pixel_fraction_over_5": 9.765625e-06,
+    "max_channel_error": 141
+  },
+  {
+    "state": "hidden-native-held",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "combined-player",
+    "mean_channel_error": 0.02103732638888889,
+    "pixel_fraction_over_5": 0.0002945963541666667,
+    "max_channel_error": 182
+  },
+  {
+    "state": "hidden-native-player",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "combined-vertical",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  },
+  {
+    "state": "hidden-native-vertical",
+    "mean_channel_error": 0.0,
+    "pixel_fraction_over_5": 0.0,
+    "max_channel_error": 0
+  }
+]
