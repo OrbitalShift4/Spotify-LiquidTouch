@@ -14,10 +14,10 @@
       true
     ],
     "backend": "rust-wasm",
-    "originalIndexMs": 51.40000000037253,
-    "firstRoundTripMs": 87.60000000009313,
-    "warmRoundTripMean": 0.8333333332815932,
-    "cachedJsMean": 0.6900000001303852
+    "originalIndexMs": 39.5,
+    "firstRoundTripMs": 68.29999999981374,
+    "warmRoundTripMean": 2.400000000062088,
+    "cachedJsMean": 0.6700000001117588
   },
   {
     "locale": "ar-AE",
@@ -34,10 +34,10 @@
       true
     ],
     "backend": "rust-wasm",
-    "originalIndexMs": 37.10000000009313,
-    "firstRoundTripMs": 78.89999999990687,
-    "warmRoundTripMean": 1.0444444445375767,
-    "cachedJsMean": 0.5799999998882412
+    "originalIndexMs": 61,
+    "firstRoundTripMs": 58.799999999813735,
+    "warmRoundTripMean": 0.6666666666666666,
+    "cachedJsMean": 0.39000000013038516
   },
   {
     "locale": "tr-TR",
@@ -54,10 +54,10 @@
       true
     ],
     "backend": "rust-wasm",
-    "originalIndexMs": 45.6999999997206,
-    "firstRoundTripMs": 84.3000000002794,
-    "warmRoundTripMean": 0.800000000020696,
-    "cachedJsMean": 0.45
+    "originalIndexMs": 49.299999999813735,
+    "firstRoundTripMs": 86.29999999981374,
+    "warmRoundTripMean": 1.3888888887854085,
+    "cachedJsMean": 0.41000000005587933
   },
   {
     "locale": "sv-SE",
@@ -74,9 +74,9 @@
       true
     ],
     "backend": "rust-wasm",
-    "originalIndexMs": 37.200000000186265,
-    "firstRoundTripMs": 56,
-    "warmRoundTripMean": 0.5666666666252745,
-    "cachedJsMean": 0.34000000013038517
+    "originalIndexMs": 38.60000000055879,
+    "firstRoundTripMs": 62.200000000186265,
+    "warmRoundTripMean": 0.7111111112559835,
+    "cachedJsMean": 0.3900000000372529
   }
 ]

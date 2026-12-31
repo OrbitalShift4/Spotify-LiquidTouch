@@ -6,7 +6,7 @@ const zip=path.join(root,'release-packages/LiquidTouch-v1.9.6.zip');
 const html=cp.execFileSync('unzip',['-p',zip,'LiquidTouch/LiquidTouch-Preview.html'],{encoding:'utf8',maxBuffer:4e6});
 const prefix=html.slice(0,html.lastIndexOf('<script>'));
 const loader=fs.readFileSync(path.join(root,'beta/LiquidTouch-Preview-Loader-v1.9.13.js'),'utf8');
-const base=fs.readFileSync(path.join(root,'beta/LiquidTouch-Update-v2.0.0-alpha.3-r4.json'),'utf8');
+const base=fs.readFileSync(path.join(root,'beta/LiquidTouch-Update-v2.0.0-alpha.4-r1.json'),'utf8');
 const update=fs.readFileSync(path.join(here,'dist/LiquidTouch-Hybrid-Experimental.json'),'utf8');
 const manifest=fs.readFileSync(path.join(here,'dist/latest.json'),'utf8');
 const feed='https://raw.githubusercontent.com/OrbitalShift4/Spotify-LiquidTouch/beta/beta/latest.json';
@@ -64,7 +64,7 @@ async function main(){
     await page.evaluate(async json=>{const b=await LiquidTouchUpdater.importFile(new File([json],'update.json'));await LiquidTouchUpdater.apply(b);},json);
     await page.waitForFunction(v=>LiquidTouch.diagnostics().phase==='mounted' && LiquidTouch.version===v,version);
   }
-  await apply(base,'2.0.0-alpha.3');await page.waitForFunction(()=>LiquidTouch.diagnostics().historyStorage==='saved');
+  await apply(base,'2.0.0-alpha.4');await page.waitForFunction(()=>LiquidTouch.diagnostics().build==='2026-12-31-alpha.4.r1-hybrid');await page.waitForFunction(()=>LiquidTouch.diagnostics().historyStorage==='saved');
   const initial=await page.evaluate(()=>({size:LiquidTouch.diagnostics().historyItems,scale:LiquidTouch.diagnostics().preferences.textScale}));
   assert.ok(initial.size>=2000);
   await page.locator('#lt-shell [data-action=settings]').first().click({force:true});
@@ -73,12 +73,12 @@ async function main(){
   await page.locator('[data-action=checkUpdates]').click();
   await page.locator('[data-action=confirmUpdate]').click();
   assert.ok(previewRequests.includes(feed));
-  await page.waitForFunction(()=>LiquidTouch.version==='2.0.0-alpha.4');
+  await page.waitForFunction(()=>LiquidTouch.diagnostics().build==='2026-12-31-alpha.4.r2-renderer');
   assert.ok(previewRequests.includes(new URL(JSON.parse(manifest).bundleURL,feed).href));
   await page.waitForFunction(()=>LiquidTouch.version==='2.0.0-alpha.4'&&LiquidTouch.diagnostics().phase==='mounted'&&LiquidTouch.diagnostics().historyStorage==='saved');
   assert.equal(await page.evaluate(()=>LiquidTouch.diagnostics().preferences.textScale),initial.scale);
   assert.ok(await page.evaluate(()=>LiquidTouch.diagnostics().historyItems)>=initial.size);
-  pass('existing v1.9.13 loader updates R4 via Settings > Updates > Preview > Check now and preserves history/preferences');
+  pass('existing v1.9.13 loader updates R1 via Settings > Updates > Preview > Check now and preserves history/preferences');
   async function openHistory(){
     await page.locator('#lt-browse [data-action=playHistory]').click({force:true});await page.waitForFunction(()=>document.querySelector('#lt-history-list')?.getClientRects().length);
   }
@@ -101,7 +101,7 @@ async function main(){
   await page.waitForFunction(()=>!document.querySelector('#lt-history-list').hasAttribute('aria-busy'));
   assert.match(await page.locator('#lt-history-count').textContent(),/0 plays found/);
   await page.locator('#lt-history-search').fill('');assert.ok((await page.locator('#lt-history-count').textContent()).includes('saved locally'));
-  pass('live R4 history dialog: async search, exact counts, rapid query cancellation and empty search');
+  pass('live R2 history dialog: async search, exact counts, rapid query cancellation and empty search');
   await page.locator('[data-action=closeHistory]').click({force:true});
   assert.equal(await page.evaluate(()=>LiquidTouch.diagnostics().hybridHistoryWorkerActive),false);
   await page.evaluate(()=>{window.Worker=class{constructor(){throw Error('simulated CSP restriction');}};});
@@ -117,7 +117,7 @@ async function main(){
   await page.locator('[data-settings-section=updates]').click();
   await page.locator('[data-action=restoreRuntime]').click();
   await page.locator('[data-action=confirmUpdate]').click();
-  await page.waitForFunction(()=>LiquidTouch.version==='2.0.0-alpha.3'&&LiquidTouch.diagnostics().phase==='mounted'&&LiquidTouch.diagnostics().historyStorage==='saved');
+  await page.waitForFunction(()=>LiquidTouch.diagnostics().build==='2026-12-31-alpha.4.r1-hybrid'&&LiquidTouch.diagnostics().phase==='mounted'&&LiquidTouch.diagnostics().historyStorage==='saved');
   assert.equal(await page.evaluate(()=>LiquidTouch.diagnostics().preferences.textScale),initial.scale);
   assert.ok(await page.evaluate(()=>LiquidTouch.diagnostics().historyItems)>=initial.size);
   assert.deepEqual(errors,[]);

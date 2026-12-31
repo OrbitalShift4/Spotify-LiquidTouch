@@ -9,7 +9,7 @@ const wasm=fs.readFileSync(path.join(here,'target/wasm32-unknown-unknown/release
 new WebAssembly.Module(wasm);
 let js=base.javascript;
 function replace(from,to) { if(js.split(from).length!==2)throw Error('Expected exactly one patch target: '+from.slice(0,120));js=js.replace(from,()=>to); }
-const version='2.0.0-alpha.4', build='2026-12-31-alpha.4.r1-hybrid';
+const version='2.0.0-alpha.4', build='2026-12-31-alpha.4.r2-renderer';
 replace('const VERSION = "2.0.0-alpha.3";','const VERSION = "'+version+'";');
 replace('const BUILD = "2026-12-04-alpha.3.r4";','const BUILD = "'+build+'";');
 replace('  const LIVE_REPLACEMENT=', '  const HYBRID_WASM='+JSON.stringify(wasm.toString('base64'))+';\n'+fs.readFileSync(path.join(here,'worker.js'),'utf8')+'\n'+fs.readFileSync(path.join(here,'bridge.js'),'utf8')+'\n  const LIVE_REPLACEMENT=');
@@ -56,8 +56,10 @@ replace('      if(dialog===this.utility){this.utilityToken++;','      if(dialog=
 replace('      this.destroyed = true;','      this.hybridHistory?.stop();\n      this.destroyed = true;');
 replace('historyItems:this.playHistory.length,','historyItems:this.playHistory.length,hybridHistoryBackend:this.hybridHistory?.backend || "not used",hybridHistoryWorkerActive:Boolean(this.hybridHistory?.worker),hybridHistoryWorkerMs:this.hybridHistory?.workerMs ?? null,');
 require('./optimize.cjs')(replace);
+require('./optimize-r2.cjs')(replace);
 new vm.Script(js);
-const bundle={...base,version,revision:1,build,released:'2026-12-31',summary:['Smoother swiping with cached gesture geometry and fewer layout measurements.','Scoped Spotify catalog updates, page caching, artwork and lyric rendering optimizations.','Rust/WebAssembly history search with automatic JavaScript fallback; original design and playback retained.'],notes:'Alpha 4 Revision 1 – hybrid performance Preview. Built from the exact Alpha 3 R4 source. Original Spotify Desktop APIs, CSS, persistence and release loader retained. Background catalog updates are scoped, navigation layout work reduced, and large history searches run in a local WASM worker. No additional installation, credentials or engine. See beta/LiquidTouch-Alpha4-r1-validation.md for actual measurements and limitations.',javascript:js,integrity:hash(js+'\0'+base.css)};
+const css=base.css+fs.readFileSync(path.join(here,'motion-r2.css'),'utf8');
+const bundle={...base,version,revision:2,build,released:'2026-12-31',summary:['Single-page swipes and lighter glass during transitions; full glass restored immediately afterward.','Bounded detached pages, smaller initial card batches and artwork caches; all content remains accessible.','Original Spotify/Spicetify integration, settings and update channel retained.'],notes:'Alpha 4 Revision 2 – renderer and memory optimization Preview. Based on owner mini-PC feedback. Lightweight page transitions are enabled by default and can be disabled in Settings → Appearance & glass. Settled layout and glass styling preserved; Show more expands large collections. See beta/LiquidTouch-Alpha4-r2-validation.md for controlled measurements and limitations.',javascript:js,css,integrity:hash(js+'\0'+css)};
 const out=path.join(here,'dist');fs.mkdirSync(out,{recursive:true});
 const json=JSON.stringify(bundle)+'\n';if(Buffer.byteLength(json)>1200000 || js.length>800000)throw Error('Loader size limit exceeded');
 fs.writeFileSync(path.join(out,'LiquidTouch-Hybrid-Experimental.json'),json);

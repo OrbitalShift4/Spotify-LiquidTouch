@@ -6,13 +6,13 @@ const b64=fs.readFileSync(path.join(here,'target/wasm32-unknown-unknown/release/
 const bundle=JSON.parse(fs.readFileSync(path.join(here,'dist/LiquidTouch-Hybrid-Experimental.json')));
 const baseline=JSON.parse(fs.readFileSync(path.join(root,'beta/LiquidTouch-Update-v2.0.0-alpha.3-r4.json')));
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
-assert.equal(hash(bundle.javascript+'\0'+bundle.css),bundle.integrity);assert.equal(bundle.css,baseline.css);
+assert.equal(hash(bundle.javascript+'\0'+bundle.css),bundle.integrity);assert.equal(bundle.css,baseline.css+fs.readFileSync(path.join(here,'motion-r2.css'),'utf8'));
 new vm.Script(bundle.javascript);
 const protocol=baseline.javascript.slice(baseline.javascript.indexOf('// Release ordering'),baseline.javascript.indexOf('// LiquidTouch 2.0.0-alpha.3'));
 const box={module:{exports:{}}};vm.runInNewContext(protocol,box);
 assert.equal(box.module.exports.compareReleases(bundle,baseline),1);
 assert.ok(Buffer.byteLength(JSON.stringify(bundle))<1200000);
-console.log('PASS exact original CSS, bundle integrity, parse and original loader release ordering');
+console.log('PASS original CSS plus motion-only rules, bundle integrity, parse and original loader release ordering');
 const rows=Array.from({length:10000},(_,i)=>['Fictional '+i+(i%5===0?' 🔍 Needle':''),['İzmir','Örbit','أغنية','東京','\ud800 lone'][i%5],'Album '+i%412,Date.UTC(2026,11,1)-i*60000]);
 const oldLabel=r=>(r[0]+' '+r[1]+' '+r[2]+' '+new Date(r[3]).toLocaleString()+' '+new Date(r[3]).toLocaleDateString('sv-SE')).toLocaleLowerCase();
 const queries=['needle','örbit','2026-12-01','أغنية','東京','\ud800','missing','i','', 'album 42'].map(q=>q.toLocaleLowerCase());

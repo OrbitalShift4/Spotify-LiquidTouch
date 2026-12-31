@@ -2,16 +2,16 @@
   "schema": 1,
   "app": "LiquidTouch",
   "version": "2.0.0-alpha.4",
-  "revision": 1,
-  "build": "2026-12-31-alpha.4.r1-hybrid",
+  "revision": 2,
+  "build": "2026-12-31-alpha.4.r2-renderer",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.4-r1.json",
-  "sha256": "96ee516e4472d816b649b9842aa6f4ff9f8e600a0bc56e5093294db84743a290",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.4-r2.json",
+  "sha256": "6076c3b673c3801e7ddec4cfbf9b04a7c15a088d3746e995c77005e6c1bda25d",
   "summary": [
-    "Smoother swiping with cached gesture geometry and fewer layout measurements.",
-    "Scoped Spotify catalog updates, page caching, artwork and lyric rendering optimizations.",
-    "Rust/WebAssembly history search with automatic JavaScript fallback; original design and playback retained."
+    "Single-page swipes and lighter glass during transitions; full glass restored immediately afterward.",
+    "Bounded detached pages, smaller initial card batches and artwork caches; all content remains accessible.",
+    "Original Spotify/Spicetify integration, settings and update channel retained."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",

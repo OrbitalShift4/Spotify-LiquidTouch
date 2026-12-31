@@ -54,7 +54,7 @@ const pass=x=>console.log('PASS '+x);
   assert.equal(await p.locator('#lt-browse .lt-card').count(),0);
   await p.locator('#lt-library-search').fill('fictional added playlist');
   assert.equal(await p.locator('#lt-browse .lt-card').count(),1);
-  pass('library-only catalog changes do not rebuild Home; weak card reuse preserves filters');
+  pass('library-only catalog changes do not rebuild Home; Library filters preserved');
   await p.locator('#lt-library-search').fill('');
   await p.locator('#lt-browse').evaluate(n=>n.scrollTop=180);
   const scroll=await p.locator('#lt-browse').evaluate(n=>n.scrollTop);
@@ -71,7 +71,27 @@ const pass=x=>console.log('PASS '+x);
   await swipe(250,790,'search',false);await swipe(250,790,'home');
   assert.equal(await p.locator('.lt-page-preview').count(),0);
   assert.equal(await p.locator('#lt-browse').evaluate(n=>n.inert),false);
-  pass('owned swipe settlement restores library scroll and cleans rapid-interruption overlays');
+  pass('single-page swipe settlement restores Library scroll and cleans rapid-interruption overlays');
+  // A large library is still searchable in full, but its mounted DOM is capped
+  // until the existing Show more control is used. Search and Home metadata
+  // should survive repeated navigation without a giant detached page cache.
+  await p.evaluate(()=>{const c=__ltController;for(let i=0;i<400;i++){const uri='spotify:playlist:qa-bulk'+i;c.libraryEntities.set(uri,{uri,path:'/playlist/qa-bulk'+i,title:'QA Collection '+i,subtitle:'Playlist',type:'playlist',image:''});}c.nativeLibraryVersion++;});
+  await tab('library');assert.equal(await p.locator('#lt-browse .lt-card').count(),48);
+  await p.locator('#lt-browse [data-grid-more]').click({force:true});
+  assert.equal(await p.locator('#lt-browse .lt-card').count(),96);
+  await p.locator('#lt-library-search').fill('qa collection 399');
+  assert.equal(await p.locator('#lt-browse .lt-card').count(),1);
+  await p.locator('#lt-library-search').fill('');
+  await tab('search');await tab('home');
+  const caches=(await d()).memoryCaches;assert.ok(caches.pages<=1);assert.ok(caches.detachedNodes<=600);
+  pass('bounded large Library DOM, Show more, full metadata search and detached page limit');
+  // Verify alternate full-fidelity gesture can still be selected, then restore
+  // lightweight mode and verify the settled motion-only class is removed.
+  await p.evaluate(()=>{__ltController.prefs.efficientMotion=false;__ltController.applyPreferences();});
+  await swipe(790,250,'search');await p.waitForFunction(()=>!document.body.dataset.ltFastMotion);
+  await p.evaluate(()=>{__ltController.prefs.efficientMotion=true;__ltController.applyPreferences();});
+  await swipe(250,790,'home');await p.waitForFunction(()=>!document.body.dataset.ltFastMotion);
+  pass('full two-page swipe mode remains selectable and lightweight glass resets at rest');
   await p.locator('#lt-mini-open').click({force:true});await p.waitForFunction(()=>__ltController.playerPhase==='open');
   // Interrupt animated player collapse, reopen, then touch-close. Verify
   // that cancelled animation promises cannot close a reopened player.
@@ -81,6 +101,7 @@ const pass=x=>console.log('PASS '+x);
   await p.evaluate(()=>__ltController.showPlayer());
   await p.waitForFunction(()=>__ltController.playerPhase==='open');
   assert.equal(await p.locator('#lt-now-playing').evaluate(n=>n.style.clipPath),'');
+  assert.equal(await p.locator('#lt-now-playing').evaluate(n=>n.style.transform),'');
   assert.equal(await p.evaluate(()=>__ltController.playerPresentation),null);
   await p.evaluate(()=>__ltController.requestPlayerClose());
   await p.waitForFunction(()=>!__ltController.nowPlaying.open);
@@ -91,6 +112,19 @@ const pass=x=>console.log('PASS '+x);
   await p.locator('#lt-mini-open').click({force:true});await p.waitForFunction(()=>__ltController.playerPhase==='open');
   assert.equal(await p.evaluate(()=>__ltController.currentPlayerReveal()),1);
   pass('browser-driven player transitions, reversal, and rapid open/close leave no stale animations');
+  // Actual vertical touch collapse and expansion using the existing gesture intents.
+  const touch=async (x,y,endY)=>{
+    const send=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
+    await send('touchStart',y);for(let i=1;i<=12;i++){await send('touchMove',y+(endY-y)*i/12);await p.waitForTimeout(10);}await send('touchEnd',endY);
+  };
+  const header=await p.locator('#lt-np-header').boundingBox();
+  await touch(header.x+header.width/2,header.y+header.height/2,470);
+  await p.waitForFunction(()=>!__ltController.nowPlaying.open,{},{timeout:5000});
+  const mini=await p.locator('#lt-mini-open').boundingBox();
+  await touch(mini.x+mini.width/2,mini.y+mini.height/2,150);
+  await p.waitForFunction(()=>__ltController.playerPhase==='open',{},{timeout:5000});
+  assert.equal(await p.locator('#lt-now-playing').evaluate(n=>n.style.transform),'');
+  pass('vertical touch collapse and expansion restore the full player surface');
   // Inject fictional synchronized lines through the host-result paint path.
   await p.evaluate(()=>{const c=__ltController;c.lyricsLoadedURI=c.lastURI;c.lyricState='ready';c.lyricTimed=true;c.lyricLines=Array.from({length:500},(_,i)=>({at:i*1000,text:'Fictional line '+i}));c.lyricIndex=-2;c.paintLyrics();c.applyLyricsLayout();__ltMock.setPosition(100000);c.updateLyricPosition();});
   await p.waitForFunction(()=>document.querySelector('.lt-lyric-active')?.dataset.lyricIndex==='100');
