@@ -2,16 +2,16 @@
   "schema": 1,
   "app": "LiquidTouch",
   "version": "2.0.0-alpha.3",
-  "revision": 5,
-  "build": "2026-12-31-alpha.3.r5",
+  "revision": 4,
+  "build": "2026-12-04-alpha.3.r4",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r5.json",
-  "sha256": "305403d8dcbfd3421cb75672f3e79da9048e92482eb45db374ec5e25ff6c0567",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r4.json",
+  "sha256": "7abfa1efb8b38b17dd29e4c1bab5e68bdd8a73008a48b543884a2028de98af64",
   "summary": [
-    "Navigation color transitions reuse composited color layers while keeping the moving selection pill and live page previews.",
-    "Now Playing reuses a bounded, fully blurred artwork bitmap after opening; original CSS remains the fallback.",
-    "Original R4 appearance, animations, Spotify integration and features remain intact; no installer or additional dependency."
+    "Queue drag and Move use the revisioned queue exposed by Spotify desktop.",
+    "Queue playback uses Spotify’s existing occurrences and stays in the current context.",
+    "Queue taps survive background refreshes and feedback stays visible while scrolling."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",
