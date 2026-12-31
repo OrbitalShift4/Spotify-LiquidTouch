@@ -1,0 +1,137 @@
+[
+  {
+    "stage": "home",
+    "first": "base-0.25-0",
+    "second": "webgl2-0.25-0",
+    "mean": 0.06887261284722222,
+    "p95": 1.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "home",
+    "first": "base-0.25-1",
+    "second": "webgl2-0.25-1",
+    "mean": 0.06887261284722222,
+    "p95": 1.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "home",
+    "first": "base-0.25-0",
+    "second": "base-0.25-1",
+    "mean": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "library",
+    "first": "base-0.25-0",
+    "second": "webgl2-0.25-0",
+    "mean": 0.07276909722222222,
+    "p95": 1.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "library",
+    "first": "base-0.25-1",
+    "second": "webgl2-0.25-1",
+    "mean": 0.07276909722222222,
+    "p95": 1.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "library",
+    "first": "base-0.25-0",
+    "second": "base-0.25-1",
+    "mean": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "player",
+    "first": "base-0.25-0",
+    "second": "webgl2-0.25-0",
+    "mean": 0.13396864149305557,
+    "p95": 1.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.0035807291666666665
+  },
+  {
+    "stage": "player",
+    "first": "base-0.25-1",
+    "second": "webgl2-0.25-1",
+    "mean": 0.13396864149305557,
+    "p95": 1.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.0035807291666666665
+  },
+  {
+    "stage": "player",
+    "first": "base-0.25-0",
+    "second": "base-0.25-1",
+    "mean": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "held-swipe",
+    "first": "base-0.25-0",
+    "second": "webgl2-0.25-0",
+    "mean": 0.0463623046875,
+    "p95": 0.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "held-swipe",
+    "first": "base-0.25-1",
+    "second": "webgl2-0.25-1",
+    "mean": 0.04636501736111111,
+    "p95": 0.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "held-swipe",
+    "first": "base-0.25-0",
+    "second": "base-0.25-1",
+    "mean": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "pixelsAbove5Pct": 0.0
+  },
+  {
+    "stage": "held-player",
+    "first": "base-0.25-0",
+    "second": "webgl2-0.25-0",
+    "mean": 0.09659884982638889,
+    "p95": 1.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.13883463541666666
+  },
+  {
+    "stage": "held-player",
+    "first": "base-0.25-1",
+    "second": "webgl2-0.25-1",
+    "mean": 0.09659884982638889,
+    "p95": 1.0,
+    "p99": 1.0,
+    "pixelsAbove5Pct": 0.13883463541666666
+  },
+  {
+    "stage": "held-player",
+    "first": "base-0.25-0",
+    "second": "base-0.25-1",
+    "mean": 0.0,
+    "p95": 0.0,
+    "p99": 0.0,
+    "pixelsAbove5Pct": 0.0
+  }
+]

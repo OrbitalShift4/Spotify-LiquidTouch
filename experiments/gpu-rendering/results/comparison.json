@@ -1,0 +1,270 @@
+[
+  {
+    "mode": "base",
+    "scale": 0.25,
+    "run": 0,
+    "caps": {
+      "secure": true,
+      "webgpu": true,
+      "adapter": "swiftshader",
+      "fallback": true,
+      "webgl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "a": null,
+    "b": null,
+    "previews": 1,
+    "reveal": {
+      "open": true,
+      "progress": 0.6531510416666666,
+      "clip": "inset(208.109px 0px 0px)"
+    },
+    "drag": {
+      "elapsed": 2977.583711000001,
+      "taskMs": 1200.2799999999997,
+      "scriptMs": 113.868,
+      "styleMs": 257.69399999999996,
+      "layoutMs": 26.634999999999998,
+      "p95": 16.799999999999272,
+      "max": 50,
+      "frames": 174
+    },
+    "swipes": {
+      "elapsed": 4710.660279,
+      "taskMs": 2188.0870000000004,
+      "scriptMs": 368.725,
+      "styleMs": 596.1030000000001,
+      "layoutMs": 211.891,
+      "p95": 50.099999999998545,
+      "max": 183.3000000000029,
+      "frames": 199
+    },
+    "player": {
+      "elapsed": 4378.445710999997,
+      "taskMs": 2296.4710000000005,
+      "scriptMs": 327.971,
+      "styleMs": 684.36,
+      "layoutMs": 298.44800000000004,
+      "p95": 300,
+      "max": 350,
+      "frames": 39
+    },
+    "counts": {
+      "documents": 1,
+      "nodes": 3889,
+      "jsEventListeners": 351
+    },
+    "jsHeap": 5323124,
+    "cachedBytes": 0
+  },
+  {
+    "mode": "webgl2",
+    "scale": 0.25,
+    "run": 0,
+    "caps": {
+      "secure": true,
+      "webgpu": true,
+      "adapter": "swiftshader",
+      "fallback": true,
+      "webgl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "a": {
+      "ms": 50.5,
+      "bytes": 153600,
+      "backend": "webgl2"
+    },
+    "b": {
+      "ms": 28.200000000186265,
+      "bytes": 153600,
+      "backend": "webgl2"
+    },
+    "previews": 1,
+    "reveal": {
+      "open": true,
+      "progress": 0.6531510162353515,
+      "clip": "inset(208.109px 0px 0px)"
+    },
+    "drag": {
+      "elapsed": 2847.1608629999973,
+      "taskMs": 1053.919,
+      "scriptMs": 109.492,
+      "styleMs": 238.763,
+      "layoutMs": 13.719,
+      "p95": 16.799999999999272,
+      "max": 50,
+      "frames": 169
+    },
+    "swipes": {
+      "elapsed": 4111.064149999998,
+      "taskMs": 2123.1879999999996,
+      "scriptMs": 445.043,
+      "styleMs": 502.799,
+      "layoutMs": 179.994,
+      "p95": 33.29999999999927,
+      "max": 216.79999999999927,
+      "frames": 199
+    },
+    "player": {
+      "elapsed": 4274.040387000001,
+      "taskMs": 2224.8259999999996,
+      "scriptMs": 303.063,
+      "styleMs": 720.1299999999999,
+      "layoutMs": 207.907,
+      "p95": 183.40000000000146,
+      "max": 299.90000000000146,
+      "frames": 120
+    },
+    "counts": {
+      "documents": 1,
+      "nodes": 3891,
+      "jsEventListeners": 351
+    },
+    "jsHeap": 5109040,
+    "cachedBytes": 307200
+  },
+  {
+    "mode": "webgpu",
+    "scale": 0.25,
+    "run": 0,
+    "caps": {
+      "secure": true,
+      "webgpu": true,
+      "adapter": "swiftshader",
+      "fallback": true,
+      "webgl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "a": {
+      "error": "Instance dropped in popErrorScope"
+    },
+    "b": {
+      "error": "Instance dropped in popErrorScope"
+    },
+    "failed": true
+  },
+  {
+    "mode": "webgl2",
+    "scale": 0.25,
+    "run": 1,
+    "caps": {
+      "secure": true,
+      "webgpu": true,
+      "adapter": "swiftshader",
+      "fallback": true,
+      "webgl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "a": {
+      "ms": 39,
+      "bytes": 153600,
+      "backend": "webgl2"
+    },
+    "b": {
+      "ms": 36.40000000037253,
+      "bytes": 153600,
+      "backend": "webgl2"
+    },
+    "previews": 1,
+    "reveal": {
+      "open": true,
+      "progress": 0.6531510416666666,
+      "clip": "inset(208.109px 0px 0px)"
+    },
+    "drag": {
+      "elapsed": 2730.596870999987,
+      "taskMs": 2262.867,
+      "scriptMs": 195.379,
+      "styleMs": 518.47,
+      "layoutMs": 45.074000000000005,
+      "p95": 50,
+      "max": 66.70000000000073,
+      "frames": 118
+    },
+    "swipes": {
+      "elapsed": 6624.035287999999,
+      "taskMs": 5864.867,
+      "scriptMs": 1055.691,
+      "styleMs": 1651.679,
+      "layoutMs": 700.601,
+      "p95": 133.29999999999927,
+      "max": 749.9000000000015,
+      "frames": 182
+    },
+    "player": {
+      "elapsed": 6087.6007519999985,
+      "taskMs": 5978.361,
+      "scriptMs": 714.2180000000002,
+      "styleMs": 1829.6859999999997,
+      "layoutMs": 541.2840000000001,
+      "p95": 499.8999999999978,
+      "max": 616.7000000000007,
+      "frames": 88
+    },
+    "counts": {
+      "documents": 1,
+      "nodes": 3891,
+      "jsEventListeners": 351
+    },
+    "jsHeap": 5324228,
+    "cachedBytes": 307200
+  },
+  {
+    "mode": "base",
+    "scale": 0.25,
+    "run": 1,
+    "caps": {
+      "secure": true,
+      "webgpu": true,
+      "adapter": "swiftshader",
+      "fallback": true,
+      "webgl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "a": null,
+    "b": null,
+    "previews": 1,
+    "reveal": {
+      "open": true,
+      "progress": 0.6531510416666666,
+      "clip": "inset(208.109px 0px 0px)"
+    },
+    "drag": {
+      "elapsed": 2720.9202899999946,
+      "taskMs": 917.9649999999999,
+      "scriptMs": 80.091,
+      "styleMs": 212.27599999999998,
+      "layoutMs": 9.891,
+      "p95": 16.700000000000728,
+      "max": 16.800000000000182,
+      "frames": 164
+    },
+    "swipes": {
+      "elapsed": 4184.222344999987,
+      "taskMs": 1917.781,
+      "scriptMs": 399.61800000000005,
+      "styleMs": 479.85999999999996,
+      "layoutMs": 168.05,
+      "p95": 33.29999999999927,
+      "max": 216.70000000000073,
+      "frames": 199
+    },
+    "player": {
+      "elapsed": 4206.02588500001,
+      "taskMs": 1938.1270000000002,
+      "scriptMs": 286.438,
+      "styleMs": 625.504,
+      "layoutMs": 232.85500000000002,
+      "p95": 283.3999999999978,
+      "max": 366.7000000000007,
+      "frames": 80
+    },
+    "counts": {
+      "documents": 1,
+      "nodes": 3889,
+      "jsEventListeners": 351
+    },
+    "jsHeap": 5111968,
+    "cachedBytes": 0
+  }
+]

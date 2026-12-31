@@ -1,0 +1,58 @@
+[
+  {
+    "mode": "default",
+    "info": {
+      "secure": true,
+      "webgpu": true,
+      "adapter": null,
+      "fallback": null,
+      "webgl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "tests": {
+      "webgl2": {
+        "center": [
+          81,
+          100,
+          187,
+          255
+        ],
+        "bytes": 57600,
+        "ms": 66.70000000018626
+      },
+      "webgpu": {
+        "error": "WebGPU adapter unavailable or software"
+      }
+    },
+    "crossOriginRejected": true,
+    "hiddenSkipped": true
+  },
+  {
+    "mode": "software-enabled",
+    "info": {
+      "secure": true,
+      "webgpu": true,
+      "adapter": "swiftshader",
+      "fallback": true,
+      "webgl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "tests": {
+      "webgl2": {
+        "center": [
+          81,
+          100,
+          187,
+          255
+        ],
+        "bytes": 57600,
+        "ms": 37.89999999944121
+      },
+      "webgpu": {
+        "error": "Instance dropped in popErrorScope; device loss: Device was destroyed."
+      }
+    },
+    "crossOriginRejected": true,
+    "hiddenSkipped": true
+  }
+]
