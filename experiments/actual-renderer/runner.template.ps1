@@ -1,11 +1,11 @@
-# LiquidTouch Renderer Experiment 1.1.2 — Windows PowerShell 5.1 / PowerShell 7
+# LiquidTouch Renderer Experiment 1.1.3 — Windows PowerShell 5.1 / PowerShell 7
 # Run without administrator rights. No installation, downloads or credentials.
 # Read this file before running. Only sanitized statistics are written to the ZIP.
 # Usage: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\LiquidTouch-Renderer-Experiment.ps1
 # Options: -SelfTest (pure privacy checks, no Spotify). No persistent update.
 # Results: Desktop/LiquidTouch-Renderer-Experiment-YYYYMMDD-HHMMSS.zip (TEMP if no desktop).
 # Automated tests: normally several minutes, longer on slow machines. Do not interact.
-# Audible double beep before action prompts; completion has a distinct triple beep.
+# Audible double beep before action prompts; successful completion has a distinct ascending triple beep; incomplete runs use descending tones.
 # Trace data is summarized in memory; no raw trace is written. No data is uploaded.
 # A native comparison retains the installed Spicetify theme and other extensions.
 # At completion the diagnostic Spotify instance closes completely and is not relaunched.
@@ -16,7 +16,7 @@
 param([switch]$SelfTest)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$Version = '1.1.2-renderer-experiment'
+$Version = '1.1.3-renderer-experiment'
 $ExpectedBuild = '2026-12-04-alpha.3.r4'
 $script:Socket = $null
 $script:NextId = 0
@@ -27,13 +27,20 @@ $script:TraceLost = $false
 $script:TraceActive = $false
 $script:Port = 0
 $script:Warnings = New-Object 'System.Collections.Generic.List[string]'
+$script:Stage='startup'
+$script:Failure=$null
+$script:ExpectedPhases=28
 $script:Results = New-Object 'System.Collections.Generic.List[object]'
 $script:AllowedEvents = @('Layout','UpdateLayoutTree','RecalculateStyles','PrePaint','Paint','RasterTask','Rasterize','Layerize','Commit','DrawFrame','CompositeLayers','FunctionCall','EvaluateScript','EventDispatch','FireAnimationFrame','Animation','BeginMainThreadFrame','BeginFrame','ActivateLayerTree','SubmitCompositorFrame','GPUTask','TaskQueueManager::ProcessTaskFromWorkQueue','RunTask','ImageDecodeTask','Decode Image','PaintImage','SwapBuffers','DrawAndSwap','PipelineReporter')
 function Warn([string]$Code) { $script:Warnings.Add($Code); Write-Host "Note: $Code" -ForegroundColor Yellow }
 # Audible cues run only outside measured phases, before operator input or after capture.
-function Write-DiagnosticCue([switch]$Complete) {
+function Write-DiagnosticCue([switch]$Complete,[switch]$Failed) {
     try {
-        if ($Complete) {
+        if ($Failed) {
+            [Console]::Beep(990,180)
+            [Console]::Beep(740,180)
+            [Console]::Beep(440,300)
+        } elseif ($Complete) {
             [Console]::Beep(740,120)
             [Console]::Beep(990,120)
             [Console]::Beep(1240,220)
@@ -46,7 +53,8 @@ function Write-DiagnosticCue([switch]$Complete) {
     } catch {
         # Some audio hosts do not implement Console.Beep.
         try {
-            if ($Complete) { [System.Media.SystemSounds]::Asterisk.Play() }
+            if ($Failed) { [System.Media.SystemSounds]::Hand.Play() }
+            elseif ($Complete) { [System.Media.SystemSounds]::Asterisk.Play() }
             else { [System.Media.SystemSounds]::Exclamation.Play() }
             return
         } catch {
@@ -57,6 +65,15 @@ function Write-DiagnosticCue([switch]$Complete) {
 function Read-DiagnosticAction([string]$Prompt,[switch]$Complete) {
     Write-DiagnosticCue -Complete:$Complete
     return (Read-Host $Prompt)
+}
+function Set-ExperimentStage([string]$Stage) {
+    $script:Stage=$Stage
+    Write-Host "  Setup: $Stage"
+}
+function Safe-Failure($Record) {
+    $code=[string]$Record.Exception.Message
+    if ($code -cnotmatch '^(CDP_METHOD_FAILED:[A-Za-z.]+|CDP_NOT_CONNECTED|CDP_CLOSED|CDP_MESSAGE_LIMIT|PAGE_EXPRESSION_FAILED|ORIGINAL_R4_RECONNECT_TIMEOUT|ORIGINAL_R4_NOT_CONFIRMED|R4_PROFILE_API_NOT_AVAILABLE|UNKNOWN_EXPERIMENT|EXPERIMENT_PAYLOAD_HASH_MISMATCH|EXPERIMENT_SOURCE_EVALUATION_FAILED|EXPERIMENT_MOUNT_FAILED|EXPERIMENT_NOT_ACTIVE|LT_NOT_READY|LIBRARY_NOT_READY|SWIPE_DID_NOT_COMMIT|CONTROL_NOT_VISIBLE|SWIPE_START_OBSTRUCTED|NO_LIVE_PAGE_PREVIEW|PLAYER_DID_NOT_OPEN|PLAYER_DID_NOT_CLOSE|NO_PARTIAL_PLAYER_REVEAL|NO_CURRENT_TRACK|ROUTE_NOT_CONFIRMED|PHASE_FILE_WRITE_FAILED|SAMPLER_FAILED_TO_START|CDP_CONNECTION_LOST|SPOTIFY_NOT_VISIBLE|NO_LISTENER|NON_LOOPBACK_LISTENER|NOT_SPOTIFY_LISTENER|UNSAFE_WEBSOCKET|CDP_HTTP_FAILED)$') {$code='UNCLASSIFIED_EXCEPTION'}
+    return @{stage=$script:Stage;code=$code;exception_type=$Record.Exception.GetType().Name;hresult=$Record.Exception.HResult;script_line=$Record.InvocationInfo.ScriptLineNumber}
 }
 function Save-Json($Value,[string]$Name) {
     ConvertTo-Json -InputObject $Value -Depth 12 | Set-Content -LiteralPath (Join-Path $script:Out $Name) -Encoding UTF8
@@ -345,6 +362,7 @@ function Run-Phase([string]$Name,[scriptblock]$Action,[switch]$WithTrace,[switch
     } catch {
         $code=$_.Exception.Message
         if ($code -cmatch '^(NO_LIVE_PAGE_PREVIEW|NO_PARTIAL_PLAYER_REVEAL|NO_CURRENT_TRACK|SWIPE_START_OBSTRUCTED|SWIPE_DID_NOT_COMMIT|PLAYER_DID_NOT_OPEN|PLAYER_DID_NOT_CLOSE|CONTROL_NOT_VISIBLE|ROUTE_NOT_CONFIRMED|SPOTIFY_NOT_VISIBLE|CDP_METHOD_FAILED:[A-Za-z.]+|CDP_NOT_CONNECTED)$') {$result['failure_code']=$code}
+        $result['failure_detail']=Safe-Failure $_
         Warn "PHASE_FAILED:$Name"
     }
     finally {
@@ -539,6 +557,49 @@ function Connect-Spotify {
         throw 'LT_NOT_FOUND'
     } catch {Warn 'CDP_CONNECTION_OR_TARGET_FAILED';return $false}
 }
+# A CEF reload can destroy the old context or replace the target. Never rely on
+# the original websocket after a reload. Do not store or expose target URLs.
+function Find-OriginalPage([int]$Seconds=60) {
+    $timer=[Diagnostics.Stopwatch]::StartNew()
+    $last=$null
+    do {
+        try {
+            $targets=@(Get-LocalJson 'json/list')
+            $pages=@($targets | Where-Object {$_.type -eq 'page' -and $_.webSocketDebuggerUrl -and $_.url -match '^(https?://xpui\.app\.spotify\.com(?:/|$)|spotify:|file:///[^?#]*/xpui(?:[/.]|$))'})
+            if (!$pages.Count) {
+                $pages=@($targets | Where-Object {$_.type -eq 'page' -and $_.webSocketDebuggerUrl})
+                if ($pages.Count -ne 1) {$pages=@()}
+            }
+            foreach ($page in $pages) {
+                $candidate=$null
+                try {
+                    $candidate=Open-Socket $page.webSocketDebuggerUrl
+                    $probe=Cdp 'Runtime.evaluate' @{expression='(()=>{try{return !!window.Spicetify && !window.__ltRendererReloadGuard && !window.__ltRendererExperiment && window.LiquidTouch?.diagnostics?.().build==="2026-12-04-alpha.3.r4" && window.LiquidTouch.diagnostics().phase==="mounted" && document.body?.classList.contains("lt-active")}catch{return false}})()';returnByValue=$true;awaitPromise=$false} $candidate 5000
+                    if ($probe.result.value -eq $true -and !$probe.exceptionDetails) {
+                        $script:Socket=$candidate;$candidate=$null
+                        try {[void](Cdp 'Performance.enable')} catch {Warn 'PERFORMANCE_DOMAIN_UNAVAILABLE'}
+                        return
+                    }
+                } catch {$last=Safe-Failure $_}
+                finally {if ($candidate) {$candidate.Dispose()}}
+            }
+        } catch {$last=Safe-Failure $_}
+        Start-Sleep -Milliseconds 400
+    } while ($timer.Elapsed.TotalSeconds -lt $Seconds)
+    if ($last) {$script:ReloadFailure=$last}
+    throw 'ORIGINAL_R4_RECONNECT_TIMEOUT'
+}
+function Reload-OriginalPage {
+    Set-ExperimentStage 'reload_request'
+    # Schedule the reload after the command response, so context destruction
+    # cannot race the response. The guard must disappear in the new document.
+    [void](Eval-Js '(()=>{window.__ltRendererReloadGuard=true;setTimeout(()=>location.reload(),150);return true})()')
+    if ($script:Socket) {$script:Socket.Dispose();$script:Socket=$null}
+    Set-ExperimentStage 'reload_reconnect'
+    Find-OriginalPage 60
+    Set-ExperimentStage 'reload_verified'
+    $script:Removed=$false
+}
 # Only processes from the same interactive session, exact executable path and
 # current diagnostic launch are eligible for automatic shutdown.
 function Get-ExperimentSpotifyProcesses {
@@ -580,9 +641,8 @@ function Close-ExperimentSpotify {
 function Restore-Page {
     if ($script:Removed -and $script:Socket -and $script:Socket.State -eq 'Open') {
         try {
-            [void](Cdp 'Page.reload' @{ignoreCache=$false})
-            if (!(Wait-Page '!!window.LiquidTouch && window.LiquidTouch.diagnostics().phase==="mounted" && !window.__ltRendererExperiment' 45)) {Warn 'RELOAD_NOT_CONFIRMED'}
-            else { $script:RestoredState=State }
+            Reload-OriginalPage
+            $script:RestoredState=State
         } catch {Warn 'RELOAD_NOT_CONFIRMED'}
     }
 }
@@ -641,34 +701,45 @@ function Summarize-Profile($CpuProfileData) {
 }
 function Load-Experiment([string]$Variant) {
     Set-Phase 'between'
-    [void](Cdp 'Page.reload' @{ignoreCache=$false})
-    if (!(Wait-Page '!!window.LiquidTouch && window.LiquidTouch.diagnostics().phase==="mounted"' 45)) {throw 'ORIGINAL_R4_RELOAD_NOT_CONFIRMED'}
+    # The first pass uses the already verified installed R4 context. All
+    # subsequent passes mount in a newly verified original document.
+    if ($script:HasMountedExperiment) {Reload-OriginalPage}
+    Set-ExperimentStage 'verify_original'
     $s=State
     if ($s.build -ne $ExpectedBuild -or !$s.active) {throw 'ORIGINAL_R4_NOT_CONFIRMED'}
     $script:Removed=$true
+    $script:HasMountedExperiment=$true
+    Set-ExperimentStage 'prepare_payload'
     $payload=$script:Payloads[$Variant]
     if ($payload.css) {
         $q=ConvertTo-Json -InputObject $payload.css -Compress
         [void](Eval-Js "(()=>{const s=document.createElement('style');s.id='__ltLocalDiagnosticsAblation';s.textContent=$q;document.head.appendChild(s);return !!s.sheet})()")
     }
     $js=Get-ExperimentSource $Variant
+    Set-ExperimentStage 'check_profile_api'
     # Source is a local literal IIFE, not downloaded or remotely supplied.
     if (!(Eval-Js '!!window[Symbol.for("LiquidTouch.profileStorage")]')) {throw 'R4_PROFILE_API_NOT_AVAILABLE'}
+    Set-ExperimentStage 'evaluate_payload'
     $evalResult=Cdp 'Runtime.evaluate' @{expression=$js;returnByValue=$true;awaitPromise=$false;allowUnsafeEvalBlockedByCSP=$true} $script:Socket 30000
     if ($evalResult.exceptionDetails) {throw 'EXPERIMENT_SOURCE_EVALUATION_FAILED'}
+    Set-ExperimentStage 'wait_mount'
     if (!(Wait-Page '!!window.__ltRendererExperiment && window.__ltRendererExperiment.read().ready && window.LiquidTouch.diagnostics().phase==="mounted"' 45)) {throw 'EXPERIMENT_MOUNT_FAILED'}
     if (!(State).active) {throw 'EXPERIMENT_NOT_ACTIVE'}
     Start-Sleep -Seconds 6
+    Set-ExperimentStage 'warmup_route'
     Go-Route '/'
     # Warm the same owned pages to reduce cold-mount bias before every variant.
+    Set-ExperimentStage 'warmup_gestures'
     Home-Library
     [void](Committed-Swipes)
     Home-Library
 }
 function Run-ExperimentPass([string]$Variant,[string]$Label,[string[]]$Tests,[switch]$WithCpuProfile) {
+    $script:CurrentPass=$Label
     Write-Host "Experiment $Label ($Variant)"
     Load-Experiment $Variant
     foreach ($test in $Tests) {
+        Set-ExperimentStage "prepare_$test"
         Home-Library
         $action=switch ($test) {
             'held_swipe' {{Held-Swipe}}
@@ -677,6 +748,7 @@ function Run-ExperimentPass([string]$Variant,[string]$Label,[string[]]$Tests,[sw
             'held_player' {{Held-Player}}
         }
         $phase="${Label}_$test"
+        Set-ExperimentStage "benchmark_$test"
         if ($WithCpuProfile) {Run-Phase $phase $action -WithProfile}
         else {Run-Phase $phase $action}
         if ($script:Socket.State -ne 'Open') {throw 'CDP_CONNECTION_LOST'}
@@ -736,7 +808,7 @@ $script:Out=$base+'-work';New-Item -ItemType Directory -Path $script:Out | Out-N
 $control=Join-Path $script:Out 'control';New-Item -ItemType Directory -Path $control | Out-Null
 $script:PhaseFile=Join-Path $control 'phase';$stop=Join-Path $control 'stop';$ready=Join-Path $control 'ready'
 Set-Phase 'setup'
-$script:Launched=$false;$script:LaunchTime=$null;$script:Removed=$false;$script:RestoredState=$null;$script:SpotifyExe=$null;$script:InitialRoute=$null
+$script:Launched=$false;$script:LaunchTime=$null;$script:HasMountedExperiment=$false;$script:ReloadFailure=$null;$script:CurrentPass=$null;$script:Removed=$false;$script:RestoredState=$null;$script:SpotifyExe=$null;$script:InitialRoute=$null
 $job=$null
 try {
     Save-Json (Hardware-Info) 'hardware.json'
@@ -750,7 +822,12 @@ try {
     for ($i=0;$i -lt 30 -and !(Test-Path $ready);$i++) {Start-Sleep -Milliseconds 500}
     if (!(Test-Path $ready)) {throw 'SAMPLER_FAILED_TO_START'}
     if ($auto) {Run-Automated} else {Warn 'AUTOMATED_EXPERIMENT_NOT_RUN'}
-} catch {Warn 'RUN_INTERRUPTED_OR_FAILED'}
+} catch {
+    $script:Failure=Safe-Failure $_
+    $script:Failure['pass']=$script:CurrentPass
+    Warn 'RUN_INTERRUPTED_OR_FAILED'
+    Write-Host ("Failure stage: "+$script:Failure.stage+" / "+$script:Failure.code+" / "+$script:Failure.exception_type) -ForegroundColor Red
+}
 finally {
     try {Set-Phase 'cleanup'} catch {}
     if ($script:TraceActive) {try {$null=Stop-Trace} catch {}}
@@ -778,7 +855,10 @@ finally {
     $gmFile=Join-Path $script:Out 'gpu-memory.csv'
     if (!(Test-Path $gmFile) -or @(Get-Content -LiteralPath $gmFile -TotalCount 2).Count -lt 2) {Warn 'NO_GPU_MEMORY_SAMPLES'}
     Save-Json @($script:Results.ToArray()) 'benchmarks.json'
-    Save-Json @{utility=$Version;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=($script:Launched -and !$shutdown.debug_listener_closed);spotify_shutdown=$shutdown;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','base_a/base_b are identical instrumented R4 control runs; combined_a/combined_b test candidate with same instrumentation. Hidden-native is diagnostic-only and excluded from combined.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
+    $validCount=@($script:Results.ToArray() | Where-Object {$_.valid}).Count
+    $allPassed=(!$script:Failure -and $validCount -eq $script:ExpectedPhases -and $script:Results.Count -eq $script:ExpectedPhases)
+    if (!$allPassed) {Warn 'BENCHMARKS_INCOMPLETE'}
+    Save-Json @{utility=$Version;expected_phases=$script:ExpectedPhases;recorded_phases=$script:Results.Count;valid_phases=$validCount;benchmark_complete=$allPassed;failure=$script:Failure;reload_failure=$script:ReloadFailure;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=($script:Launched -and !$shutdown.debug_listener_closed);spotify_shutdown=$shutdown;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','base_a/base_b are identical instrumented R4 control runs; combined_a/combined_b test candidate with same instrumentation. Hidden-native is diagnostic-only and excluded from combined.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
     Compress-Archive -Path (Join-Path $script:Out '*') -DestinationPath ($base+'.zip') -CompressionLevel Optimal
     if (Test-Path ($base+'.zip')) {
         Write-Host "Report saved: $base.zip" -ForegroundColor Green
@@ -788,5 +868,11 @@ finally {
     if ($shutdown.attempted -and (!$shutdown.closed -or !$shutdown.debug_listener_closed)) {
         Write-Host 'Automatic Spotify closure could not be confirmed. Quit Spotify fully if still running.' -ForegroundColor Yellow
     } elseif ($shutdown.closed) {Write-Host 'Spotify is closed. It will not restart.' -ForegroundColor Green}
-    Write-DiagnosticCue -Complete
+    if ($allPassed -and (Test-Path ($base+'.zip')) -and $shutdown.closed -and $shutdown.debug_listener_closed) {
+        Write-Host "SUCCESS: $validCount/$($script:ExpectedPhases) valid phases." -ForegroundColor Green
+        Write-DiagnosticCue -Complete
+    } else {
+        Write-Host "INCOMPLETE: $validCount/$($script:ExpectedPhases) valid phases. The ZIP contains failure diagnostics, not a successful benchmark." -ForegroundColor Red
+        Write-DiagnosticCue -Failed
+    }
 }
