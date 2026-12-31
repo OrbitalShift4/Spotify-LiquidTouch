@@ -1,6 +1,6 @@
 'use strict';
 const {build}=require('./candidate.cjs'),fs=require('fs'),crypto=require('crypto'),zlib=require('zlib'),path=require('path');
-const variants=['base','local-colors','player-prep','player-paint','player-focused','refined'];
+const variants=['base','local-colors','player-prep','player-paint','player-focused','refined','modal-focus'];
 let payload='@{\n';
 for(const name of variants){
  const {js,css}=build(name),mark='// LiquidTouch 2.0.0-alpha.3 — MIT. Application source for the bundled runtime.';

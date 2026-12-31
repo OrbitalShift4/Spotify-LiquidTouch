@@ -104,7 +104,11 @@ function build(variant='base'){
  }
  // Hidden native suppression: diagnostic only, never combined by default.
  if(variant==='hidden-native')css+='\nbody.lt-active[data-lt-custom-page]:not([data-lt-custom-page=""]):not([data-lt-native-modal="true"])[data-lt-gesture="tab"] [data-lt-native="main"]{content-visibility:hidden!important;}\n';
- js=replace(js,'dialog.showModal();if(dialog!==this.nowPlaying)this.animateSurface(dialog);',"if(dialog===this.nowPlaying)ltExperimentStep('playerShowModal',()=>dialog.showModal());else dialog.showModal();if(dialog!==this.nowPlaying)this.animateSurface(dialog);");
+ // Diagnostic focus ablation: retain the native modal and original close
+ // button as final focus, but split browser modal activation from button focus.
+ const show=variant==='modal-focus' ? "ltExperimentStep('playerModalTotal',()=>ltExperimentModalFocus(dialog))" : "ltExperimentStep('playerModalTotal',()=>ltExperimentStep('playerShowModal',()=>dialog.showModal()))";
+ js=replace(js,'dialog.showModal();if(dialog!==this.nowPlaying)this.animateSurface(dialog);',"if(dialog===this.nowPlaying)"+show+";else dialog.showModal();if(dialog!==this.nowPlaying)this.animateSurface(dialog);");
+ js=replace(js,'      dialog.close();','      if(dialog===this.nowPlaying)ltExperimentStep(\'playerCloseModal\',()=>dialog.close());else dialog.close();');
  js=replace(js,'  let cancelled = false, booting = false, startupTimer, statusNode, controller;',probe+'\n  let cancelled = false, booting = false, startupTimer, statusNode, controller;');
  return {js,css};
 }

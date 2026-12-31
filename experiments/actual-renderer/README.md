@@ -39,3 +39,54 @@ Isolated changes:
 The 28-phase 1.2.0 runner has two R4 and two refined controls, isolated preparation/paint/combined-player and local-colour passes, plus separate base/refined CPU profiles. It records numeric substeps (including native player `showModal`) and pass-level memory snapshots before/after an attempted GC, outside all measured phases, to separate retained memory from collection timing. No GC is requested during measured gestures and no process trimming is used. Unknown host CPU costs still require the actual session.
 
 Release gate remains unchanged: no Preview update until meaningful repeatable physical CPU or high-percentile frame-latency gains without regressions in other interaction types, no material memory regression, and visual/functional parity. Compare all phases, and do not extrapolate mock operation reductions to physical performance.
+
+## Completed 1.2.0 benchmark and next experiment (1.3.0)
+
+All 28 owner benchmark phases completed, no warnings, original R4 restored and
+Spotify shut down. For untraced phases, sum all Spotify process CPU per
+same-phase sample, time-weight by interval; average the two baseline phases
+and two refined phases for each interaction. Peak is the mean of each run's
+sampled maximum. Frame p95/p99 are averages of each run's quantile, not pooled
+frame distributions. Method times are inclusive and overlap.
+
+| Interaction | Mean CPU base/refined (%) | Peak CPU base/refined (%) | Frame p95 base/refined (ms) | p99 base/refined (ms) | Mean private MiB base/refined |
+|---|---:|---:|---:|---:|---:|
+| Held swipe | 21.89 / 21.32 | 44.86 / 33.48 | 17.00 / 16.90 | 33.40 / 33.40 | 1057 / 1020 |
+| Committed swipe | 23.67 / 24.20 | 43.05 / 42.53 | 41.80 / 41.75 | 117.05 / 133.75 | 1051 / 1033 |
+| Player cycles | 23.03 / 22.51 | 40.81 / 42.63 | 21.35 / 19.65 | 200.55 / 208.95 | 1087 / 1089 |
+| Held player | 25.21 / 21.08 | 43.17 / 31.46 | 92.00 / 91.85 | 225.65 / 200.35 | 1101 / 1109 |
+
+Held-player CPU is noisy: original A/B run means were 31.8% and 18.6%; refined
+21.5% and 20.6%. The refined candidate fails the release gate: no repeatable
+material end-to-end navigation or repeated player improvement, and committed
+swipe p99 regresses. Isolated local colours did not repeat the large prior gain.
+The refined held preview construction time decreased 88.0 to 30.0 ms (-66%);
+committed keyboard method time decreased 221.6 to 0.3 ms (-99.9%), but
+settlePageGesture stayed near 392 ms. For held player, preparePlayer declined
+572.1 to 520.4 ms, of which native showModal accounted for 566.45 and 518 ms
+respectively. The cycle timings did not improve. Native modal activation is
+the next target, not the reveal interpolation. Its exact internal contribution
+(inertness, focus, style/layout, other native host work) remains unknown.
+
+After GC, baseline end private memory was 1031/1019 MiB; refined 1014/1044 MiB.
+No evidence of a large retained-memory regression in these short tests; this
+does not establish absence of long-running leaks or exact physical memory.
+Raw diagnostic archives and user-specific data are not checked into Git.
+
+1.3.0 defaults to a shorter 11-phase experiment: ABBA baseline and modal-focus
+player cycles/held tests, two separately traced held-player phases and a
+24-sample synchronous diagnostic-only modal microbenchmark. `-FullComparison`
+retains the 28-phase previous matrix. The modal-focus variant keeps native
+showModal, original CSS and animation, and synchronously transfers focus to
+the original close control after native activation; it separates modal
+activation and explicit focus timing and records the final focus and modal
+state. Temporary autofocus changes are restored even if opening fails. Focus
+event ordering may differ, so this variant is not accepted for production.
+The microbenchmark compares actual player, preflushed player, split focus,
+minimal native modal, nonmodal and pre-inert already-hidden native surfaces.
+It records setup, open, close and cleanup separately so moved work does not
+count as a gain. The nonmodal and inert ablations are **not proposed features**;
+all calls are synchronous open/close without a visible animation and restore
+prior focus/inert attributes. Actual CEF behavior must be measured; mock DOM
+checks prove only restoration and unchanged source animation/CSS. No preview
+or stable update.

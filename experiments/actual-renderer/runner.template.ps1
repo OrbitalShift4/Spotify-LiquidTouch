@@ -1,8 +1,8 @@
-# LiquidTouch Renderer Experiment 1.2.0 — Windows PowerShell 5.1 / PowerShell 7
+# LiquidTouch Renderer Experiment 1.3.0 — Windows PowerShell 5.1 / PowerShell 7
 # Run without administrator rights. No installation, downloads or credentials.
 # Read this file before running. Only sanitized statistics are written to the ZIP.
 # Usage: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\LiquidTouch-Renderer-Experiment.ps1
-# Options: -SelfTest (pure privacy checks, no Spotify). No persistent update.
+# Options: -SelfTest (pure privacy checks, no Spotify); -FullComparison (previous 28-phase matrix). Default: targeted modal investigation. No persistent update.
 # Results: Desktop/LiquidTouch-Renderer-Experiment-YYYYMMDD-HHMMSS.zip (TEMP if no desktop).
 # Automated tests: normally several minutes, longer on slow machines. Do not interact.
 # Audible double beep before action prompts; successful completion has a distinct ascending triple beep; incomplete runs use descending tones.
@@ -13,10 +13,10 @@
 # References: https://spicetify.app/docs/development/spotify-cli-flags
 # https://chromedevtools.github.io/devtools-protocol/
 [CmdletBinding()]
-param([switch]$SelfTest)
+param([switch]$SelfTest,[switch]$FullComparison)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$Version = '1.2.0-renderer-experiment'
+$Version = '1.3.0-renderer-experiment'
 $ExpectedBuild = '2026-12-04-alpha.3.r4'
 $script:Socket = $null
 $script:NextId = 0
@@ -29,7 +29,8 @@ $script:Port = 0
 $script:Warnings = New-Object 'System.Collections.Generic.List[string]'
 $script:Stage='startup'
 $script:Failure=$null
-$script:ExpectedPhases=28
+$script:ExpectedPhases=11
+if ($FullComparison) {$script:ExpectedPhases=28}
 $script:PassMemory=New-Object 'System.Collections.Generic.List[object]'
 $script:Results = New-Object 'System.Collections.Generic.List[object]'
 $script:AllowedEvents = @('Layout','UpdateLayoutTree','RecalculateStyles','PrePaint','Paint','RasterTask','Rasterize','Layerize','Commit','DrawFrame','CompositeLayers','FunctionCall','EvaluateScript','EventDispatch','FireAnimationFrame','Animation','BeginMainThreadFrame','BeginFrame','ActivateLayerTree','SubmitCompositorFrame','GPUTask','TaskQueueManager::ProcessTaskFromWorkQueue','RunTask','ImageDecodeTask','Decode Image','PaintImage','SwapBuffers','DrawAndSwap','PipelineReporter')
@@ -73,7 +74,7 @@ function Set-ExperimentStage([string]$Stage) {
 }
 function Safe-Failure($Record) {
     $code=[string]$Record.Exception.Message
-    if ($code -cnotmatch '^(CDP_METHOD_FAILED:[A-Za-z.]+|CDP_NOT_CONNECTED|CDP_CLOSED|CDP_MESSAGE_LIMIT|PAGE_EXPRESSION_FAILED|ORIGINAL_R4_RECONNECT_TIMEOUT|ORIGINAL_R4_NOT_CONFIRMED|R4_PROFILE_API_NOT_AVAILABLE|UNKNOWN_EXPERIMENT|EXPERIMENT_PAYLOAD_HASH_MISMATCH|EXPERIMENT_SOURCE_EVALUATION_FAILED|EXPERIMENT_MOUNT_FAILED|EXPERIMENT_NOT_ACTIVE|LT_NOT_READY|LIBRARY_NOT_READY|SWIPE_DID_NOT_COMMIT|CONTROL_NOT_VISIBLE|SWIPE_START_OBSTRUCTED|NO_LIVE_PAGE_PREVIEW|PLAYER_DID_NOT_OPEN|PLAYER_DID_NOT_CLOSE|NO_PARTIAL_PLAYER_REVEAL|NO_CURRENT_TRACK|ROUTE_NOT_CONFIRMED|PHASE_FILE_WRITE_FAILED|SAMPLER_FAILED_TO_START|CDP_CONNECTION_LOST|SPOTIFY_NOT_VISIBLE|NO_LISTENER|NON_LOOPBACK_LISTENER|NOT_SPOTIFY_LISTENER|UNSAFE_WEBSOCKET|CDP_HTTP_FAILED)$') {$code='UNCLASSIFIED_EXCEPTION'}
+    if ($code -cnotmatch '^(CDP_METHOD_FAILED:[A-Za-z.]+|CDP_NOT_CONNECTED|CDP_CLOSED|CDP_MESSAGE_LIMIT|PAGE_EXPRESSION_FAILED|ORIGINAL_R4_RECONNECT_TIMEOUT|ORIGINAL_R4_NOT_CONFIRMED|R4_PROFILE_API_NOT_AVAILABLE|UNKNOWN_EXPERIMENT|EXPERIMENT_PAYLOAD_HASH_MISMATCH|EXPERIMENT_SOURCE_EVALUATION_FAILED|EXPERIMENT_MOUNT_FAILED|EXPERIMENT_NOT_ACTIVE|LT_NOT_READY|LIBRARY_NOT_READY|SWIPE_DID_NOT_COMMIT|CONTROL_NOT_VISIBLE|SWIPE_START_OBSTRUCTED|NO_LIVE_PAGE_PREVIEW|PLAYER_DID_NOT_OPEN|PLAYER_DID_NOT_CLOSE|NO_PARTIAL_PLAYER_REVEAL|MODAL_PROBE_RESTORE_FAILED|NO_CURRENT_TRACK|ROUTE_NOT_CONFIRMED|PHASE_FILE_WRITE_FAILED|SAMPLER_FAILED_TO_START|CDP_CONNECTION_LOST|SPOTIFY_NOT_VISIBLE|NO_LISTENER|NON_LOOPBACK_LISTENER|NOT_SPOTIFY_LISTENER|UNSAFE_WEBSOCKET|CDP_HTTP_FAILED)$') {$code='UNCLASSIFIED_EXCEPTION'}
     return @{stage=$script:Stage;code=$code;exception_type=$Record.Exception.GetType().Name;hresult=$Record.Exception.HResult;script_line=$Record.InvocationInfo.ScriptLineNumber}
 }
 function Save-Json($Value,[string]$Name) {
@@ -309,17 +310,22 @@ function Committed-Swipes {
     }
     return @{committed=4}
 }
+function Player-ModalProof {
+    Eval-Js '(()=>{const d=document.querySelector("#lt-now-playing");return {native_modal:!!d?.matches(":modal"),close_button_focused:document.activeElement===d?.querySelector("[data-action=closePlayer]")}})()'
+}
 function Player-Cycles {
+    $modalProof=@()
     if (!(State).playerReady) { throw 'NO_CURRENT_TRACK' }
     for ($i=0;$i -lt 3;$i++) {
         Tap-Selector '#lt-mini-open'
         if (!(Wait-Page 'window.LiquidTouch.diagnostics().playerPhase==="open"' 8)) { throw 'PLAYER_DID_NOT_OPEN' }
+        $modalProof+=Player-ModalProof
         Start-Sleep -Milliseconds 500
         Tap-Selector '#lt-now-playing [data-action=closePlayer]'
         if (!(Wait-Page '!document.querySelector("#lt-now-playing").open' 8)) { throw 'PLAYER_DID_NOT_CLOSE' }
         Start-Sleep -Milliseconds 600
     }
-    return @{cycles=3}
+    return @{cycles=3;modal_proof=$modalProof}
 }
 function Single-Held-Player {
     if (!(State).playerReady) { throw 'NO_CURRENT_TRACK' }
@@ -329,7 +335,7 @@ function Single-Held-Player {
         for ($i=1;$i -le 16;$i++) { Touch 'touchMove' $p.x ($p.y-$p.h*.34*$i/16); Start-Sleep -Milliseconds 16 }
         $s=State
         if (!$s.playerOpen -or $s.reveal -le 0 -or $s.reveal -ge 1) { throw 'NO_PARTIAL_PLAYER_REVEAL' }
-        return @{partialReveal=$s.reveal}
+        return @{partialReveal=$s.reveal;modal_proof=(Player-ModalProof)}
     } finally { Touch 'touchCancel'; Start-Sleep -Milliseconds 700 }
 }
 function Held-Swipe {
@@ -339,6 +345,24 @@ function Held-Swipe {
 function Held-Player {
     $proof=@(); for ($i=0;$i -lt 3;$i++) {$proof+=Single-Held-Player}
     return @{held_gestures=3;proof=$proof}
+}
+function Modal-Isolation {
+    # Counterbalance warmed DOM and focus state; all samples run on the original
+    # instrumented R4 and are diagnostic-only, not end-user animation timings.
+    $modes=@('player','player-preflush','player-focus','minimal-modal','player-nonmodal','player-preinert')
+    $samples=@()
+    for ($round=0;$round -lt 4;$round++) {
+        for ($i=0;$i -lt $modes.Count;$i++) {
+            $index=($i+$round) % $modes.Count
+            if ($round % 2 -eq 1) {$index=$modes.Count-1-$index}
+            $mode=$modes[$index]
+            $sample=Eval-Js "window.__ltRendererExperiment.modalIsolation('$mode')"
+            $samples+=@{round=$round;result=$sample}
+            if (!$sample.restored) {throw 'MODAL_PROBE_RESTORE_FAILED'}
+            Start-Sleep -Milliseconds 250
+        }
+    }
+    return @{diagnostic_only=$true;samples=$samples}
 }
 function Matched-Routes {
     for ($i=0;$i -lt 3;$i++) { Go-Route '/search'; Go-Route '/' }
@@ -362,7 +386,7 @@ function Run-Phase([string]$Name,[scriptblock]$Action,[switch]$WithTrace,[switch
         $result.valid=$true
     } catch {
         $code=$_.Exception.Message
-        if ($code -cmatch '^(NO_LIVE_PAGE_PREVIEW|NO_PARTIAL_PLAYER_REVEAL|NO_CURRENT_TRACK|SWIPE_START_OBSTRUCTED|SWIPE_DID_NOT_COMMIT|PLAYER_DID_NOT_OPEN|PLAYER_DID_NOT_CLOSE|CONTROL_NOT_VISIBLE|ROUTE_NOT_CONFIRMED|SPOTIFY_NOT_VISIBLE|CDP_METHOD_FAILED:[A-Za-z.]+|CDP_NOT_CONNECTED)$') {$result['failure_code']=$code}
+        if ($code -cmatch '^(NO_LIVE_PAGE_PREVIEW|NO_PARTIAL_PLAYER_REVEAL|MODAL_PROBE_RESTORE_FAILED|NO_CURRENT_TRACK|SWIPE_START_OBSTRUCTED|SWIPE_DID_NOT_COMMIT|PLAYER_DID_NOT_OPEN|PLAYER_DID_NOT_CLOSE|CONTROL_NOT_VISIBLE|ROUTE_NOT_CONFIRMED|SPOTIFY_NOT_VISIBLE|CDP_METHOD_FAILED:[A-Za-z.]+|CDP_NOT_CONNECTED)$') {$result['failure_code']=$code}
         $result['failure_detail']=Safe-Failure $_
         Warn "PHASE_FAILED:$Name"
     }
@@ -756,7 +780,7 @@ function Record-PassMemory([string]$Label,[string]$Point) {
     $script:PassMemory.Add(@{pass=$Label;point=$Point;gc_completed=$collected;before=$before;after=$after})
     Save-Json @($script:PassMemory.ToArray()) 'pass-memory.json'
 }
-function Run-ExperimentPass([string]$Variant,[string]$Label,[string[]]$Tests,[switch]$WithCpuProfile) {
+function Run-ExperimentPass([string]$Variant,[string]$Label,[string[]]$Tests,[switch]$WithCpuProfile,[switch]$WithTrace) {
     $script:CurrentPass=$Label
     Write-Host "Experiment $Label ($Variant)"
     Load-Experiment $Variant
@@ -773,6 +797,7 @@ function Run-ExperimentPass([string]$Variant,[string]$Label,[string[]]$Tests,[sw
         $phase="${Label}_$test"
         Set-ExperimentStage "benchmark_$test"
         if ($WithCpuProfile) {Run-Phase $phase $action -WithProfile}
+        elseif ($WithTrace) {Run-Phase $phase $action -WithTrace}
         else {Run-Phase $phase $action}
         if ($script:Socket.State -ne 'Open') {throw 'CDP_CONNECTION_LOST'}
     }
@@ -792,6 +817,19 @@ function Run-Automated {
     $all=@('held_swipe','committed_swipes','player_cycles','held_player')
     $nav=@('held_swipe','committed_swipes')
     $player=@('player_cycles','held_player')
+    if (!$FullComparison) {
+        Run-ExperimentPass 'base' 'base_a' $player
+        Run-ExperimentPass 'modal-focus' 'focus_a' $player
+        Run-ExperimentPass 'modal-focus' 'focus_b' $player
+        Run-ExperimentPass 'base' 'base_b' $player
+        Run-ExperimentPass 'modal-focus' 'trace_focus' @('held_player') -WithTrace
+        Run-ExperimentPass 'base' 'trace_base' @('held_player') -WithTrace
+        $script:CurrentPass='modal_isolation'
+        Home-Library
+        Set-ExperimentStage 'benchmark_modal_isolation'
+        Run-Phase 'modal_isolation' {Modal-Isolation}
+        return
+    }
     Run-ExperimentPass 'base' 'base_a' $all
     Run-ExperimentPass 'player-prep' 'player_prep' $player
     Run-ExperimentPass 'player-paint' 'player_paint' $player
@@ -882,7 +920,7 @@ finally {
     $validCount=@($script:Results.ToArray() | Where-Object {$_.valid}).Count
     $allPassed=(!$script:Failure -and $validCount -eq $script:ExpectedPhases -and $script:Results.Count -eq $script:ExpectedPhases)
     if (!$allPassed) {Warn 'BENCHMARKS_INCOMPLETE'}
-    Save-Json @{utility=$Version;expected_phases=$script:ExpectedPhases;recorded_phases=$script:Results.Count;valid_phases=$validCount;benchmark_complete=$allPassed;failure=$script:Failure;reload_failure=$script:ReloadFailure;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=($script:Launched -and !$shutdown.debug_listener_closed);spotify_shutdown=$shutdown;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','base_a/base_b are identical instrumented R4 controls; refined_a/refined_b combine previous CSS/lifecycle candidates with player preparation and paint optimization. The original animation is retained. Player prep and paint are tested separately and together.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','pass-memory records process totals and renderer heap before and after attempted GC outside measured phases; compare natural and retained memory separately. No GC during benchmarks.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
+    Save-Json @{utility=$Version;expected_phases=$script:ExpectedPhases;recorded_phases=$script:Results.Count;valid_phases=$validCount;benchmark_complete=$allPassed;failure=$script:Failure;reload_failure=$script:ReloadFailure;expected_build=$ExpectedBuild;warnings=$script:Warnings.ToArray();restored_state=$script:RestoredState;debug_restart_required=($script:Launched -and !$shutdown.debug_listener_closed);spotify_shutdown=$shutdown;notes=@('All variants are page-local R4 source experiments. The original installation and Preview feed are unchanged.','Default matrix: two original R4 and two modal-focus passes, separate traced held-player phases, then synchronous modal-isolation ablations. Focus variant retains native showModal and restores the original target synchronously. Microbenchmark comparisons do not represent visible animation or ship-ready changes. FullComparison retains the previous 28-phase matrix. The original animation is retained.','Method timings are inclusive and overlap. CPU profile contains only allowlisted function names and numeric aggregate sample durations; unknown names are grouped. Profile runs are excluded from performance acceptance comparisons. Inclusive CPU profile names overlap; unknown functions/URLs are never recorded.','pass-memory records process totals and renderer heap before and after attempted GC outside measured phases; compare natural and retained memory separately. No GC during benchmarks.','Idle has no frame probe. Traced runs are separate from untraced runs.','Trace durations are inclusive and may overlap; tdur only where exposed.','CPU percent normalized across logical processors; individual per-process working sets may share pages.','GPU engine sums are not total GPU percent. GPU memory is summed across adapters per PID; values may overlap. Missing metrics are unavailable, not zero.','CPU intervals crossing a phase boundary are labeled previous_phase; exclude them for per-phase peak/mean comparisons.','Window must remain visible; synthetic gestures do not reproduce touch driver latency.')} 'report-info.json'
     Compress-Archive -Path (Join-Path $script:Out '*') -DestinationPath ($base+'.zip') -CompressionLevel Optimal
     if (Test-Path ($base+'.zip')) {
         Write-Host "Report saved: $base.zip" -ForegroundColor Green
