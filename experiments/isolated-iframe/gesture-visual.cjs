@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('fs'),cp=require('child_process'),http=require('http'),assert=require('assert/strict'),path=require('path'),{chromium}=require('playwright'),{build}=require('./candidate.cjs');
+const root=path.resolve(__dirname,'../..'),html=cp.execFileSync('unzip',['-p',root+'/release-packages/LiquidTouch-v1.9.6.zip','LiquidTouch/LiquidTouch-Preview.html'],{encoding:'utf8',maxBuffer:4e6}),prefix=html.slice(0,html.lastIndexOf('<script>')),out='/tmp/lt-iframe/gesture-visual';fs.mkdirSync(out,{recursive:true});
+const server=http.createServer((req,res)=>{const v=new URL(req.url,'http://localhost').searchParams.get('v')||'base',b=build(v,{probe:false});res.end(prefix+'<style>'+b.css+'</style><script>'+b.js.replace('controller.mount();','controller.mount();window.__testController=controller;')+'</script></body></html>');});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({executablePath:process.env.LT_CHROMIUM||'/tmp/lt-chromium/chrome-headless-shell-linux64/chrome-headless-shell',args:['--no-sandbox']});const rows=[];
+try{for(const v of ['base','iframe']){
+ const ctx=await browser.newContext({viewport:{width:1024,height:600},hasTouch:true,locale:'en-US',timezoneId:'Asia/Dubai'}),p=await ctx.newPage();await p.route('**/*',r=>r.request().url().startsWith(url)||r.request().url().startsWith('data:')?r.continue():r.abort());await p.addInitScript(()=>localStorage.setItem('liquid-touch.preferences.v1',JSON.stringify({updateChecks:false,keyboard:false,lyrics:true,textScale:120,uiScale:100,lowMemory:false,reduceMotion:false})));
+ await p.goto(url+'/?v='+v);await p.waitForFunction(()=>LiquidTouch?.diagnostics()?.phase==='mounted');await p.evaluate(()=>{Spicetify.Player.pause();__ltMock.setPosition(30000);__testController.switchTab('library');});await p.waitForTimeout(700);
+ const s=await ctx.newCDPSession(p);const send=(type,x,y)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:['touchStart','touchMove'].includes(type)?[{x,y,id:1}]:[]});
+ await send('touchStart',245,300);for(let j=1;j<=8;j++)await send('touchMove',245+240*j/8,300);
+ await p.waitForFunction(()=>__testController.pagePreview?.dx===240);const held=await p.evaluate(()=>{const c=__testController,p=c.pagePreview;return {dx:p.dx,incoming:p.element.style.transform,outgoing:p.surface.style.transform,nav:c.navVisualIndex}});await p.screenshot({path:path.join(out,v+'-held.png')});await send('touchCancel');await p.waitForTimeout(700);
+ const box=await (v==='iframe'?p.frameLocator('#lt-render-surface'):p).locator('#lt-mini-open').boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+ await send('touchStart',x,y);for(let j=1;j<=8;j++)await send('touchMove',x,y-180*j/8);
+ await p.waitForFunction(()=>__testController.playerReveal>0&&__testController.playerReveal<1&&__testController.nowPlaying.open);await p.waitForTimeout(100);
+ const vertical=await p.evaluate(()=>{const c=__testController;return {reveal:c.playerReveal,clip:c.nowPlaying.style.clipPath,phase:c.playerPhase}});await p.screenshot({path:path.join(out,v+'-vertical.png')});await send('touchCancel');await p.waitForFunction(()=>!__testController.nowPlaying.open);
+ await p.evaluate(()=>LiquidTouch.destroy());rows.push({v,held,vertical});console.log(v,held,vertical);await ctx.close();
+ }assert.deepEqual(rows[0].held,rows[1].held);assert.deepEqual(rows[0].vertical,rows[1].vertical);
+}finally{await browser.close();server.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(rows,null,2))}})().catch(e=>{console.error(e);process.exitCode=1;server.close()});

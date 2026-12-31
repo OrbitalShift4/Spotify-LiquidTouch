@@ -1,0 +1,2768 @@
+{
+  "baseline_commit": "892468b68382cf65b2cd017ae763441f32d9c9a6",
+  "baseline_bundle_sha256": "7abfa1efb8b38b17dd29e4c1bab5e68bdd8a73008a48b543884a2028de98af64",
+  "environment": "Offline Chromium 146.0.7680.0 Linux headless synthetic Spotify demo host; no music streamed, no production Spotify account or Windows CEF; synthetic native DOM approximately 5400 main/1500 library nodes.",
+  "release_decision": "Withheld: strong local task duration gains, no physical CPU/RAM verification, missed gesture deadline under noisy throttled conditions, no memory reduction, Windows titlebar and accessibility parity unverified.",
+  "gesture_runs": {
+    "initial_throttled": {
+      "protocol": "2x CPU throttle; 10 committed move events; successful ABBA; prior to detached-frame recovery hardening",
+      "summary": {
+        "base": {
+          "repetitions": 2,
+          "phases": {
+            "held": {
+              "elapsed": 3018.5,
+              "task_ms": 1385.697,
+              "style_ms": 155.155,
+              "layout_ms": 11.432,
+              "heap_used_bytes": 5637042,
+              "p95": 108.25,
+              "p99": 191.6
+            },
+            "committed": {
+              "elapsed": 5758.5,
+              "task_ms": 2959.047,
+              "style_ms": 532.645,
+              "layout_ms": 689.504,
+              "heap_used_bytes": 5229212,
+              "p95": 75,
+              "p99": 299.9
+            },
+            "player": {
+              "elapsed": 2779,
+              "task_ms": 1803.934,
+              "style_ms": 569.502,
+              "layout_ms": 111.331,
+              "heap_used_bytes": 5742896,
+              "p95": 333.3,
+              "p99": 458.35
+            },
+            "vertical": {
+              "elapsed": 3083.5,
+              "task_ms": 1691.372,
+              "style_ms": 577.841,
+              "layout_ms": 53.333,
+              "heap_used_bytes": 5671368,
+              "p95": 91.6,
+              "p99": 333.3
+            }
+          }
+        },
+        "iframe": {
+          "repetitions": 2,
+          "phases": {
+            "held": {
+              "elapsed": 2552.5,
+              "task_ms": 824.165,
+              "style_ms": 82.879,
+              "layout_ms": 23.858,
+              "heap_used_bytes": 6919502,
+              "p95": 50.05,
+              "p99": 125.0,
+              "task_ms_delta_pct": -40.52,
+              "p95_delta_pct": -53.76,
+              "p99_delta_pct": -34.76,
+              "elapsed_delta_pct": -15.44
+            },
+            "committed": {
+              "elapsed": 5043,
+              "task_ms": 2011.399,
+              "style_ms": 302.909,
+              "layout_ms": 416.205,
+              "heap_used_bytes": 6040020,
+              "p95": 50.0,
+              "p99": 183.35,
+              "task_ms_delta_pct": -32.03,
+              "p95_delta_pct": -33.33,
+              "p99_delta_pct": -38.86,
+              "elapsed_delta_pct": -12.43
+            },
+            "player": {
+              "elapsed": 2252,
+              "task_ms": 1332.601,
+              "style_ms": 126.542,
+              "layout_ms": 86.327,
+              "heap_used_bytes": 6971054,
+              "p95": 225.05,
+              "p99": 375.05,
+              "task_ms_delta_pct": -26.13,
+              "p95_delta_pct": -32.48,
+              "p99_delta_pct": -18.17,
+              "elapsed_delta_pct": -18.96
+            },
+            "vertical": {
+              "elapsed": 3022.5,
+              "task_ms": 1238.448,
+              "style_ms": 158.548,
+              "layout_ms": 52.629,
+              "heap_used_bytes": 6435716,
+              "p95": 83.3,
+              "p99": 150,
+              "task_ms_delta_pct": -26.78,
+              "p95_delta_pct": -9.06,
+              "p99_delta_pct": -55.0,
+              "elapsed_delta_pct": -1.98
+            }
+          }
+        }
+      },
+      "rows": [
+        {
+          "v": "base",
+          "i": 1,
+          "phases": {
+            "held": {
+              "elapsed": 2994,
+              "task_ms": 1602.877,
+              "style_ms": 165.809,
+              "layout_ms": 11.637999999999815,
+              "frame": {
+                "count": 90,
+                "p95": 116.60000000000036,
+                "p99": 216.60000000000036
+              },
+              "heap_used_bytes": 5518108,
+              "heap_total_bytes": 6955008
+            },
+            "committed": {
+              "elapsed": 6143,
+              "task_ms": 3227.976000000001,
+              "style_ms": 498.76699999999994,
+              "layout_ms": 792.2060000000001,
+              "frame": {
+                "count": 162,
+                "p95": 100,
+                "p99": 449.89999999999964
+              },
+              "heap_used_bytes": 5244316,
+              "heap_total_bytes": 7536640
+            },
+            "player": {
+              "elapsed": 2904,
+              "task_ms": 1842.6739999999988,
+              "style_ms": 596.5939999999999,
+              "layout_ms": 132.69799999999998,
+              "frame": {
+                "count": 39,
+                "p95": 400,
+                "p99": 400.09999999999854
+              },
+              "heap_used_bytes": 5841936,
+              "heap_total_bytes": 8060928,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 307.9000000000233,
+                "max_ms": 307.9000000000233
+              }
+            },
+            "vertical": {
+              "elapsed": 3210,
+              "task_ms": 1766.1789999999992,
+              "style_ms": 729.046,
+              "layout_ms": 64.47899999999996,
+              "frame": {
+                "count": 99,
+                "p95": 116.59999999999854,
+                "p99": 450
+              },
+              "heap_used_bytes": 5514204,
+              "heap_total_bytes": 8323072,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 248.19999999995343,
+                "max_ms": 248.19999999995343
+              }
+            }
+          }
+        },
+        {
+          "v": "iframe",
+          "i": 1,
+          "phases": {
+            "held": {
+              "elapsed": 2473,
+              "task_ms": 773.404,
+              "style_ms": 88.566,
+              "layout_ms": 33.372000000000014,
+              "frame": {
+                "count": 106,
+                "p95": 50,
+                "p99": 133.29999999999973
+              },
+              "heap_used_bytes": 6969928,
+              "heap_total_bytes": 8536064
+            },
+            "committed": {
+              "elapsed": 5136,
+              "task_ms": 2204.728,
+              "style_ms": 321.54699999999997,
+              "layout_ms": 573.7969999999999,
+              "frame": {
+                "count": 383,
+                "p95": 33.30000000000109,
+                "p99": 183.29999999999927
+              },
+              "heap_used_bytes": 6452284,
+              "heap_total_bytes": 9134080
+            },
+            "player": {
+              "elapsed": 1747,
+              "task_ms": 1140.391,
+              "style_ms": 113.27200000000003,
+              "layout_ms": 45.75800000000019,
+              "frame": {
+                "count": 35,
+                "p95": 150.10000000000036,
+                "p99": 183.39999999999964
+              },
+              "heap_used_bytes": 6901536,
+              "heap_total_bytes": 8871936,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 51,
+                "max_ms": 51
+              }
+            },
+            "vertical": {
+              "elapsed": 2955,
+              "task_ms": 1282.1660000000002,
+              "style_ms": 153.99799999999996,
+              "layout_ms": 69.59799999999983,
+              "frame": {
+                "count": 106,
+                "p95": 100,
+                "p99": 150
+              },
+              "heap_used_bytes": 6190116,
+              "heap_total_bytes": 9150464,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 66.29999999993015,
+                "max_ms": 66.29999999993015
+              }
+            }
+          }
+        },
+        {
+          "v": "iframe",
+          "i": 2,
+          "phases": {
+            "held": {
+              "elapsed": 2632,
+              "task_ms": 874.9250000000001,
+              "style_ms": 77.191,
+              "layout_ms": 14.342999999999995,
+              "frame": {
+                "count": 116,
+                "p95": 50.09999999999991,
+                "p99": 116.69999999999982
+              },
+              "heap_used_bytes": 6869076,
+              "heap_total_bytes": 8536064
+            },
+            "committed": {
+              "elapsed": 4950,
+              "task_ms": 1818.07,
+              "style_ms": 284.272,
+              "layout_ms": 258.61400000000003,
+              "frame": {
+                "count": 194,
+                "p95": 66.70000000000073,
+                "p99": 183.39999999999964
+              },
+              "heap_used_bytes": 5627756,
+              "heap_total_bytes": 8568832
+            },
+            "player": {
+              "elapsed": 2757,
+              "task_ms": 1524.8100000000004,
+              "style_ms": 139.811,
+              "layout_ms": 126.89599999999996,
+              "frame": {
+                "count": 21,
+                "p95": 300,
+                "p99": 566.7000000000007
+              },
+              "heap_used_bytes": 7040572,
+              "heap_total_bytes": 9134080,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 142.19999999995343,
+                "max_ms": 142.19999999995343
+              }
+            },
+            "vertical": {
+              "elapsed": 3090,
+              "task_ms": 1194.7299999999998,
+              "style_ms": 163.099,
+              "layout_ms": 35.660000000000025,
+              "frame": {
+                "count": 207,
+                "p95": 66.60000000000036,
+                "p99": 150
+              },
+              "heap_used_bytes": 6681316,
+              "heap_total_bytes": 9453568,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 98.5,
+                "max_ms": 98.5
+              }
+            }
+          }
+        },
+        {
+          "v": "base",
+          "i": 2,
+          "phases": {
+            "held": {
+              "elapsed": 3043,
+              "task_ms": 1168.5159999999998,
+              "style_ms": 144.50199999999995,
+              "layout_ms": 11.227000000000043,
+              "frame": {
+                "count": 98,
+                "p95": 99.90000000000055,
+                "p99": 166.60000000000036
+              },
+              "heap_used_bytes": 5755976,
+              "heap_total_bytes": 7217152
+            },
+            "committed": {
+              "elapsed": 5374,
+              "task_ms": 2690.118,
+              "style_ms": 566.524,
+              "layout_ms": 586.801,
+              "frame": {
+                "count": 351,
+                "p95": 50,
+                "p99": 149.90000000000146
+              },
+              "heap_used_bytes": 5214108,
+              "heap_total_bytes": 7536640
+            },
+            "player": {
+              "elapsed": 2654,
+              "task_ms": 1765.1949999999995,
+              "style_ms": 542.411,
+              "layout_ms": 89.96499999999985,
+              "frame": {
+                "count": 33,
+                "p95": 266.60000000000036,
+                "p99": 516.5999999999985
+              },
+              "heap_used_bytes": 5643856,
+              "heap_total_bytes": 7798784,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 324.20000000006985,
+                "max_ms": 324.20000000006985
+              }
+            },
+            "vertical": {
+              "elapsed": 2957,
+              "task_ms": 1616.5640000000012,
+              "style_ms": 426.63699999999994,
+              "layout_ms": 42.1870000000002,
+              "frame": {
+                "count": 101,
+                "p95": 66.60000000000036,
+                "p99": 216.60000000000218
+              },
+              "heap_used_bytes": 5828532,
+              "heap_total_bytes": 8060928,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 214.09999999997672,
+                "max_ms": 214.09999999997672
+              }
+            }
+          }
+        }
+      ]
+    },
+    "normal": {
+      "protocol": "1x CPU throttle; 8 committed move events; two base repetitions and one per candidate; before detached-frame recovery hardening",
+      "summary": {
+        "base": {
+          "repetitions": 2,
+          "phases": {
+            "held": {
+              "elapsed": 4011,
+              "task_ms": 1440.233,
+              "style_ms": 222.882,
+              "layout_ms": 33.207,
+              "heap_used_bytes": 5530126,
+              "p95": 149.95,
+              "p99": 325.05
+            },
+            "committed": {
+              "elapsed": 5538.5,
+              "task_ms": 2402.541,
+              "style_ms": 347.434,
+              "layout_ms": 525.876,
+              "heap_used_bytes": 5236004,
+              "p95": 141.65,
+              "p99": 374.95
+            },
+            "player": {
+              "elapsed": 3089,
+              "task_ms": 2686.395,
+              "style_ms": 571.122,
+              "layout_ms": 252.153,
+              "heap_used_bytes": 4561210,
+              "p95": 433.25,
+              "p99": 550.0
+            },
+            "vertical": {
+              "elapsed": 4866,
+              "task_ms": 2091.56,
+              "style_ms": 353.35,
+              "layout_ms": 48.286,
+              "heap_used_bytes": 5861946,
+              "p95": 166.65,
+              "p99": 283.25
+            }
+          }
+        },
+        "iframe": {
+          "repetitions": 1,
+          "phases": {
+            "held": {
+              "elapsed": 3664,
+              "task_ms": 1162.315,
+              "style_ms": 68.959,
+              "layout_ms": 8.426,
+              "heap_used_bytes": 6453120,
+              "p95": 133.3,
+              "p99": 183.4,
+              "task_ms_delta_pct": -19.3,
+              "p95_delta_pct": -11.1,
+              "p99_delta_pct": -43.58,
+              "elapsed_delta_pct": -8.65
+            },
+            "committed": {
+              "elapsed": 5202,
+              "task_ms": 1455.312,
+              "style_ms": 214.892,
+              "layout_ms": 289.529,
+              "heap_used_bytes": 6461232,
+              "p95": 99.902,
+              "p99": 200.1,
+              "task_ms_delta_pct": -39.43,
+              "p95_delta_pct": -29.47,
+              "p99_delta_pct": -46.63,
+              "elapsed_delta_pct": -6.08
+            },
+            "player": {
+              "elapsed": 1646,
+              "task_ms": 919.153,
+              "style_ms": 90.814,
+              "layout_ms": 32.497,
+              "heap_used_bytes": 6783952,
+              "p95": 166.6,
+              "p99": 166.7,
+              "task_ms_delta_pct": -65.78,
+              "p95_delta_pct": -61.55,
+              "p99_delta_pct": -69.69,
+              "elapsed_delta_pct": -46.71
+            },
+            "vertical": {
+              "elapsed": 2642,
+              "task_ms": 800.965,
+              "style_ms": 72.705,
+              "layout_ms": 42.654,
+              "heap_used_bytes": 7602580,
+              "p95": 50,
+              "p99": 83.3,
+              "task_ms_delta_pct": -61.7,
+              "p95_delta_pct": -70.0,
+              "p99_delta_pct": -70.59,
+              "elapsed_delta_pct": -45.7
+            }
+          }
+        },
+        "iframe-refined": {
+          "repetitions": 1,
+          "phases": {
+            "held": {
+              "elapsed": 3067,
+              "task_ms": 665.502,
+              "style_ms": 41.424,
+              "layout_ms": 9.498,
+              "heap_used_bytes": 6866704,
+              "p95": 100,
+              "p99": 183.3,
+              "task_ms_delta_pct": -53.79,
+              "p95_delta_pct": -33.31,
+              "p99_delta_pct": -43.61,
+              "elapsed_delta_pct": -23.54
+            },
+            "committed": {
+              "elapsed": 4495,
+              "task_ms": 1042.56,
+              "style_ms": 190.073,
+              "layout_ms": 252.315,
+              "heap_used_bytes": 6321080,
+              "p95": 83.2,
+              "p99": 166.6,
+              "task_ms_delta_pct": -56.61,
+              "p95_delta_pct": -41.26,
+              "p99_delta_pct": -55.57,
+              "elapsed_delta_pct": -18.84
+            },
+            "player": {
+              "elapsed": 1890,
+              "task_ms": 1081.823,
+              "style_ms": 113.534,
+              "layout_ms": 68.448,
+              "heap_used_bytes": 6281332,
+              "p95": 183.3,
+              "p99": 216.6,
+              "task_ms_delta_pct": -59.73,
+              "p95_delta_pct": -57.69,
+              "p99_delta_pct": -60.62,
+              "elapsed_delta_pct": -38.82
+            },
+            "vertical": {
+              "elapsed": 4472,
+              "task_ms": 1162.964,
+              "style_ms": 86.665,
+              "layout_ms": 58.639,
+              "heap_used_bytes": 6593244,
+              "p95": 100,
+              "p99": 216.7,
+              "task_ms_delta_pct": -44.4,
+              "p95_delta_pct": -39.99,
+              "p99_delta_pct": -23.5,
+              "elapsed_delta_pct": -8.1
+            }
+          }
+        }
+      },
+      "rows": [
+        {
+          "v": "base",
+          "i": 1,
+          "phases": {
+            "held": {
+              "elapsed": 4755,
+              "task_ms": 1574.77,
+              "style_ms": 350.09700000000004,
+              "layout_ms": 53.10400000000004,
+              "frame": {
+                "count": 91,
+                "p95": 199.90000000000146,
+                "p99": 466.7000000000007
+              },
+              "heap_used_bytes": 5247744,
+              "heap_total_bytes": 7741440
+            },
+            "committed": {
+              "elapsed": 5658,
+              "task_ms": 2096.3019999999997,
+              "style_ms": 254.72400000000007,
+              "layout_ms": 386.56500000000005,
+              "frame": {
+                "count": 145,
+                "p95": 166.59999999999854,
+                "p99": 300
+              },
+              "heap_used_bytes": 5229428,
+              "heap_total_bytes": 7536640
+            },
+            "player": {
+              "elapsed": 2985,
+              "task_ms": 2562.7630000000004,
+              "style_ms": 516.4739999999999,
+              "layout_ms": 193.9470000000001,
+              "frame": {
+                "count": 22,
+                "p95": 450,
+                "p99": 566.7000000000007
+              },
+              "heap_used_bytes": 4548496,
+              "heap_total_bytes": 7757824,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 561.0999999998603,
+                "max_ms": 561.0999999998603
+              }
+            },
+            "vertical": {
+              "elapsed": 5442,
+              "task_ms": 2242.9310000000005,
+              "style_ms": 344.5509999999998,
+              "layout_ms": 62.967,
+              "frame": {
+                "count": 128,
+                "p95": 183.29999999999927,
+                "p99": 283.2999999999993
+              },
+              "heap_used_bytes": 6115548,
+              "heap_total_bytes": 8847360,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 90.4000000001397,
+                "max_ms": 90.4000000001397
+              }
+            }
+          }
+        },
+        {
+          "v": "iframe",
+          "i": 1,
+          "phases": {
+            "held": {
+              "elapsed": 3664,
+              "task_ms": 1162.3150000000003,
+              "style_ms": 68.959,
+              "layout_ms": 8.42599999999999,
+              "frame": {
+                "count": 97,
+                "p95": 133.29999999999927,
+                "p99": 183.39999999999964
+              },
+              "heap_used_bytes": 6453120,
+              "heap_total_bytes": 9322496
+            },
+            "committed": {
+              "elapsed": 5202,
+              "task_ms": 1455.3120000000001,
+              "style_ms": 214.892,
+              "layout_ms": 289.529,
+              "frame": {
+                "count": 174,
+                "p95": 99.90200000000004,
+                "p99": 200.10000000000036
+              },
+              "heap_used_bytes": 6461232,
+              "heap_total_bytes": 9134080
+            },
+            "player": {
+              "elapsed": 1646,
+              "task_ms": 919.1530000000006,
+              "style_ms": 90.81400000000001,
+              "layout_ms": 32.49700000000006,
+              "frame": {
+                "count": 26,
+                "p95": 166.60000000000036,
+                "p99": 166.6999999999989
+              },
+              "heap_used_bytes": 6783952,
+              "heap_total_bytes": 8871936,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 31.199999999953434,
+                "max_ms": 31.199999999953434
+              }
+            },
+            "vertical": {
+              "elapsed": 2642,
+              "task_ms": 800.9650000000006,
+              "style_ms": 72.70499999999997,
+              "layout_ms": 42.65399999999997,
+              "frame": {
+                "count": 213,
+                "p95": 50,
+                "p99": 83.29999999999927
+              },
+              "heap_used_bytes": 7602580,
+              "heap_total_bytes": 9699328,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 21.399999999906868,
+                "max_ms": 21.399999999906868
+              }
+            }
+          }
+        },
+        {
+          "v": "iframe-refined",
+          "i": 1,
+          "phases": {
+            "held": {
+              "elapsed": 3067,
+              "task_ms": 665.5020000000001,
+              "style_ms": 41.424000000000014,
+              "layout_ms": 9.498000000000006,
+              "frame": {
+                "count": 105,
+                "p95": 100,
+                "p99": 183.30000000000018
+              },
+              "heap_used_bytes": 6866704,
+              "heap_total_bytes": 8798208
+            },
+            "committed": {
+              "elapsed": 4495,
+              "task_ms": 1042.5600000000004,
+              "style_ms": 190.07299999999998,
+              "layout_ms": 252.31499999999997,
+              "frame": {
+                "count": 172,
+                "p95": 83.20000000000073,
+                "p99": 166.60000000000036
+              },
+              "heap_used_bytes": 6321080,
+              "heap_total_bytes": 9396224
+            },
+            "player": {
+              "elapsed": 1890,
+              "task_ms": 1081.8229999999996,
+              "style_ms": 113.53400000000002,
+              "layout_ms": 68.44799999999995,
+              "frame": {
+                "count": 26,
+                "p95": 183.29999999999927,
+                "p99": 216.60000000000036
+              },
+              "heap_used_bytes": 6281332,
+              "heap_total_bytes": 8609792,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 46.700000000186265,
+                "max_ms": 46.700000000186265
+              }
+            },
+            "vertical": {
+              "elapsed": 4472,
+              "task_ms": 1162.9639999999997,
+              "style_ms": 86.66499999999999,
+              "layout_ms": 58.638999999999996,
+              "frame": {
+                "count": 241,
+                "p95": 100,
+                "p99": 216.6999999999989
+              },
+              "heap_used_bytes": 6593244,
+              "heap_total_bytes": 8929280,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 52.800000000046566,
+                "max_ms": 52.800000000046566
+              }
+            }
+          }
+        },
+        {
+          "v": "base",
+          "i": 2,
+          "phases": {
+            "held": {
+              "elapsed": 3267,
+              "task_ms": 1305.696,
+              "style_ms": 95.66599999999997,
+              "layout_ms": 13.309000000000015,
+              "frame": {
+                "count": 90,
+                "p95": 100,
+                "p99": 183.40000000000055
+              },
+              "heap_used_bytes": 5812508,
+              "heap_total_bytes": 7479296
+            },
+            "committed": {
+              "elapsed": 5419,
+              "task_ms": 2708.781,
+              "style_ms": 440.144,
+              "layout_ms": 665.186,
+              "frame": {
+                "count": 151,
+                "p95": 116.69999999999891,
+                "p99": 449.90000000000055
+              },
+              "heap_used_bytes": 5242580,
+              "heap_total_bytes": 7798784
+            },
+            "player": {
+              "elapsed": 3193,
+              "task_ms": 2810.0260000000007,
+              "style_ms": 625.771,
+              "layout_ms": 310.3589999999999,
+              "frame": {
+                "count": 26,
+                "p95": 416.5,
+                "p99": 533.3000000000011
+              },
+              "heap_used_bytes": 4573924,
+              "heap_total_bytes": 8019968,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 447.69999999995343,
+                "max_ms": 447.69999999995343
+              }
+            },
+            "vertical": {
+              "elapsed": 4290,
+              "task_ms": 1940.189,
+              "style_ms": 362.14900000000006,
+              "layout_ms": 33.6050000000001,
+              "frame": {
+                "count": 123,
+                "p95": 150,
+                "p99": 283.2000000000007
+              },
+              "heap_used_bytes": 5608344,
+              "heap_total_bytes": 8323072,
+              "showModal": {
+                "calls": 1,
+                "total_ms": 201.10000000009313,
+                "max_ms": 201.10000000009313
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "incomplete_runs": [
+    {
+      "run": "initial throttled baseline",
+      "failure": "baseline committed swipe timed out; no result included"
+    },
+    {
+      "run": "final throttled",
+      "failure": "iframe second committed swipe did not commit; elapsed deadline not recorded; no result included"
+    },
+    {
+      "run": "repeat throttled",
+      "failure": "iframe gesture age 2824 ms before pointer release, exceeds R4 2500 ms deadline; no result included"
+    }
+  ],
+  "process_memory": {
+    "method": "Fresh Chromium browser per variant, /proc smaps_rollup for every process reported by CDP SystemInfo; 3 samples per state after GC, ABBA, sum PSS and private memory; not Windows Spotify memory.",
+    "rows": [
+      {
+        "v": "base",
+        "i": 1,
+        "phases": [
+          {
+            "name": "home",
+            "samples": [
+              {
+                "pss_kb": 220973,
+                "rss_kb": 389460,
+                "private_kb": 141760,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44518,
+                    "private_kb": 24628
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 112982,
+                    "private_kb": 86368
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 38915,
+                    "private_kb": 19400
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24558,
+                    "private_kb": 11364
+                  }
+                }
+              },
+              {
+                "pss_kb": 220973,
+                "rss_kb": 389460,
+                "private_kb": 141760,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44518,
+                    "private_kb": 24628
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 112982,
+                    "private_kb": 86368
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 38915,
+                    "private_kb": 19400
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24558,
+                    "private_kb": 11364
+                  }
+                }
+              },
+              {
+                "pss_kb": 221065,
+                "rss_kb": 389552,
+                "private_kb": 141852,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44518,
+                    "private_kb": 24628
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 113074,
+                    "private_kb": 86460
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 38915,
+                    "private_kb": 19400
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24558,
+                    "private_kb": 11364
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "library",
+            "samples": [
+              {
+                "pss_kb": 240553,
+                "rss_kb": 415940,
+                "private_kb": 154712,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44503,
+                    "private_kb": 24504
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 128222,
+                    "private_kb": 98248
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 43296,
+                    "private_kb": 20620
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24532,
+                    "private_kb": 11340
+                  }
+                }
+              },
+              {
+                "pss_kb": 240553,
+                "rss_kb": 415940,
+                "private_kb": 154712,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44503,
+                    "private_kb": 24504
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 128222,
+                    "private_kb": 98248
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 43296,
+                    "private_kb": 20620
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24532,
+                    "private_kb": 11340
+                  }
+                }
+              },
+              {
+                "pss_kb": 240657,
+                "rss_kb": 416044,
+                "private_kb": 154816,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44503,
+                    "private_kb": 24504
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 128326,
+                    "private_kb": 98352
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 43296,
+                    "private_kb": 20620
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24532,
+                    "private_kb": 11340
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "player",
+            "samples": [
+              {
+                "pss_kb": 256319,
+                "rss_kb": 441540,
+                "private_kb": 160704,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44579,
+                    "private_kb": 24532
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 141486,
+                    "private_kb": 106612
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45726,
+                    "private_kb": 18220
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24528,
+                    "private_kb": 11340
+                  }
+                }
+              },
+              {
+                "pss_kb": 256427,
+                "rss_kb": 441648,
+                "private_kb": 160812,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44579,
+                    "private_kb": 24532
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 141594,
+                    "private_kb": 106720
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45726,
+                    "private_kb": 18220
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24528,
+                    "private_kb": 11340
+                  }
+                }
+              },
+              {
+                "pss_kb": 256427,
+                "rss_kb": 441648,
+                "private_kb": 160812,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44579,
+                    "private_kb": 24532
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 141594,
+                    "private_kb": 106720
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45726,
+                    "private_kb": 18220
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24528,
+                    "private_kb": 11340
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "closed",
+            "samples": [
+              {
+                "pss_kb": 253703,
+                "rss_kb": 438656,
+                "private_kb": 158356,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44583,
+                    "private_kb": 24536
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 136572,
+                    "private_kb": 101832
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48020,
+                    "private_kb": 20648
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24528,
+                    "private_kb": 11340
+                  }
+                }
+              },
+              {
+                "pss_kb": 253807,
+                "rss_kb": 438760,
+                "private_kb": 158460,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44583,
+                    "private_kb": 24536
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 136676,
+                    "private_kb": 101936
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48020,
+                    "private_kb": 20648
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24528,
+                    "private_kb": 11340
+                  }
+                }
+              },
+              {
+                "pss_kb": 253807,
+                "rss_kb": 438760,
+                "private_kb": 158460,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44583,
+                    "private_kb": 24536
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 136676,
+                    "private_kb": 101936
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48020,
+                    "private_kb": 20648
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24528,
+                    "private_kb": 11340
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "v": "iframe",
+        "i": 1,
+        "phases": [
+          {
+            "name": "home",
+            "samples": [
+              {
+                "pss_kb": 221758,
+                "rss_kb": 389808,
+                "private_kb": 144116,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43279,
+                    "private_kb": 23408
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 115578,
+                    "private_kb": 89924
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 38363,
+                    "private_kb": 19268
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24538,
+                    "private_kb": 11516
+                  }
+                }
+              },
+              {
+                "pss_kb": 221758,
+                "rss_kb": 389808,
+                "private_kb": 144116,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43279,
+                    "private_kb": 23408
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 115578,
+                    "private_kb": 89924
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 38363,
+                    "private_kb": 19268
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24538,
+                    "private_kb": 11516
+                  }
+                }
+              },
+              {
+                "pss_kb": 221862,
+                "rss_kb": 389912,
+                "private_kb": 144220,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43279,
+                    "private_kb": 23408
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 115682,
+                    "private_kb": 90028
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 38363,
+                    "private_kb": 19268
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24538,
+                    "private_kb": 11516
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "library",
+            "samples": [
+              {
+                "pss_kb": 241305,
+                "rss_kb": 417400,
+                "private_kb": 155936,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43119,
+                    "private_kb": 23092
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 130408,
+                    "private_kb": 100832
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 43263,
+                    "private_kb": 20516
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24515,
+                    "private_kb": 11496
+                  }
+                }
+              },
+              {
+                "pss_kb": 241441,
+                "rss_kb": 417536,
+                "private_kb": 156072,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43255,
+                    "private_kb": 23228
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 130408,
+                    "private_kb": 100832
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 43263,
+                    "private_kb": 20516
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24515,
+                    "private_kb": 11496
+                  }
+                }
+              },
+              {
+                "pss_kb": 241441,
+                "rss_kb": 417536,
+                "private_kb": 156072,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43255,
+                    "private_kb": 23228
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 130408,
+                    "private_kb": 100832
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 43263,
+                    "private_kb": 20516
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24515,
+                    "private_kb": 11496
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "player",
+            "samples": [
+              {
+                "pss_kb": 257465,
+                "rss_kb": 443588,
+                "private_kb": 162068,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43303,
+                    "private_kb": 23188
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 143774,
+                    "private_kb": 109184
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45873,
+                    "private_kb": 18200
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24515,
+                    "private_kb": 11496
+                  }
+                }
+              },
+              {
+                "pss_kb": 257569,
+                "rss_kb": 443692,
+                "private_kb": 162172,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43303,
+                    "private_kb": 23188
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 143878,
+                    "private_kb": 109288
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45873,
+                    "private_kb": 18200
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24515,
+                    "private_kb": 11496
+                  }
+                }
+              },
+              {
+                "pss_kb": 257569,
+                "rss_kb": 443692,
+                "private_kb": 162172,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43303,
+                    "private_kb": 23188
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 143878,
+                    "private_kb": 109288
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45873,
+                    "private_kb": 18200
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24515,
+                    "private_kb": 11496
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "closed",
+            "samples": [
+              {
+                "pss_kb": 255184,
+                "rss_kb": 441616,
+                "private_kb": 159544,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43319,
+                    "private_kb": 23184
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 138938,
+                    "private_kb": 104232
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48418,
+                    "private_kb": 20632
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24509,
+                    "private_kb": 11496
+                  }
+                }
+              },
+              {
+                "pss_kb": 255188,
+                "rss_kb": 441620,
+                "private_kb": 159548,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43323,
+                    "private_kb": 23188
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 138938,
+                    "private_kb": 104232
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48418,
+                    "private_kb": 20632
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24509,
+                    "private_kb": 11496
+                  }
+                }
+              },
+              {
+                "pss_kb": 255188,
+                "rss_kb": 441620,
+                "private_kb": 159548,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43323,
+                    "private_kb": 23188
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 138938,
+                    "private_kb": 104232
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48418,
+                    "private_kb": 20632
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24509,
+                    "private_kb": 11496
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "v": "iframe",
+        "i": 2,
+        "phases": [
+          {
+            "name": "home",
+            "samples": [
+              {
+                "pss_kb": 223169,
+                "rss_kb": 393648,
+                "private_kb": 143188,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43600,
+                    "private_kb": 23780
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 115490,
+                    "private_kb": 88528
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 39531,
+                    "private_kb": 19412
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24548,
+                    "private_kb": 11468
+                  }
+                }
+              },
+              {
+                "pss_kb": 223169,
+                "rss_kb": 393648,
+                "private_kb": 143188,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43600,
+                    "private_kb": 23780
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 115490,
+                    "private_kb": 88528
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 39531,
+                    "private_kb": 19412
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24548,
+                    "private_kb": 11468
+                  }
+                }
+              },
+              {
+                "pss_kb": 223273,
+                "rss_kb": 393752,
+                "private_kb": 143292,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43600,
+                    "private_kb": 23780
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 115594,
+                    "private_kb": 88632
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 39531,
+                    "private_kb": 19412
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24548,
+                    "private_kb": 11468
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "library",
+            "samples": [
+              {
+                "pss_kb": 238296,
+                "rss_kb": 412976,
+                "private_kb": 154264,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43699,
+                    "private_kb": 23804
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 127354,
+                    "private_kb": 98312
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 42696,
+                    "private_kb": 20676
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24547,
+                    "private_kb": 11472
+                  }
+                }
+              },
+              {
+                "pss_kb": 238400,
+                "rss_kb": 413080,
+                "private_kb": 154368,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43699,
+                    "private_kb": 23804
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 127458,
+                    "private_kb": 98416
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 42696,
+                    "private_kb": 20676
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24547,
+                    "private_kb": 11472
+                  }
+                }
+              },
+              {
+                "pss_kb": 238404,
+                "rss_kb": 413084,
+                "private_kb": 154372,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43703,
+                    "private_kb": 23808
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 127458,
+                    "private_kb": 98416
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 42696,
+                    "private_kb": 20676
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24547,
+                    "private_kb": 11472
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "player",
+            "samples": [
+              {
+                "pss_kb": 258394,
+                "rss_kb": 443660,
+                "private_kb": 163856,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43705,
+                    "private_kb": 23700
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 144684,
+                    "private_kb": 110368
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45466,
+                    "private_kb": 18316
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24539,
+                    "private_kb": 11472
+                  }
+                }
+              },
+              {
+                "pss_kb": 258498,
+                "rss_kb": 443764,
+                "private_kb": 163960,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43705,
+                    "private_kb": 23700
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 144788,
+                    "private_kb": 110472
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45466,
+                    "private_kb": 18316
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24539,
+                    "private_kb": 11472
+                  }
+                }
+              },
+              {
+                "pss_kb": 258498,
+                "rss_kb": 443764,
+                "private_kb": 163960,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43705,
+                    "private_kb": 23700
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 144788,
+                    "private_kb": 110472
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45466,
+                    "private_kb": 18316
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24539,
+                    "private_kb": 11472
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "closed",
+            "samples": [
+              {
+                "pss_kb": 255934,
+                "rss_kb": 442964,
+                "private_kb": 159648,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43703,
+                    "private_kb": 23700
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 138823,
+                    "private_kb": 103636
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48869,
+                    "private_kb": 20840
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24539,
+                    "private_kb": 11472
+                  }
+                }
+              },
+              {
+                "pss_kb": 255934,
+                "rss_kb": 442964,
+                "private_kb": 159648,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43703,
+                    "private_kb": 23700
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 138823,
+                    "private_kb": 103636
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48869,
+                    "private_kb": 20840
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24539,
+                    "private_kb": 11472
+                  }
+                }
+              },
+              {
+                "pss_kb": 256038,
+                "rss_kb": 443068,
+                "private_kb": 159752,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43703,
+                    "private_kb": 23700
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 138927,
+                    "private_kb": 103740
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48869,
+                    "private_kb": 20840
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24539,
+                    "private_kb": 11472
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "v": "base",
+        "i": 2,
+        "phases": [
+          {
+            "name": "home",
+            "samples": [
+              {
+                "pss_kb": 221312,
+                "rss_kb": 390992,
+                "private_kb": 140316,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43970,
+                    "private_kb": 24208
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 113103,
+                    "private_kb": 85536
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 39676,
+                    "private_kb": 19296
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24563,
+                    "private_kb": 11276
+                  }
+                }
+              },
+              {
+                "pss_kb": 221312,
+                "rss_kb": 390992,
+                "private_kb": 140316,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43970,
+                    "private_kb": 24208
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 113103,
+                    "private_kb": 85536
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 39676,
+                    "private_kb": 19296
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24563,
+                    "private_kb": 11276
+                  }
+                }
+              },
+              {
+                "pss_kb": 221416,
+                "rss_kb": 391096,
+                "private_kb": 140420,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 43970,
+                    "private_kb": 24208
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 113207,
+                    "private_kb": 85640
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 39676,
+                    "private_kb": 19296
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24563,
+                    "private_kb": 11276
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "library",
+            "samples": [
+              {
+                "pss_kb": 240223,
+                "rss_kb": 415016,
+                "private_kb": 154232,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44005,
+                    "private_kb": 24156
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 128307,
+                    "private_kb": 98204
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 43351,
+                    "private_kb": 20600
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24560,
+                    "private_kb": 11272
+                  }
+                }
+              },
+              {
+                "pss_kb": 240223,
+                "rss_kb": 415016,
+                "private_kb": 154232,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44005,
+                    "private_kb": 24156
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 128307,
+                    "private_kb": 98204
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 43351,
+                    "private_kb": 20600
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24560,
+                    "private_kb": 11272
+                  }
+                }
+              },
+              {
+                "pss_kb": 240291,
+                "rss_kb": 414700,
+                "private_kb": 154684,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44005,
+                    "private_kb": 24156
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 128183,
+                    "private_kb": 98272
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 43543,
+                    "private_kb": 20984
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24560,
+                    "private_kb": 11272
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "player",
+            "samples": [
+              {
+                "pss_kb": 257719,
+                "rss_kb": 442112,
+                "private_kb": 162164,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44109,
+                    "private_kb": 24180
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 143323,
+                    "private_kb": 108440
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45728,
+                    "private_kb": 18272
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24559,
+                    "private_kb": 11272
+                  }
+                }
+              },
+              {
+                "pss_kb": 257199,
+                "rss_kb": 441592,
+                "private_kb": 161644,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44109,
+                    "private_kb": 24180
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 142803,
+                    "private_kb": 107920
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45728,
+                    "private_kb": 18272
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24559,
+                    "private_kb": 11272
+                  }
+                }
+              },
+              {
+                "pss_kb": 257199,
+                "rss_kb": 441592,
+                "private_kb": 161644,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44109,
+                    "private_kb": 24180
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 142803,
+                    "private_kb": 107920
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 45728,
+                    "private_kb": 18272
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24559,
+                    "private_kb": 11272
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "closed",
+            "samples": [
+              {
+                "pss_kb": 253459,
+                "rss_kb": 437692,
+                "private_kb": 158064,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44113,
+                    "private_kb": 24184
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 136703,
+                    "private_kb": 101900
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48084,
+                    "private_kb": 20708
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24559,
+                    "private_kb": 11272
+                  }
+                }
+              },
+              {
+                "pss_kb": 253463,
+                "rss_kb": 437696,
+                "private_kb": 158068,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44117,
+                    "private_kb": 24188
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 136703,
+                    "private_kb": 101900
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48084,
+                    "private_kb": 20708
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24559,
+                    "private_kb": 11272
+                  }
+                }
+              },
+              {
+                "pss_kb": 253567,
+                "rss_kb": 437800,
+                "private_kb": 158172,
+                "processes": 4,
+                "failed": 0,
+                "types": {
+                  "browser": {
+                    "count": 1,
+                    "pss_kb": 44117,
+                    "private_kb": 24188
+                  },
+                  "renderer": {
+                    "count": 1,
+                    "pss_kb": 136807,
+                    "private_kb": 102004
+                  },
+                  "GPU": {
+                    "count": 1,
+                    "pss_kb": 48084,
+                    "private_kb": 20708
+                  },
+                  "network.mojom.NetworkService": {
+                    "count": 1,
+                    "pss_kb": 24559,
+                    "private_kb": 11272
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "home": {
+        "pss_kb": {
+          "base_mib": 215.96,
+          "iframe_mib": 217.25,
+          "delta_pct": 0.6
+        },
+        "rss_kb": {
+          "base_mib": 381.08,
+          "iframe_mib": 382.55,
+          "delta_pct": 0.38
+        },
+        "private_kb": {
+          "base_mib": 137.73,
+          "iframe_mib": 140.29,
+          "delta_pct": 1.85
+        }
+      },
+      "library": {
+        "pss_kb": {
+          "base_mib": 234.75,
+          "iframe_mib": 234.3,
+          "delta_pct": -0.19
+        },
+        "rss_kb": {
+          "base_mib": 405.74,
+          "iframe_mib": 405.57,
+          "delta_pct": -0.04
+        },
+        "private_kb": {
+          "base_mib": 150.85,
+          "iframe_mib": 151.58,
+          "delta_pct": 0.48
+        }
+      },
+      "player": {
+        "pss_kb": {
+          "base_mib": 250.79,
+          "iframe_mib": 251.99,
+          "delta_pct": 0.48
+        },
+        "rss_kb": {
+          "base_mib": 431.27,
+          "iframe_mib": 433.33,
+          "delta_pct": 0.48
+        },
+        "private_kb": {
+          "base_mib": 157.45,
+          "iframe_mib": 159.24,
+          "delta_pct": 1.14
+        }
+      },
+      "closed": {
+        "pss_kb": {
+          "base_mib": 247.69,
+          "iframe_mib": 249.57,
+          "delta_pct": 0.76
+        },
+        "rss_kb": {
+          "base_mib": 427.96,
+          "iframe_mib": 431.93,
+          "delta_pct": 0.93
+        },
+        "private_kb": {
+          "base_mib": 154.55,
+          "iframe_mib": 155.86,
+          "delta_pct": 0.84
+        }
+      }
+    }
+  },
+  "feature_checks": [
+    {
+      "v": "base",
+      "checks": [
+        "play/pause via original API",
+        "real search input and catalog results",
+        "library filter",
+        "library pagination",
+        "synchronized lyric data and show toggle",
+        "queue rows",
+        "revisioned queue move preserves occurrence",
+        "real touch queue drag preserves duplicate occurrence",
+        "device transfer API",
+        "settings and existing profile save",
+        "settings persist after restart",
+        "keyboard rescue and native restore",
+        "teardown and no uncaught errors"
+      ],
+      "errors": []
+    },
+    {
+      "v": "iframe",
+      "checks": [
+        "play/pause via original API",
+        "real search input and catalog results",
+        "library filter",
+        "library pagination",
+        "synchronized lyric data and show toggle",
+        "queue rows",
+        "revisioned queue move preserves occurrence",
+        "real touch queue drag preserves duplicate occurrence",
+        "device transfer API",
+        "settings and existing profile save",
+        "settings persist after restart",
+        "keyboard rescue and native restore",
+        "unexpected frame removal restores native document",
+        "teardown and no uncaught errors"
+      ],
+      "errors": []
+    },
+    {
+      "v": "frame-unavailable",
+      "checks": [
+        "original R4 mounted without iframe support",
+        "native document restored"
+      ],
+      "errors": []
+    }
+  ],
+  "parity_checks": [
+    {
+      "v": "base",
+      "width": 1024,
+      "height": 600,
+      "captures": [
+        "home",
+        "library",
+        "search",
+        "player-0.25",
+        "player-0.5",
+        "player-0.75",
+        "player-1",
+        "settings",
+        "native-fallback"
+      ],
+      "errors": []
+    },
+    {
+      "v": "iframe",
+      "width": 1024,
+      "height": 600,
+      "captures": [
+        "home",
+        "library",
+        "search",
+        "player-0.25",
+        "player-0.5",
+        "player-0.75",
+        "player-1",
+        "settings",
+        "native-fallback"
+      ],
+      "errors": []
+    },
+    {
+      "v": "base",
+      "width": 600,
+      "height": 1024,
+      "captures": [
+        "home",
+        "library",
+        "search",
+        "player-0.25",
+        "player-0.5",
+        "player-0.75",
+        "player-1",
+        "settings",
+        "native-fallback"
+      ],
+      "errors": []
+    },
+    {
+      "v": "iframe",
+      "width": 600,
+      "height": 1024,
+      "captures": [
+        "home",
+        "library",
+        "search",
+        "player-0.25",
+        "player-0.5",
+        "player-0.75",
+        "player-1",
+        "settings",
+        "native-fallback"
+      ],
+      "errors": []
+    },
+    {
+      "v": "base",
+      "width": 1123,
+      "height": 657,
+      "captures": [
+        "home",
+        "library",
+        "search",
+        "player-0.25",
+        "player-0.5",
+        "player-0.75",
+        "player-1",
+        "settings",
+        "native-fallback"
+      ],
+      "errors": []
+    },
+    {
+      "v": "iframe",
+      "width": 1123,
+      "height": 657,
+      "captures": [
+        "home",
+        "library",
+        "search",
+        "player-0.25",
+        "player-0.5",
+        "player-0.75",
+        "player-1",
+        "settings",
+        "native-fallback"
+      ],
+      "errors": []
+    }
+  ],
+  "visual_comparisons": [
+    {
+      "scene": "1024x600-iframe-home.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1024x600-iframe-library.png",
+      "mean": 0.0004296875,
+      "pct_gt5": 0.002115885416666667,
+      "exact": false
+    },
+    {
+      "scene": "1024x600-iframe-native-fallback.png",
+      "mean": 0.0036241319444444446,
+      "pct_gt5": 0.027832031249999997,
+      "exact": false
+    },
+    {
+      "scene": "1024x600-iframe-player-0.25.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1024x600-iframe-player-0.5.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1024x600-iframe-player-0.75.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1024x600-iframe-player-1.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1024x600-iframe-search.png",
+      "mean": 0.021316731770833333,
+      "pct_gt5": 0.00048828125,
+      "exact": false
+    },
+    {
+      "scene": "1024x600-iframe-settings.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1123x657-iframe-home.png",
+      "mean": 0.00010526634418118822,
+      "pct_gt5": 0.0009487524582853875,
+      "exact": false
+    },
+    {
+      "scene": "1123x657-iframe-library.png",
+      "mean": 0.00010888063926037066,
+      "pct_gt5": 0.0008132163928160464,
+      "exact": false
+    },
+    {
+      "scene": "1123x657-iframe-native-fallback.png",
+      "mean": 0.0005484692782659335,
+      "pct_gt5": 0.002439649178448139,
+      "exact": false
+    },
+    {
+      "scene": "1123x657-iframe-player-0.25.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1123x657-iframe-player-0.5.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1123x657-iframe-player-0.75.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1123x657-iframe-player-1.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "1123x657-iframe-search.png",
+      "mean": 0.00011610922941873551,
+      "pct_gt5": 0.0010842885237547285,
+      "exact": false
+    },
+    {
+      "scene": "1123x657-iframe-settings.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "600x1024-iframe-home.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "600x1024-iframe-library.png",
+      "mean": 0.0005333116319444444,
+      "pct_gt5": 0.001953125,
+      "exact": false
+    },
+    {
+      "scene": "600x1024-iframe-native-fallback.png",
+      "mean": 0.003468967013888889,
+      "pct_gt5": 0.0263671875,
+      "exact": false
+    },
+    {
+      "scene": "600x1024-iframe-player-0.25.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "600x1024-iframe-player-0.5.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "600x1024-iframe-player-0.75.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "600x1024-iframe-player-1.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "600x1024-iframe-search.png",
+      "mean": 0.00028428819444444443,
+      "pct_gt5": 0.0011393229166666667,
+      "exact": false
+    },
+    {
+      "scene": "600x1024-iframe-settings.png",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    },
+    {
+      "scene": "actual-touch-held",
+      "mean": 3.689236111111111e-05,
+      "pct_gt5": 0.0,
+      "exact": false
+    },
+    {
+      "scene": "actual-touch-vertical",
+      "mean": 0.0,
+      "pct_gt5": 0.0,
+      "exact": true
+    }
+  ],
+  "gesture_visual": [
+    {
+      "v": "base",
+      "held": {
+        "dx": 240,
+        "incoming": "translateX(-760px)",
+        "outgoing": "translateX(240px)",
+        "nav": 1.76
+      },
+      "vertical": {
+        "reveal": 0.5910416666666667,
+        "clip": "inset(245.375px 0px 0px)",
+        "phase": "dragging"
+      }
+    },
+    {
+      "v": "iframe",
+      "held": {
+        "dx": 240,
+        "incoming": "translateX(-760px)",
+        "outgoing": "translateX(240px)",
+        "nav": 1.76
+      },
+      "vertical": {
+        "reveal": 0.5910416666666667,
+        "clip": "inset(245.375px 0px 0px)",
+        "phase": "dragging"
+      }
+    }
+  ],
+  "visual_summary": {
+    "comparisons": 29,
+    "exact": 18,
+    "max_pct_gt5": 0.027832031249999997
+  }
+}
