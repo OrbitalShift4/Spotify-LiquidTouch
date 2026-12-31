@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "app": "LiquidTouch",
-  "version": "2.0.0-alpha.3",
-  "revision": 4,
-  "build": "2026-12-04-alpha.3.r4",
+  "version": "2.0.0-alpha.4",
+  "revision": 1,
+  "build": "2026-12-31-alpha.4.r1-hybrid",
   "minimumProtocol": 2,
   "minimumLoader": "1.9.13",
-  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.3-r4.json",
-  "sha256": "7abfa1efb8b38b17dd29e4c1bab5e68bdd8a73008a48b543884a2028de98af64",
+  "bundleURL": "./LiquidTouch-Update-v2.0.0-alpha.4-r1.json",
+  "sha256": "96ee516e4472d816b649b9842aa6f4ff9f8e600a0bc56e5093294db84743a290",
   "summary": [
-    "Queue drag and Move use the revisioned queue exposed by Spotify desktop.",
-    "Queue playback uses Spotify’s existing occurrences and stays in the current context.",
-    "Queue taps survive background refreshes and feedback stays visible while scrolling."
+    "Smoother swiping with cached gesture geometry and fewer layout measurements.",
+    "Scoped Spotify catalog updates, page caching, artwork and lyric rendering optimizations.",
+    "Rust/WebAssembly history search with automatic JavaScript fallback; original design and playback retained."
   ],
   "transition": {
     "loaderURL": "./LiquidTouch-Preview-Loader-v1.9.13.js",

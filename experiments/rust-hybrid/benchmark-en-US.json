@@ -1,0 +1,19 @@
+{
+  "locale": "en-US",
+  "timezone": "Asia/Dubai",
+  "rows": 10000,
+  "originalIndexMs": 84.148519,
+  "cachedJsMean": 0.426306900000003,
+  "rust": {
+    "backend": "rust-wasm",
+    "firstRoundTripMs": 226.13877100000002,
+    "warmRoundTripMean": 1.8108910000000202,
+    "warmWorkerMean": 0.43328622222221863
+  },
+  "fallback": {
+    "backend": "worker-js",
+    "firstRoundTripMs": 173.41109900000004,
+    "warmRoundTripMean": 2.676220666666634,
+    "warmWorkerMean": 1.0321584444444498
+  }
+}

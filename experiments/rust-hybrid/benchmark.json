@@ -1,0 +1,82 @@
+[
+  {
+    "locale": "en-US",
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "backend": "rust-wasm",
+    "originalIndexMs": 51.40000000037253,
+    "firstRoundTripMs": 87.60000000009313,
+    "warmRoundTripMean": 0.8333333332815932,
+    "cachedJsMean": 0.6900000001303852
+  },
+  {
+    "locale": "ar-AE",
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "backend": "rust-wasm",
+    "originalIndexMs": 37.10000000009313,
+    "firstRoundTripMs": 78.89999999990687,
+    "warmRoundTripMean": 1.0444444445375767,
+    "cachedJsMean": 0.5799999998882412
+  },
+  {
+    "locale": "tr-TR",
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "backend": "rust-wasm",
+    "originalIndexMs": 45.6999999997206,
+    "firstRoundTripMs": 84.3000000002794,
+    "warmRoundTripMean": 0.800000000020696,
+    "cachedJsMean": 0.45
+  },
+  {
+    "locale": "sv-SE",
+    "checks": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "backend": "rust-wasm",
+    "originalIndexMs": 37.200000000186265,
+    "firstRoundTripMs": 56,
+    "warmRoundTripMean": 0.5666666666252745,
+    "cachedJsMean": 0.34000000013038517
+  }
+]
